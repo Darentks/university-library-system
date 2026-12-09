@@ -1,6 +1,8 @@
 {% if app.user %}
     <div>
-        <i class="nav-link fa-solid fa-user" role="button" data-bs-toggle="menu" aria-expanded="false">My Account</i>
+        <button type="button" class="nav-link text-nowrap" data-bs-toggle="menu" aria-expanded="false">
+            <i class="fa-solid fa-user" aria-hidden="true"></i> My Account
+        </button>
         <div class="menu">
             <a class="menu-item" href="/account">My Account</a>
             <a class="menu-item" href="/borrow/history">My Borrows</a>
