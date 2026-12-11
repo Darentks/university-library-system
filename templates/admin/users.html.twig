@@ -1,0 +1,11 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{% block title %}Users{% endblock %}
+
+{% block content %}
+    <div class="vstack">
+        <h2>Users</h2>
+
+        <twig:Admin:RecordsDataTable id="users-table" datatable="{{ datatable }}" />
+    </div>
+{% endblock %}

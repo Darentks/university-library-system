@@ -11,7 +11,8 @@
                             Books
                         </twig:block>
 
-                        <ul class="collapse nav nav-fill flex-column" id="book-nav-collapse"
+                        <ul class="collapse nav nav-fill flex-column"
+                            id="book-nav-collapse"
                             style="--bs-nav-link-justify: start">
                             <li class="nav-item">
                                 <twig:NavLink href="{{ path('app_admin_editions') }}">
@@ -55,34 +56,59 @@
                             document.currentScript
                                 .parentNode
                                 .querySelector('.collapse:has(.active)')
-                                .classList
+                                ?.classList
                                 .add('show');
                         </script>
                     </twig:CollapseNavLinks>
                 </li>
+
                 <li class="nav-item">
                     <twig:NavLink href="">
                         <i class="fa-solid fa-box-open me-2"></i>
                         Borrows
                     </twig:NavLink>
                 </li>
+
                 <li class="nav-item">
                     <twig:NavLink href="">
                         <i class="fa-solid fa-computer me-2"></i>
                         Facilities
                     </twig:NavLink>
                 </li>
+
                 <li class="nav-item">
                     <twig:NavLink href="">
                         <i class="fa-solid fa-comment me-2"></i>
                         Enquiries
                     </twig:NavLink>
                 </li>
-                <li class="nav-item">
-                    <twig:NavLink href="">
-                        <i class="fa-solid fa-users me-2"></i>
-                        Users
-                    </twig:NavLink>
+
+                <li class="nav-item flex-column">
+                    <twig:CollapseNavLinks href="{{ path('app_admin_users') }}" collapseId="users-nav-collapse">
+                        <twig:block name="topContent">
+                            <i class="fa-solid fa-users me-2"></i>
+                            Users
+                        </twig:block>
+
+                        <ul class="collapse nav nav-fill flex-column"
+                            id="users-nav-collapse"
+                            style="--bs-nav-link-justify: start">
+                            <li class="nav-item">
+                                <twig:NavLink href="{{ path('app_admin_librarycards') }}">
+                                    <i class="fa-solid fa-id-card me-2"></i>
+                                    Library cards
+                                </twig:NavLink>
+                            </li>
+                        </ul>
+
+                        <script>
+                            document.currentScript
+                                .parentNode
+                                .querySelector('.collapse:has(.active)')
+                                ?.classList
+                                .add('show');
+                        </script>
+                    </twig:CollapseNavLinks>
                 </li>
             </ul>
         </twig:Admin:Sidebar>

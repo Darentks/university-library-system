@@ -1,0 +1,11 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{% block title %}Publishers{% endblock %}
+
+{% block content %}
+    <div class="vstack">
+        <h2>LibraryCards</h2>
+
+        <twig:Admin:RecordsDataTable id="librarycards-table" datatable="{{ datatable }}" onClickRecordRoute="app_admin_librarycard" />
+    </div>
+{% endblock %}
