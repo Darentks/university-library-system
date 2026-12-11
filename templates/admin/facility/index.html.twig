@@ -1,0 +1,16 @@
+{% extends '@Admin/layout.html.twig' %}
+{% block title %}Facilities · ULibrary{% endblock %}
+{% block content %}
+    <h1 class="mb-4">Facilities</h1>
+    {% for message in app.flashes('success') %}
+        <p role="status" class="alert theme-success">{{ message }}</p>
+    {% endfor %}
+
+    <twig:Admin:RecordsDataTable
+        id="facilities-table"
+        datatable="{{ datatable }}"
+        createLabel="Create facility"
+        createUrl="{{ path('app_admin_facility_create') }}"
+
+    />
+{% endblock %}
