@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Repository\FacilityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -12,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Gedmo\SoftDeleteable\Traits\SoftDeleteableEntity;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: FacilityRepository::class)]
 class Facility
 {
     use SoftDeleteableEntity;
@@ -33,7 +34,7 @@ class Facility
     public string $status;
 
     #[ORM\Column(nullable: true)]
-    public string $description;
+    public ?string $description;
 
     #[ORM\Column(type: Types::TEXT)]
     public string $iCalEvent;
