@@ -57,10 +57,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\OneToMany(targetEntity: Booking::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: true)]
     public Collection $bookings;
 
+    /** @var Collection<int, Borrow> */
+    #[ORM\OneToMany(targetEntity: Borrow::class, mappedBy: 'user', cascade: ['persist', 'remove'], fetch: 'EXTRA_LAZY')]
+    public Collection $borrows;
+
     public function __construct(?int $id = null)
     {
         $this->id = $id;
         $this->bookings = new ArrayCollection();
+        $this->borrows = new ArrayCollection();
     }
 
     #[Override]

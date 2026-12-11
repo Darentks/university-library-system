@@ -6,6 +6,8 @@ namespace App\Entity;
 
 use App\Entity\Book\BookCondition;
 use App\Entity\Book\Edition;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\SoftDeleteable\Traits\SoftDeleteableEntity;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
@@ -39,13 +41,29 @@ class Book
     #[ORM\JoinColumn(name: 'image_set_id', referencedColumnName: 'id', nullable: true)]
     public ?FileSet $imageSet;
 
-    // TODO: join borrow id
-//    #[ORM\OneToOne(targetEntity: Borrow::class)]
-//    #[ORM\JoinColumn(name: 'current_borrow_id', referencedColumnName: 'id')]
-//    public ?Borrow $currentBorrow;
+    /** @var Collection<int, Borrow> */
+    #[ORM\OneToMany(targetEntity: Borrow::class, mappedBy: 'book', cascade: ['persist', 'remove'], fetch: 'EXTRA_LAZY')]
+    public Collection $borrows;
 
     public function __construct(?int $id = null)
     {
         $this->id = $id;
+        $this->borrows = new ArrayCollection();
+    }
+
+    public function getCurrentBorrow(): ?Borrow
+    {
+        foreach ($this->borrows as $borrow) {
+            if ($borrow->isActive()) {
+                return $borrow;
+            }
+        }
+
+        return null;
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->getCurrentBorrow() === null;
     }
 }
