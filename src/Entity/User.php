@@ -51,7 +51,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     public ?string $authCode;
 
     #[ORM\OneToOne(targetEntity: LibraryCard::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: true)]
-    public LibraryCard $libraryCard;
+    public ?LibraryCard $libraryCard;
 
     /** @var Collection<int, Booking> */
     #[ORM\OneToMany(targetEntity: Booking::class, mappedBy: 'user', cascade: ['persist'], fetch: 'EXTRA_LAZY', orphanRemoval: true)]

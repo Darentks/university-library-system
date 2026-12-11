@@ -83,7 +83,7 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
                         $builder
                             ->select('user', 'libraryCard')
                             ->from(User::class, 'user')
-                            ->join('user.libraryCard', 'libraryCard');
+                            ->leftJoin('user.libraryCard', 'libraryCard')
                     },
                     new SearchCriteriaProvider(),
                 ],
