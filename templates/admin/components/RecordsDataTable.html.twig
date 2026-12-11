@@ -1,4 +1,9 @@
 <div id="{{ id }}" {{ attributes }}>Loading...</div>
+{% if createUrl %}
+    <template id="{{ id }}-create">
+        <a href="{{ createUrl }}" class="btn btn-solid theme-primary">{{ createLabel }}</a>
+    </template>
+{% endif %}
 
 <!--suppress ES6UnusedImports -->
 <script type="module">
@@ -8,6 +13,11 @@
     $(function () {
         $('#{{ id }}').initDataTables({{ datatable_settings(datatable) }}, {
             searching: true,
+            {% if createUrl %}
+            layout: {
+                topEnd: ['search', () => document.getElementById('{{ id|e('js') }}-create').content.firstElementChild.cloneNode(true)]
+            },
+            {% endif %}
             createdRow: function( row, _1, _2) {
                 $(row).addClass('position-relative');
             }
