@@ -139,11 +139,7 @@ class Borrow
 
     public function getSettledLateFeeTotal(): string
     {
-        $totalCents = 0;
-        foreach ($this->lateFees as $lateFee) {
-            $totalCents += (int) round((float) $lateFee->amount * 100);
-        }
-
+        $totalCents = $this->lateFees->reduce(fn (int $carry, LateFee $fee) => $carry + (int) round(((float)$fee->amount) * 100), 0);
         return number_format($totalCents / 100, 2, '.', '');
     }
 }
