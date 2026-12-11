@@ -1,4 +1,4 @@
-{% props href %}
+{% props href, collapseId = 'book-nav-collapse' %}
 
 <div
     {% if app.request.pathinfo == href %}
@@ -11,8 +11,8 @@
         {{ block(outerBlocks.topContent) }}
     </twig:NavLink>
 
-    <button class="btn-text" type="button" data-bs-toggle="collapse" data-bs-target="#book-nav-collapse"
-            aria-expanded="false" aria-controls="collapseBookNavs">
+    <button class="btn-text" type="button" data-bs-toggle="collapse" data-bs-target="#{{ collapseId }}"
+            aria-expanded="false" aria-controls="{{ collapseId }}">
         <i class="fa-solid fa-caret-down"></i>
     </button>
 </div>
