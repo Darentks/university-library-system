@@ -12,4 +12,6 @@ class RecordsDataTable
 {
     public string $id = 'table';
     public DataTable $datatable;
+    public ?string $createUrl = null;
+    public string $createLabel = 'Create';
 }
