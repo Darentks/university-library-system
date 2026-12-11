@@ -9,6 +9,7 @@ use App\Repository\FacilityRepository;
 use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Omines\DataTablesBundle\DataTableFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,9 +25,16 @@ class FacilityController extends AbstractController
     }
 
     #[Route('', name: 'app_admin_facility', methods: ['GET'])]
-    public function index(): Response
+    public function index(Request $request, DataTableFactory $dataTableFactory): Response
     {
-        return $this->render('admin/facility/index.html.twig', ['facilities' => $this->facilities->listForAdmin()]);
+        $table = $dataTableFactory->createFromType(FacilityTableType::class)
+            ->handleRequest($request);
+
+        if ($table->isCallback()) {
+            return $table->getResponse();
+        }
+
+        return $this->render('admin/facility/index.html.twig', ['datatable' => $table]);
     }
 
     #[Route('/{id}', name: 'app_admin_facility_view', methods: ['GET'])]
