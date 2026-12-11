@@ -42,7 +42,7 @@ class Book
     public ?FileSet $imageSet;
 
     /** @var Collection<int, Borrow> */
-    #[ORM\OneToMany(targetEntity: Borrow::class, mappedBy: 'book', cascade: ['persist', 'remove'], fetch: 'EXTRA_LAZY')]
+    #[ORM\OneToMany(targetEntity: Borrow::class, mappedBy: 'book', fetch: 'EXTRA_LAZY')]
     public Collection $borrows;
 
     public function __construct(?int $id = null)

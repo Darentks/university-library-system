@@ -25,11 +25,11 @@ class Borrow
     public ?int $id;
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'borrows')]
-    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false)]
+    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     public User $user;
 
     #[ORM\ManyToOne(targetEntity: Book::class, inversedBy: 'borrows')]
-    #[ORM\JoinColumn(name: 'book_id', referencedColumnName: 'id', nullable: false)]
+    #[ORM\JoinColumn(name: 'book_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     public Book $book;
 
     #[ORM\Column]
@@ -52,7 +52,7 @@ class Borrow
     public ?DateTimeImmutable $lastOverdueReminderSentAt = null;
 
     /** @var Collection<int, LateFee> */
-    #[ORM\OneToMany(targetEntity: LateFee::class, mappedBy: 'borrow', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: LateFee::class, mappedBy: 'borrow', cascade: ['persist'], orphanRemoval: true)]
     #[ORM\OrderBy(['createdAt' => 'ASC'])]
     public Collection $lateFees;
 
