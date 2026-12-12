@@ -10,6 +10,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Attribute\AsFormType;
 use Symfony\Component\Form\Attribute\FormField;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -18,15 +19,16 @@ use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
+/**
+ * @template-extends FormType<CreateFacilityDto>
+ */
 #[AsFormType]
-class CreateFacilityDto
+class CreateFacilityDto extends FormType
 {
-
     private const array DATE_OPTIONS = [
         'widget' => 'single_text',
         'input' => 'datetime_immutable',
     ];
-
 
     #[FormField(TextType::class)]
     #[Assert\NotBlank]
