@@ -5,18 +5,14 @@ declare(strict_types=1);
 namespace App\Application\Login\Auth;
 
 use App\Application\Login\Auth\Constraints as AuthAssert;
-use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Attribute\AsFormType;
 use Symfony\Component\Form\Attribute\FormField;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * @extends AbstractType<ChangePasswordDto>
- */
 #[AsFormType]
-final class ChangePasswordDto extends AbstractType
+class ChangePasswordDto
 {
     #[FormField(RepeatedType::class, [
         'type' => PasswordType::class,
@@ -31,9 +27,8 @@ final class ChangePasswordDto extends AbstractType
         ],
         'invalid_message' => 'The password fields must match.',
         'required' => true,
-        'mapped' => false
     ])]
     #[Assert\NotBlank(message: 'Please enter a password')]
     #[AuthAssert\Password]
-    public string $plainPassword;
+    public string $plainPassword = '';
 }
