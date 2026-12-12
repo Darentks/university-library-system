@@ -1,6 +1,6 @@
 {% extends '@Admin/layout.html.twig' %}
 
-{% set pageTitle = facility.id ? 'Modify facility' : 'Create facility' %}
+{% set pageTitle = facility ? 'Modify facility' : 'Create facility' %}
 
 {% block title %}{{ pageTitle }} · ULibrary{% endblock %}
 
@@ -40,7 +40,8 @@
                     {% for date in form.excludedDates %}
                         {{ form_errors(date) }}
                     {% endfor %}
-                    <twig:Admin:ClosedDates fieldName="{{ form.excludedDates.vars.full_name }}" dates=" {{ form.excludedDates|map(date => date.vars.value) }}" />
+                    <twig:Admin:ClosedDates fieldName="{{ form.excludedDates.vars.full_name }}"
+                                            :dates="form.excludedDates|map(date => date.vars.value)" />
                     {% do form.excludedDates.setRendered() %}
                 </section>
                 {% endif %}
@@ -55,12 +56,11 @@
                             <label class="form-label" for="{{ form.weekStart.vars.id }}-picker">First Monday</label>
                             <div data-facility-date>
                                 {{ form_widget(form.weekStart, {type: 'hidden'}) }}
-                                {% include 'admin/components/DatePicker.html.twig' with {
-                                    id: form.weekStart.vars.id ~ '-picker',
-                                    label: 'First Monday',
-                                    value: form.weekStart.vars.data ? form.weekStart.vars.data|date('Y-m-d') : '',
-                                    mondayOnly: true
-                                } only %}
+                                <twig:Admin:DatePicker id="{{ form.weekStart.vars.id ~ '-picker' }}"
+                                                       value="{{ form.weekStart.vars.data ? form.weekStart.vars.data|date('Y-m-d') : '' }}"
+                                                       mondayOnly="{{ true }}">
+                                    First Monday
+                                </twig:Admin:DatePicker>
                             </div>
                             {{ form_errors(form.weekStart) }}
                         </div>
@@ -95,7 +95,7 @@
 
         <div class="mt-3 text-end">
             <button type="submit" class="btn btn-solid theme-primary">
-                {{ facility.id ? 'Save changes' : 'Create facility' }}
+                {{ facility ? 'Save changes' : 'Create facility' }}
             </button>
         </div>
     {{ form_end(form) }}
