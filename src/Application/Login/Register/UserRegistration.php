@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Application\User\Account\RegisterAccount;
+namespace App\Application\Login\Register;
 
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
