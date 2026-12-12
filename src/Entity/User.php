@@ -14,6 +14,7 @@ use Scheb\TwoFactorBundle\Model\Email\TwoFactorInterface as TwoFactorTotpInterfa
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfigurationInterface;
 use Scheb\TwoFactorBundle\Model\Totp\TwoFactorInterface as TwoFactorEmailInterface;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -27,6 +28,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     public const string ROLE_LECTURER = 'ROLE_LECTURER';
     public const string ROLE_STAFF = 'ROLE_STAFF';
     public const string ROLE_ADMIN = 'ROLE_ADMIN';
+
+    private const int EMAIL_CODE_LIFETIME = 300;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -42,6 +45,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\Column]
     public bool $emailVerified = false;
 
+    #[ORM\Column(length: 32, nullable: true)]
+    public ?string $emailVerificationNonce = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    public bool $emailTwoFactorEnabled = false;
+
+    #[ORM\Column(length: 254, nullable: true)]
+    public ?string $pendingEmail = null;
+
+    #[ORM\Column(length: 64, nullable: true)]
+    public ?string $pendingEmailToken = null;
+
+    #[ORM\Column(nullable: true)]
+    public ?\DateTimeImmutable $pendingEmailExpiresAt = null;
+
+    public function clearPendingEmail(): void
+    {
+        $this->pendingEmail = null;
+        $this->pendingEmailToken = null;
+        $this->pendingEmailExpiresAt = null;
+    }
+
     #[ORM\Column(length: 255)]
     public string $password;
 
@@ -50,10 +75,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     public array $roles = [];
 
     #[ORM\Column(nullable: true)]
-    public ?string $totpSecret;
+    public ?string $totpSecret = null;
 
     #[ORM\Column(nullable: true)]
-    public ?string $authCode;
+    public ?string $authCode = null;
 
     #[ORM\OneToOne(targetEntity: LibraryCard::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: true)]
     public ?LibraryCard $libraryCard;
@@ -98,7 +123,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[Override]
     public function isEmailAuthEnabled(): bool
     {
-        return $this->email && $this->emailVerified;
+        return $this->emailVerified && $this->emailTwoFactorEnabled;
     }
 
     #[Override]
@@ -116,13 +141,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[Override]
     public function getEmailAuthCode(): ?string
     {
-        return $this->authCode;
+        if ($this->authCode === null
+            || preg_match('/\A([0-9]{6}):([1-9][0-9]{0,11}):[a-f0-9]{32}\z/', $this->authCode, $record) !== 1
+            || (int) $record[2] <= Clock::get()->now()->getTimestamp()
+        ) {
+            return null;
+        }
+
+        return $record[1];
     }
 
     #[Override]
     public function setEmailAuthCode(string $authCode): void
     {
-        $this->authCode = $authCode;
+        $expiresAt = Clock::get()->now()->getTimestamp() + self::EMAIL_CODE_LIFETIME;
+        $this->authCode = sprintf('%s:%d:%s', $authCode, $expiresAt, bin2hex(random_bytes(16)));
     }
 
     #[Override]
