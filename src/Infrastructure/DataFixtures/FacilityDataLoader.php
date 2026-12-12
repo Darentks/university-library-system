@@ -18,8 +18,14 @@ final class FacilityDataLoader extends Fixture
     #[Override]
     public function load(ObjectManager $manager): void
     {
+        $facilityRepository = $manager->getRepository(FacilityType::class);
+
         $facilityTypes = $this->getFacilityTypes();
         foreach ($facilityTypes as $type) {
+            if ($facilityRepository->findBy(['name' => $type->name]) != null) {
+                continue;
+            }
+
             $manager->persist($type);
 
             foreach ($type->facilities as $facility) {
