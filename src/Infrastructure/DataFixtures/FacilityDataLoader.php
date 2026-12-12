@@ -8,12 +8,14 @@ use App\Entity\Facility;
 use App\Entity\FacilityType;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Override;
 
 /**
  * @api
  */
-final class FacilityDateLoader extends Fixture
+final class FacilityDataLoader extends Fixture
 {
+    #[Override]
     public function load(ObjectManager $manager): void
     {
         $facilityTypes = $this->getFacilityTypes();

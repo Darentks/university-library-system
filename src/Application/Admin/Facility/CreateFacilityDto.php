@@ -7,10 +7,10 @@ namespace App\Application\Admin\Facility;
 use App\Entity\FacilityType;
 use DateTimeImmutable;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Attribute\AsFormType;
 use Symfony\Component\Form\Attribute\FormField;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
-use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -20,10 +20,10 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
- * @template-extends FormType<CreateFacilityDto>
+ * @template-extends AbstractType<CreateFacilityDto>
  */
 #[AsFormType]
-class CreateFacilityDto extends FormType
+class CreateFacilityDto extends AbstractType
 {
     private const array DATE_OPTIONS = [
         'widget' => 'single_text',

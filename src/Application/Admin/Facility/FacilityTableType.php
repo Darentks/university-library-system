@@ -37,26 +37,26 @@ final readonly class FacilityTableType implements DataTableTypeInterface
     {
         $dataTable
             ->add('id', TextColumn::class, [
-                    'label' => 'ID',
-                    'render' => [$this, 'GenerateLink']]
-            )
+                'label' => 'ID',
+                'render' => [$this, 'GenerateLink']
+            ])
             ->add('name', TextColumn::class, [
-                    'label' => 'Name',
-                    'globalSearchable' => false]
-            )
+                'label' => 'Name',
+                'globalSearchable' => false
+            ])
             ->add('facilityType', TextColumn::class, [
-                    'label' => 'Type',
-                    'field' => 'facilityType.name',
-                    'globalSearchable' => false]
-            )
+                'label' => 'Type',
+                'field' => 'facilityType.name',
+                'globalSearchable' => false
+            ])
             ->add('capacity', TextColumn::class, [
-                    'label' => 'Capacity',
-                    'globalSearchable' => false]
-            )
+                'label' => 'Capacity',
+                'globalSearchable' => false
+            ])
             ->add('status', TextColumn::class, [
-                    'label' => 'Status',
-                    'globalSearchable' => false]
-            )
+                'label' => 'Status',
+                'globalSearchable' => false
+            ])
             ->createAdapter(ORMAdapter::class, [
                 'entity' => Facility::class,
                 'query' => [
