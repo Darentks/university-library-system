@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Admin\Facility;
+namespace App\Twig\Components\Admin;
 
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -11,7 +11,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
-#[AsLiveComponent('Admin:ClosedDates', template: 'admin/facility/closed_dates.html.twig')]
+#[AsLiveComponent]
 #[IsGranted('ROLE_ADMIN')]
 final class ClosedDates
 {
@@ -35,5 +35,4 @@ final class ClosedDates
     {
         unset($this->dates[$index]);
     }
-
 }

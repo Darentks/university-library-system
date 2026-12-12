@@ -5,6 +5,7 @@ import 'vanilla-calendar-pro/styles/index.min.css';
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
 import './stimulus_bootstrap.js';
 import './styles/app.css';
+import 'vanilla-calendar-pro';
 import 'bootstrap';
 
 import $ from 'jquery';

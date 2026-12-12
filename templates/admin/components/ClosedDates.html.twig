@@ -4,11 +4,9 @@
             <div class="flex-fill" data-facility-date>
                 <input type="hidden" name="{{ fieldName }}[{{ index }}]" value="{{ date }}"
                        aria-label="Closed date" data-model="norender|dates.{{ index }}">
-                {% include 'admin/facility/_datepicker.html.twig' with {
-                    id: 'closed-date-picker-' ~ index,
-                    label: 'Closed date',
-                    value: date
-                } only %}
+                <twig:Admin:DatePicker id="{{ 'closed-date-picker-' ~ index }}" value="{{ date }}">
+                    Closed date
+                </twig:Admin:DatePicker>
             </div>
             <button type="button" class="btn btn-text theme-danger" data-action="live#action"
                     data-live-action-param="removeDate" data-live-index-param="{{ index }}">Remove</button>

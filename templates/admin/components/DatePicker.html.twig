@@ -1,0 +1,21 @@
+<button type="button" class="btn btn-outline w-100 justify-content-start text-start" id="{{ id }}"
+        aria-labelledby="{{ id }}-label {{ id }}-value"
+    {% if mondayOnly %}
+        data-facility-first-monday disabled
+    {% else %}
+        data-bs-toggle="datepicker"
+    {% endif %}
+        data-bs-locale="en-GB" data-bs-first-weekday="1"
+        data-bs-date-format='{"day":"numeric","month":"short","year":"numeric"}'
+
+    {% if value %}
+        data-bs-selected-dates="{{ [value]|json_encode }}"
+    {% endif %}
+>
+    <span id="{{ id }}-label" class="visually-hidden">
+        {% block content %}{% endblock %}
+    </span>
+    <span id="{{ id }}-value" data-bs-datepicker-display>
+        {{ value ? value|date('j M Y') : 'Select a date' }}
+    </span>
+</button>
