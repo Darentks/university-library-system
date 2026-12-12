@@ -46,7 +46,7 @@ final readonly class PublisherTableType implements DataTableTypeInterface
                 return $value;
             }])
             ->add('type', TextColumn::class, ['propertyPath' => '[0].type.label', 'label' => 'Type', 'field' => 'type.label', 'globalSearchable' => false])
-            ->add('editionsPublished', NumberColumn::class, ['propertyPath' => '[editionsPublished]', 'label' => 'Published Count', 'field' => null, 'globalSearchable' => false])
+            ->add('editionsPublished', NumberColumn::class, ['propertyPath' => '[editionsPublished]', 'label' => 'Published Count', 'field' => 'editionsPublished', 'globalSearchable' => false])
             ->add('updatedAt', DateTimeColumn::class, ['propertyPath' => '[0].updatedAt', 'label' => 'Last updated at', 'format' => 'Y-m-d H:i:s', 'globalSearchable' => false])
             ->add('createdAt', DateTimeColumn::class, ['propertyPath' => '[0].createdAt', 'label' => 'Initial entry at', 'format' => 'Y-m-d H:i:s', 'globalSearchable' => false])
             ->createAdapter(GroupedByORMAdapter::class, [
@@ -54,14 +54,14 @@ final readonly class PublisherTableType implements DataTableTypeInterface
                 'query' => [
                     function (QueryBuilder $builder) {
                         $builder
-                            ->select('publisher', 'type', 'aliasSet', 'primary', 'alias', 'count(edition.id) AS editionsPublished')
+                            ->select('publisher', 'type', 'aliasSet', 'primary', 'alias',
+                                '(select count(edition) from App\\Entity\\Book\\Edition edition where identity(edition.publisher) = publisher) as editionsPublished'
+                            )
                             ->from(Publisher::class, 'publisher')
                             ->leftJoin('publisher.type', 'type')
-                            ->leftJoin('publisher.editions', 'edition')
                             ->join('publisher.aliasSet', 'aliasSet')
                             ->join('aliasSet.primary', 'primary')
-                            ->join('primary.alias', 'alias')
-                            ->groupBy('publisher', 'type', 'aliasSet', 'primary', 'alias');
+                            ->join('primary.alias', 'alias');
                     },
                     new SearchCriteriaProvider()
                 ]
