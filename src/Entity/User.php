@@ -23,6 +23,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     use SoftDeleteableEntity;
     use TimestampableEntity;
 
+    public const string ROLE_STUDENT = 'ROLE_STUDENT';
+    public const string ROLE_LECTURER = 'ROLE_LECTURER';
+    public const string ROLE_STAFF = 'ROLE_STAFF';
+    public const string ROLE_ADMIN = 'ROLE_ADMIN';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

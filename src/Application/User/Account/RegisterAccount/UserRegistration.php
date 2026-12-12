@@ -39,7 +39,7 @@ final readonly class UserRegistration
         $user->username = $registration->username;
         $user->email = $registration->email;
         $user->emailVerified = false;
-        $user->roles = ['ROLE_STUDENT'];
+        $user->roles = [User::ROLE_STUDENT];
         $user->password = $this->passwordHasher->hashPassword($user, $registration->plainPassword);
 
         $this->entityManager->persist($user);
