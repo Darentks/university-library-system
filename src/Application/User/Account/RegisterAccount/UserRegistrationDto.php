@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Application\User\Account;
+namespace App\Application\User\Account\RegisterAccount;
 
 use App\Application\Login\Auth\Constraints as AuthAssert;
+use App\Application\User\Account\EditAccount\AccountDetailsDto;
 use Symfony\Component\Form\Attribute\AsFormType;
 use Symfony\Component\Form\Attribute\FormField;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -13,15 +14,18 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[AsFormType]
-final class UserRegistrationDto
+final class UserRegistrationDto extends AccountDetailsDto
 {
     // https://cheatsheetseries.owasp.org/cheatsheets/Email_Validation_and_Verification_Cheat_Sheet.html
     #[FormField(EmailType::class, [
         'attr' => ['autocomplete' => 'email'],
-        'required' => true
+        'required' => true,
+        'trim' => true,
     ])]
     #[Assert\NotBlank(message: 'Please enter an email')]
-    public string $email;
+    #[Assert\Email]
+    #[Assert\Length(max: 254)]
+    public string $email = '';
 
     #[FormField(RepeatedType::class, [
         'type' => PasswordType::class,
@@ -36,9 +40,9 @@ final class UserRegistrationDto
         ],
         'invalid_message' => 'The password fields must match.',
         'required' => true,
-        'mapped' => false
     ])]
     #[Assert\NotBlank(message: 'Please enter a password')]
     #[AuthAssert\Password]
-    public string $plainPassword;
+    public string $plainPassword = '';
+
 }
