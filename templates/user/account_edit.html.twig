@@ -1,0 +1,128 @@
+{% extends '@User/layout.html.twig' %}
+
+{% block title %}Edit personal details{% endblock %}
+
+{% block content %}
+    <div class="account-page container mx-auto px-3 py-4">
+        <a class="d-inline-block mb-3" href="{{ path('app_account') }}">Back to profile</a>
+        <h1 class="h2 mb-3">Account settings</h1>
+
+        <section class="card mb-3" aria-labelledby="username-heading">
+            <div class="card-body">
+                <h2 class="h5 mb-3" id="username-heading">Username</h2>
+                {% for message in app.flashes('account_username') %}
+                    <p class="alert alert-success" role="status">{{ message }}</p>
+                {% endfor %}
+
+                {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.username) }}
+                <button type="submit" class="btn btn-primary">Save username</button>
+                {{ form_end(form) }}
+            </div>
+        </section>
+
+        <section class="card mb-3" aria-labelledby="email-heading">
+            <div class="card-body">
+                <h2 class="h5 mb-3" id="email-heading">Email address</h2>
+                <p class="text-break">
+                    {{ app.user.email }}
+                    <span class="badge border text-body">
+                        {{ app.user.emailVerified ? 'Verified' : 'Unverified' }}
+                    </span>
+                </p>
+                {% if app.user.emailVerified %}
+                    <p>Your current email stays active until you confirm the new address.</p>
+                {% else %}
+                    <form class="d-inline-block" action="{{ path('app_resend_verification') }}" method="post">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('resend_verification') }}">
+                        <button type="submit" class="btn btn-outline-secondary mb-2">Verify email</button>
+                    </form>
+                    <p>Enter your new email address and current password. Use the new address the next time you sign in.</p>
+                {% endif %}
+                {% for message in app.flashes('account_email') %}
+                    <p class="alert alert-info" role="status">{{ message }}</p>
+                {% endfor %}
+                {% for message in app.flashes('account_email_error') %}
+                    <p class="alert alert-danger" role="alert">{{ message }}</p>
+                {% endfor %}
+
+                {{ form_start(emailForm) }}
+                {{ form_errors(emailForm) }}
+                {{ form_row(emailForm.email) }}
+                {{ form_row(emailForm.currentPassword) }}
+                <button type="submit" class="btn btn-primary">{{ app.user.emailVerified ? 'Send verification link' : 'Update email address' }}</button>
+                {{ form_end(emailForm) }}
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="password-heading">
+            <div class="card-body">
+                <h2 class="h5 mb-3" id="password-heading">Password</h2>
+
+                {{ form_start(passwordForm) }}
+                {{ form_errors(passwordForm) }}
+                {{ form_row(passwordForm.currentPassword) }}
+                {{ form_errors(passwordForm.plainPassword) }}
+                {{ form_row(passwordForm.plainPassword.first) }}
+                {{ form_row(passwordForm.plainPassword.second, {label: 'Confirm new password'}) }}
+                <button type="submit" class="btn btn-primary">Change password</button>
+                {{ form_end(passwordForm) }}
+            </div>
+        </section>
+        {% set twoFactorEnabled = app.user.emailAuthEnabled %}
+        {% set reopenTwoFactorDialog = twoFactorEnabled and emailTwoFactorForm.vars.submitted and not emailTwoFactorForm.vars.valid %}
+        <section class="card mt-3" aria-labelledby="email-two-factor-heading">
+            {{ form_start(emailTwoFactorForm) }}
+            <div hidden>{{ form_widget(emailTwoFactorForm.enabled, {checked: not twoFactorEnabled}) }}</div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h2 class="h5 mb-0" id="email-two-factor-heading">Two-factor authentication</h2>
+                    <span class="badge border text-body" id="email-two-factor-status">{{ twoFactorEnabled ? 'Enabled' : 'Disabled' }}</span>
+                </div>
+                <p>When enabled, you’ll enter a one-time code sent to your email after signing in with your password.</p>
+                {% if not app.user.emailVerified %}
+                    <p>Verify your email before enabling two-factor authentication.</p>
+                {% endif %}
+                {% if twoFactorEnabled %}
+                    <button type="button" class="btn btn-outline-secondary" id="email-two-factor-action"
+                            data-bs-toggle="dialog" data-bs-target="#email-two-factor-dialog"
+                            aria-haspopup="dialog" aria-controls="email-two-factor-dialog">Disable</button>
+                {% else %}
+                    {{ form_errors(emailTwoFactorForm) }}
+                    {% if app.user.emailVerified %}
+                        <p>Enabling two-factor authentication will sign you out so you can sign in with a code.</p>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary" id="email-two-factor-action"
+                            {{ not app.user.emailVerified ? 'disabled' }}>Enable</button>
+                    {% do emailTwoFactorForm.currentPassword.setRendered() %}
+                {% endif %}
+            </div>
+            {% if twoFactorEnabled %}
+                <dialog class="dialog" id="email-two-factor-dialog" aria-labelledby="email-two-factor-dialog-title"
+                        {% if reopenTwoFactorDialog %}data-reopen{% endif %}>
+                    <div class="dialog-header">
+                        <h3 class="dialog-title" id="email-two-factor-dialog-title">Disable two-factor authentication</h3>
+                    </div>
+                    <div class="dialog-body">
+                        <p>Confirm your current password. You’ll be signed out and need to sign in again.</p>
+                        {{ form_errors(emailTwoFactorForm) }}
+                        {{ form_row(emailTwoFactorForm.currentPassword, {required: true}) }}
+                    </div>
+                    <div class="dialog-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="dialog">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Confirm disable</button>
+                    </div>
+                </dialog>
+            {% endif %}
+            {{ form_end(emailTwoFactorForm) }}
+            {% if reopenTwoFactorDialog %}
+                <script type="module">
+                    import { Dialog } from 'bootstrap';
+
+                    Dialog.getOrCreateInstance(document.getElementById('email-two-factor-dialog')).show();
+                </script>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

@@ -4,12 +4,29 @@
 {% block title %}Profile{% endblock %}
 
 {% block content %}
+    <div class="account-page container mx-auto px-3 py-4">
+        <h1 class="h2 mb-3">My Profile</h1>
 
-    <h2>My Profile</h2>
+        <section class="card mb-3" aria-label="Personal details">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Username</dt>
+                    <dd class="col-sm-9 text-break" id="profile-username">{{ user.username }}</dd>
 
-    <p>{{ user.username }}</p>
+                    <dt class="col-sm-3">Email</dt>
+                    <dd class="col-sm-9 mb-0 text-break" id="profile-email">
+                        {{ user.email }}
+                        <span class="badge border text-body">
+                            {{ user.emailVerified ? 'Verified' : 'Unverified' }}
+                        </span>
+                    </dd>
+                </dl>
+            </div>
+        </section>
 
-    {# Display Library Card Component #}
-    <twig:User:Profile:LibraryCard user="{{ user }}" />
+        <a class="btn btn-primary mb-4" href="{{ path('app_account_edit') }}">Account settings</a>
 
+
+        <twig:User:Profile:LibraryCard user="{{ user }}" />
+    </div>
 {% endblock %}
