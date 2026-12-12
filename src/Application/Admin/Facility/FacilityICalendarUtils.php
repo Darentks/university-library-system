@@ -6,20 +6,49 @@ namespace App\Application\Admin\Facility;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-final class FacilityCalendar
+final readonly class FacilityICalendarUtils
 {
-    private const string ZONE = 'Asia/Kuala_Lumpur';
+    private DateTimeZone $zone;
+
+    /**
+     * @throws \DateInvalidTimeZoneException
+     */
+    public function __construct(
+        #[Autowire('%app.timezone%')]
+        string $timezone,
+    )
+    {
+        $this->zone = new DateTimeZone($timezone);
+    }
+
+    public function sameHours(string $first, string $second): bool
+    {
+        $withoutGeneratedValues = static fn(string $ical): string => preg_replace('/^(UID|DTSTAMP):[^\n]*\n/m', '', trim(str_replace("\r\n", "\n", $ical)));
+
+        return $withoutGeneratedValues($first) === $withoutGeneratedValues($second);
+    }
+
+    private function localTime(string $utc): ?DateTimeImmutable
+    {
+        $format = 'Ymd\THis\Z';
+        $date = DateTimeImmutable::createFromFormat('!' . $format, $utc, new DateTimeZone('UTC'));
+        if (!$date || $date->format($format) !== $utc) {
+            return null;
+        }
+        return $date->setTimezone($this->zone);
+    }
 
     /** Read the weekly event format written by build(). Preserve other calendars verbatim. */
-    public function read(string $calendar): ?CreateFacilityDto
+    public function readICal(string $iCalString): ?CreateFacilityDto
     {
         $dto = new CreateFacilityDto();
-        if ($calendar === '') {
+        if ($iCalString === '') {
             return $dto;
         }
 
-        $lines = str_replace("\r\n", "\n", $calendar);
+        $lines = str_replace("\r\n", "\n", $iCalString);
         if (!preg_match_all('/^BEGIN:VEVENT\n(.*?)^END:VEVENT$/ms', $lines, $events)) {
             return null;
         }
@@ -37,11 +66,11 @@ final class FacilityCalendar
                 return null;
             }
             $dto->weekStart ??= new DateTimeImmutable($open->modify('monday this week')->format('Y-m-d'));
-            $dto->repeatWeeks = (int) $rule[1];
+            $dto->repeatWeeks = (int)$rule[1];
             // Symfony's time fields hold wall-clock times in the application's timezone.
             $dto->operatingHours[$open->format('l')] = [
-                'opensAt' => new DateTimeImmutable('1970-01-01 '.$open->format('H:i')),
-                'closesAt' => new DateTimeImmutable('1970-01-01 '.$close->format('H:i')),
+                'opensAt' => new DateTimeImmutable('1970-01-01 ' . $open->format('H:i')),
+                'closesAt' => new DateTimeImmutable('1970-01-01 ' . $close->format('H:i')),
             ];
             preg_match_all('/^EXDATE:(\d{8}T\d{6}Z)$/m', $event, $excluded);
             foreach ($excluded[1] as $value) {
@@ -56,40 +85,21 @@ final class FacilityCalendar
         $dto->excludedDates = array_values($closedDates);
 
         // Extra recurrence rules or fields cannot be represented by this editor.
-        return $this->sameHours($calendar, $this->build($dto)) ? $dto : null;
+        return $this->sameHours($iCalString, $this->serializeICal($dto)) ? $dto : null;
     }
 
-    public function sameHours(string $first, string $second): bool
+    public function serializeICal(CreateFacilityDto $dto): string
     {
-        $withoutGeneratedValues = static fn (string $ical): string =>
-            preg_replace('/^(UID|DTSTAMP):[^\n]*\n/m', '', trim(str_replace("\r\n", "\n", $ical)));
-
-        return $withoutGeneratedValues($first) === $withoutGeneratedValues($second);
-    }
-
-    private function localTime(string $utc): ?DateTimeImmutable
-    {
-        $format = 'Ymd\THis\Z';
-        $date = DateTimeImmutable::createFromFormat('!'.$format, $utc, new DateTimeZone('UTC'));
-        if (!$date || $date->format($format) !== $utc) {
-            return null;
-        }
-        return $date->setTimezone(new DateTimeZone(self::ZONE));
-    }
-
-    public function build(CreateFacilityDto $dto): string
-    {
-        $zone = new DateTimeZone(self::ZONE);
         $utc = new DateTimeZone('UTC');
-        $format = static fn (DateTimeImmutable $date): string => $date->setTimezone($utc)->format('Ymd\THis\Z');
-        $firstWeek = new DateTimeImmutable($dto->weekStart->format('Y-m-d'), $zone);
+        $format = static fn(DateTimeImmutable $date): string => $date->setTimezone($utc)->format('Ymd\THis\Z');
+        $firstWeek = new DateTimeImmutable($dto->weekStart->format('Y-m-d'), $this->zone);
         $periodEnd = $firstWeek->modify("+{$dto->repeatWeeks} weeks");
         $stamp = $format(new DateTimeImmutable());
         $excluded = [];
 
         foreach ($dto->excludedDates as $date) {
             $key = $date->format('Y-m-d');
-            $localDate = new DateTimeImmutable($key, $zone);
+            $localDate = new DateTimeImmutable($key, $this->zone);
             if ($localDate >= $firstWeek && $localDate < $periodEnd) {
                 $excluded[$localDate->format('l')][$key] = $key;
             }
@@ -109,13 +119,13 @@ final class FacilityCalendar
                 'BEGIN:VEVENT',
                 'UID:' . bin2hex(random_bytes(16)) . '@library.example',
                 'DTSTAMP:' . $stamp,
-                'DTSTART:' . $format(new DateTimeImmutable("$date $opensAt", $zone)),
-                'DTEND:' . $format(new DateTimeImmutable("$date $closesAt", $zone)),
+                'DTSTART:' . $format(new DateTimeImmutable("$date $opensAt", $this->zone)),
+                'DTEND:' . $format(new DateTimeImmutable("$date $closesAt", $this->zone)),
                 "RRULE:FREQ=WEEKLY;COUNT={$dto->repeatWeeks}",
                 'SUMMARY:Facility opening hours',
             );
             foreach ($excluded[$day] ?? [] as $date) {
-                $events[] = 'EXDATE:' . $format(new DateTimeImmutable("$date $opensAt", $zone));
+                $events[] = 'EXDATE:' . $format(new DateTimeImmutable("$date $opensAt", $this->zone));
             }
             $events[] = 'END:VEVENT';
         }
