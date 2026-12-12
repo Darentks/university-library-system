@@ -6,6 +6,7 @@ namespace App\Entity;
 
 use App\Entity\Borrow\BorrowStatus;
 use App\Repository\BorrowRepository;
+use DateTime;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -53,10 +54,11 @@ class Borrow
     #[ORM\OrderBy(['createdAt' => 'ASC'])]
     public Collection $lateFees;
 
+    public DateTime $borrowedAt { get => $this->createdAt;  }
+
     public function __construct(?int $id = null)
     {
         $this->id = $id;
-        $this->borrowedAt = new DateTimeImmutable();
         $this->lateFees = new ArrayCollection();
     }
 
