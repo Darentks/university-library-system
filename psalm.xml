@@ -12,6 +12,7 @@
         <UnusedClass errorLevel="info"/>
         <PossiblyUnusedProperty errorLevel="info"/>
         <PossiblyUnusedMethod errorLevel="info"/>
+        <QueryBuilderSetParameter errorLevel="info"/>
     </issueHandlers>
 
     <projectFiles>
