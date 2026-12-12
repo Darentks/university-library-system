@@ -50,6 +50,8 @@ class ResetPasswordController extends AbstractController
     {
         $resetPasswordRequestDto = new ResetPasswordRequestDto();
 
+        // Symfony registers this DTO as a form type through #[AsFormType].
+        /** @psalm-suppress InvalidArgument */
         $form = $this->createForm(ResetPasswordRequestDto::class, $resetPasswordRequestDto);
         $form->handleRequest($request);
 
@@ -108,6 +110,7 @@ class ResetPasswordController extends AbstractController
         $changePasswordDto = new ChangePasswordDto();
 
         // The token is valid; allow the user to change their password.
+        /** @psalm-suppress InvalidArgument */
         $form = $this->createForm(ChangePasswordDto::class, $changePasswordDto);
         $form->handleRequest($request);
 
