@@ -23,6 +23,13 @@ final readonly class FacilityICalendarUtils
         $this->zone = new DateTimeZone($timezone);
     }
 
+    /**
+     * Strip off other details to check if only $first and $second differs in DTSTAMP.
+     *
+     * @param string $first
+     * @param string $second
+     * @return bool Whether $first and $second are same on the DTSTART
+     */
     public function sameHours(string $first, string $second): bool
     {
         $withoutGeneratedValues = static fn(string $ical): string => preg_replace('/^(UID|DTSTAMP):[^\n]*\n/m', '', trim(str_replace("\r\n", "\n", $ical)));
