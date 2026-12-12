@@ -53,7 +53,10 @@ class Book
 
     public function getCurrentBorrow(): ?Borrow
     {
-        return $this->borrows->findFirst(fn(int $_, Borrow $borrow) => $borrow->isActive());
+        return array_find(
+            $this->borrows->toArray(),
+            static fn (Borrow $borrow): bool => $borrow->isActive()
+        );
     }
 
     public function isAvailable(): bool

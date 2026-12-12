@@ -33,17 +33,14 @@ class Borrow
     public Book $book;
 
     #[ORM\Column]
-    public DateTimeImmutable $borrowedAt;
-
-    #[ORM\Column]
     public DateTimeImmutable $dueAt;
 
     #[ORM\Column(nullable: true)]
     public ?DateTimeImmutable $returnedAt = null;
 
-    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\OneToOne(targetEntity: self::class)]
     #[ORM\JoinColumn(name: 'extended_from_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
-    public ?Borrow $extendedFrom = null;
+    public ?self $extendedFrom = null;
 
     #[ORM\Column(nullable: true)]
     public ?DateTimeImmutable $pendingReminderSentAt = null;
@@ -78,6 +75,10 @@ class Borrow
         return $this->extendedFrom !== null;
     }
 
+    /**
+     * Note: Very query-heavy (potential N+1 queries) when walking lazy-loaded
+     * `extendedFrom` links unless joined/fetched eagerly in the query
+     */
     public function getExtensionCount(): int
     {
         $count = 0;
@@ -110,23 +111,24 @@ class Borrow
 
     public function isOverdue(?DateTimeImmutable $asOf = null): bool
     {
-        $reference = $this->returnedAt ?? $asOf ?? new DateTimeImmutable();
+        if ($this->returnedAt !== null) {
+            return $this->returnedAt > $this->dueAt;
+        }
+
+        $reference = $asOf ?? new DateTimeImmutable();
 
         return $reference > $this->dueAt;
     }
 
     public function getDaysOverdue(?DateTimeImmutable $asOf = null): int
     {
-        $reference = $this->returnedAt ?? $asOf ?? new DateTimeImmutable();
+        $reference = $this->returnedAt ?? ($asOf ?? new DateTimeImmutable());
+
         if ($reference <= $this->dueAt) {
             return 0;
         }
 
-        $dueDate = $this->dueAt->setTime(0, 0);
-        $referenceDate = $reference->setTime(0, 0);
-        $days = (int) $dueDate->diff($referenceDate)->days;
-
-        return max(1, $days);
+        return (int) $this->dueAt->diff($reference)->days;
     }
 
     public function addLateFee(LateFee $lateFee): void
