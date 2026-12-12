@@ -28,7 +28,7 @@ class LateFeeRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('lf')
             ->join('lf.borrow', 'b')
             ->where('b.user = :user')
-            ->setParameter('user', $user)
+            ->setParameter('user', $user, User::class)
             ->orderBy('lf.createdAt', 'ASC')
             ->getQuery()
             ->getResult();

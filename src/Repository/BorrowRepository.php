@@ -27,7 +27,7 @@ class BorrowRepository extends ServiceEntityRepository
             ->select('COUNT(b.id)')
             ->where('b.user = :user')
             ->andWhere('b.returnedAt IS NULL')
-            ->setParameter('user', $user)
+            ->setParameter('user', $user, User::class)
             ->getQuery()
             ->getSingleScalarResult();
     }
@@ -41,7 +41,7 @@ class BorrowRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->where('b.user = :user')
             ->andWhere('b.returnedAt IS NULL')
-            ->setParameter('user', $user)
+            ->setParameter('user', $user, User::class)
             ->orderBy('b.dueAt', 'ASC')
             ->getQuery()
             ->getResult();
@@ -53,7 +53,7 @@ class BorrowRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->where('b.book = :book')
             ->andWhere('b.returnedAt IS NULL')
-            ->setParameter('book', $book)
+            ->setParameter('book', $book, Book::class)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -70,8 +70,8 @@ class BorrowRepository extends ServiceEntityRepository
             ->andWhere('b.pendingReminderSentAt IS NULL')
             ->andWhere('b.dueAt > :now')
             ->andWhere('b.dueAt <= :threshold')
-            ->setParameter('now', $now)
-            ->setParameter('threshold', $threshold)
+            ->setParameter('now', $now, DateTimeImmutable::class)
+            ->setParameter('threshold', $threshold, DateTimeImmutable::class)
             ->orderBy('b.dueAt', 'ASC')
             ->getQuery()
             ->getResult();
@@ -86,7 +86,7 @@ class BorrowRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->where('b.returnedAt IS NULL')
             ->andWhere('b.dueAt < :now')
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, DateTimeImmutable::class)
             ->orderBy('b.dueAt', 'ASC')
             ->getQuery()
             ->getResult();
