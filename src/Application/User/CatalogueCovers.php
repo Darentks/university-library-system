@@ -47,8 +47,21 @@ final readonly class CatalogueCovers
         }
 
         $editionIds = array_values(array_diff($editionIds, array_keys($covers)));
+        foreach ($this->isbnsForEditions($editionIds) as $editionId => $isbn) {
+            $covers[$editionId] = 'https://covers.openlibrary.org/b/isbn/'.$isbn.'-M.jpg?default=false';
+        }
+
+        return $covers;
+    }
+
+    /**
+     * @param list<int> $editionIds
+     * @return array<int, string>
+     */
+    public function isbnsForEditions(array $editionIds): array
+    {
         if ($editionIds === []) {
-            return $covers;
+            return [];
         }
 
         $identifiers = $this->em->createQueryBuilder()
@@ -65,13 +78,14 @@ final readonly class CatalogueCovers
             ->addOrderBy('bookIdentifier.id', 'ASC')
             ->getQuery()->getArrayResult();
 
+        $isbns = [];
         foreach ($identifiers as ['editionId' => $editionId, 'isbn' => $value]) {
             $isbn = strtoupper(str_replace(['-', ' '], '', $value));
             if (preg_match('/^(?:97[89]\d{10}|\d{9}[\dX])$/D', $isbn)) {
-                $covers[$editionId] ??= 'https://covers.openlibrary.org/b/isbn/'.$isbn.'-M.jpg?default=false';
+                $isbns[$editionId] ??= $isbn;
             }
         }
 
-        return $covers;
+        return $isbns;
     }
 }
