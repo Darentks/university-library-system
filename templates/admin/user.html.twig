@@ -13,9 +13,14 @@
         {% for message in app.flashes('user_management_error') %}
             <p class="alert alert-warning" role="status">{{ message }}</p>
         {% endfor %}
-        {% if is_granted('USER_EDIT', user) %}
-            <a class="btn btn-outline-primary mb-4" href="{{ path('app_admin_user_edit', {id: user.id}) }}">Edit account</a>
-        {% endif %}
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            {% if is_granted('USER_EDIT', user) %}
+                <a class="btn btn-outline-primary" href="{{ path('app_admin_user_edit', {id: user.id}) }}">Edit account</a>
+            {% endif %}
+            {% if is_granted('USER_CHANGE_ROLE', user) %}
+                <a class="btn btn-outline-primary" href="{{ path('app_admin_user_role', {id: user.id}) }}">Change role</a>
+            {% endif %}
+        </div>
 
         <section class="border rounded-3 bg-1 p-4" aria-labelledby="user-details">
             <h2 id="user-details" class="h4 mb-3">User details</h2>

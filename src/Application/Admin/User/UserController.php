@@ -137,6 +137,31 @@ final class UserController extends AbstractController
         return $this->render('admin/user_form.html.twig', ['form' => $form]);
     }
 
+    #[Route('/{id<\d+>}/role', name: 'app_admin_user_role', methods: ['GET', 'POST'])]
+    #[IsGranted(UserManagementVoter::USER_CHANGE_ROLE, subject: 'user')]
+    public function changeRole(User $user, Request $request, UserAdministrationProxy $administration): Response
+    {
+        $choices = $this->roleChoices();
+        $roles = array_values(array_intersect($user->roles, $choices));
+        $form = $this->createFormBuilder(['role' => count($roles) === 1 ? $roles[0] : null], ['csrf_token_id' => 'admin_user_role_'.$user->id])
+            ->add('role', ChoiceType::class, [
+                'choices' => $choices,
+                'placeholder' => 'Choose a role',
+                'constraints' => [new Assert\NotBlank()],
+            ])
+            ->getForm()
+            ->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $administration->changeRole($user, $form->get('role')->getData());
+            $this->addFlash('user_management', 'Role updated.');
+
+            return $this->redirectToRoute('app_admin_user_view', ['id' => $user->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/user_form.html.twig', ['form' => $form, 'user' => $user, 'title' => 'Change role']);
+    }
+
     /** @return array<string, string> */
     private function roleChoices(): array
     {

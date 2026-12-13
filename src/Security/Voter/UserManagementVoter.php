@@ -20,6 +20,7 @@ final class UserManagementVoter extends Voter
     public const string USER_VIEW = 'USER_VIEW';
     public const string USER_CREATE = 'USER_CREATE';
     public const string USER_EDIT = 'USER_EDIT';
+    public const string USER_CHANGE_ROLE = 'USER_CHANGE_ROLE';
 
     /** @return array<string, string> */
     public static function visibleRoleChoices(bool $admin): array
@@ -37,7 +38,7 @@ final class UserManagementVoter extends Voter
     {
         return match ($attribute) {
             self::ADMIN_AREA_ACCESS, self::USER_LIST, self::USER_ADMIN, self::USER_CREATE => $subject === null,
-            self::USER_VIEW, self::USER_EDIT => $subject instanceof User,
+            self::USER_VIEW, self::USER_EDIT, self::USER_CHANGE_ROLE => $subject instanceof User,
             default => false,
         };
     }
@@ -50,7 +51,7 @@ final class UserManagementVoter extends Voter
             return false;
         }
 
-        if ($attribute === self::USER_EDIT && $subject?->getDeletedAt() !== null) {
+        if ($subject instanceof User && !$this->allowsTarget($attribute, $subject)) {
             return false;
         }
 
@@ -66,5 +67,16 @@ final class UserManagementVoter extends Voter
 
         return in_array($attribute, [self::ADMIN_AREA_ACCESS, self::USER_LIST, self::USER_CREATE], true)
             || ($subject instanceof User && !in_array(User::ROLE_ADMIN, $subject->getRoles(), true));
+    }
+
+    /** Limits that apply to every operator, whatever their role. */
+    private function allowsTarget(string $attribute, User $target): bool
+    {
+        return match ($attribute) {
+            self::USER_EDIT => !$target->isDeleted(),
+            // An Admin's role is fixed, including their own.
+            self::USER_CHANGE_ROLE => !$target->isDeleted() && !in_array(User::ROLE_ADMIN, $target->getRoles(), true),
+            default => true,
+        };
     }
 }

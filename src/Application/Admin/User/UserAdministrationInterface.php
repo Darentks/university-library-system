@@ -14,4 +14,6 @@ interface UserAdministrationInterface
 
     /** @return array<string, string> Form errors keyed by field name. */
     public function updateAccount(User $user, string $username, string $email): array;
+
+    public function changeRole(User $user, string $role): void;
 }
