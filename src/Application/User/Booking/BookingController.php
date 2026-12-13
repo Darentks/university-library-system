@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\User\Booking;
 
 use App\Application\Admin\Booking\BookingCancellationServices;
+use App\Application\User\Facility\FacilityAvailabilityChart;
 use App\Application\User\Facility\FacilityAvailabilityService;
 use App\Entity\Booking;
 use App\Entity\Facility;
@@ -41,9 +42,18 @@ final class BookingController extends AbstractController
     }
 
     #[Route('/facility/history', name: 'app_booking_history', methods: ['GET'])]
-    public function history(#[CurrentUser] User $user, Request $request, DataTableFactory $dataTableFactory): Response
-    {
-        $table = $dataTableFactory->createFromType(BookingTableType::class, ['ownerId' => $user->id])
+    public function history(
+        #[CurrentUser] User $user,
+        Request $request,
+        DataTableFactory $dataTableFactory,
+        FacilityAvailabilityChart $chart,
+        #[MapQueryParameter] string $tab = 'active',
+    ): Response {
+        $history = $tab === 'history';
+        $table = $dataTableFactory->createFromType(BookingTableType::class, [
+            'ownerId' => $user->id,
+            'history' => $history,
+        ])
             ->handleRequest($request);
 
         if ($table->isCallback()) {
@@ -52,6 +62,8 @@ final class BookingController extends AbstractController
 
         return $this->render('user/booking/index.html.twig', [
             'datatable' => $table,
+            'history' => $history,
+            'types' => $chart->types(),
             'timezoneLabel' => $this->availability->getTimezoneLabel(),
         ]);
     }
@@ -104,6 +116,8 @@ final class BookingController extends AbstractController
         #[CurrentUser] User $user,
         Request $request,
         #[MapQueryParameter] string $date = '',
+        #[MapQueryParameter] string $start = '',
+        #[MapQueryParameter] string $end = '',
     ): Response {
         if ($facility->isDeleted() || $facility->status !== 'ACTIVE') {
             throw $this->createNotFoundException('Facility not found.');
@@ -122,7 +136,15 @@ final class BookingController extends AbstractController
             'view_timezone' => $day->getTimezone()->getName(),
             'constraints' => [new NotBlank()],
         ];
-        $builder = $this->createFormBuilder(null, [
+        $initialTimes = null;
+        if ($request->isMethod('GET') && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $start)
+            && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $end) && $start < $end) {
+            $initialTimes = [
+                'startAt' => new DateTimeImmutable($date.' '.$start, $day->getTimezone()),
+                'endAt' => new DateTimeImmutable($date.' '.$end, $day->getTimezone()),
+            ];
+        }
+        $builder = $this->createFormBuilder($initialTimes, [
             'action' => $this->generateUrl('app_booking', ['id' => $facility->id, 'date' => $date]),
             'csrf_token_id' => 'create_booking_'.$facility->id.'_'.$date,
         ])
