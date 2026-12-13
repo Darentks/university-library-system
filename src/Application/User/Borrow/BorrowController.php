@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\User\Borrow;
+
+use App\Application\Admin\Borrow\Service\BorrowService;
+use App\Application\Admin\Borrow\Strategy\LateFeeCalculator;
+use App\Entity\Book;
+use App\Entity\Borrow;
+use App\Entity\User;
+use App\Repository\BorrowRepository;
+use DateTimeImmutable;
+use DomainException;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+
+final class BorrowController extends AbstractController
+{
+    public function __construct(
+        private readonly BorrowService $borrowService,
+        private readonly BorrowRepository $borrowRepository,
+        private readonly LateFeeCalculator $feeCalculator,
+    ) {
+    }
+
+    #[Route('/borrows', name: 'app_user_borrows', methods: ['GET'])]
+    public function index(#[CurrentUser] ?User $currentUser): Response
+    {
+        if (!$currentUser instanceof User) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        return $this->render('user/borrows.html.twig');
+    }
+
+    #[Route('/api/borrows/me', name: 'api_borrow_my_history', methods: ['GET'])]
+    public function myHistory(#[CurrentUser] ?User $currentUser): JsonResponse
+    {
+        if (!$currentUser instanceof User) {
+            return $this->json(['status' => 'F', 'message' => 'Unauthorized'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        return $this->buildHistoryResponse($currentUser);
+    }
+
+    #[Route('/api/borrows/user/{id}', name: 'api_borrow_user_history', methods: ['GET'])]
+    public function userHistory(User $user, #[CurrentUser] ?User $currentUser): JsonResponse
+    {
+        if (!$currentUser instanceof User) {
+            return $this->json(['status' => 'F', 'message' => 'Unauthorized'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        if ($currentUser->id !== $user->id && !$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_STAFF')) {
+            return $this->json(['status' => 'F', 'message' => 'Forbidden'], Response::HTTP_FORBIDDEN);
+        }
+
+        return $this->buildHistoryResponse($user);
+    }
+
+    #[Route('/api/borrows', name: 'api_borrow_create', methods: ['POST'])]
+    public function create(Request $request, #[CurrentUser] ?User $currentUser): JsonResponse
+    {
+        if (!$currentUser instanceof User) {
+            return $this->json(['status' => 'F', 'message' => 'Unauthorized'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        $payload = json_decode($request->getContent(), true) ?: [];
+        $bookId = isset($payload['bookId']) ? (int) $payload['bookId'] : 0;
+        $targetUserId = isset($payload['userId']) ? (int) $payload['userId'] : (int) $currentUser->id;
+
+        if ($targetUserId !== $currentUser->id && !$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_STAFF')) {
+            return $this->json(['status' => 'F', 'message' => 'Forbidden'], Response::HTTP_FORBIDDEN);
+        }
+
+        $em = $this->borrowRepository->getEntityManager();
+        $targetUser = $targetUserId === $currentUser->id ? $currentUser : $em->find(User::class, $targetUserId);
+        $book = $em->find(Book::class, $bookId);
+
+        if (!$targetUser instanceof User || !$book instanceof Book) {
+            return $this->json(['status' => 'F', 'message' => 'Invalid user or book'], Response::HTTP_BAD_REQUEST);
+        }
+
+        try {
+            $borrow = $this->borrowService->borrowBook($targetUser, $book);
+
+            return $this->json([
+                'status' => 'S',
+                'timestamp' => (new DateTimeImmutable())->format('Y-m-d H:i:s'),
+                'data' => $this->serializeBorrow($borrow),
+            ], Response::HTTP_CREATED);
+        } catch (DomainException $e) {
+            return $this->json([
+                'status' => 'F',
+                'timestamp' => (new DateTimeImmutable())->format('Y-m-d H:i:s'),
+                'message' => $e->getMessage(),
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+    }
+
+    #[Route('/api/borrows/{id}/extend', name: 'api_borrow_extend', methods: ['POST'])]
+    public function extend(Borrow $borrow, #[CurrentUser] ?User $currentUser): JsonResponse
+    {
+        if (!$currentUser instanceof User) {
+            return $this->json(['status' => 'F', 'message' => 'Unauthorized'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        if (!$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_STAFF')) {
+            return $this->json(['status' => 'F', 'message' => 'Forbidden: only staff can extend borrows'], Response::HTTP_FORBIDDEN);
+        }
+
+        try {
+            $extended = $this->borrowService->extendBorrow($borrow);
+
+            return $this->json([
+                'status' => 'S',
+                'timestamp' => (new DateTimeImmutable())->format('Y-m-d H:i:s'),
+                'data' => $this->serializeBorrow($extended),
+            ]);
+        } catch (DomainException $e) {
+            return $this->json([
+                'status' => 'F',
+                'timestamp' => (new DateTimeImmutable())->format('Y-m-d H:i:s'),
+                'message' => $e->getMessage(),
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+    }
+
+    #[Route('/api/borrows/{id}/return', name: 'api_borrow_return', methods: ['POST'])]
+    public function returnBook(Borrow $borrow, #[CurrentUser] ?User $currentUser): JsonResponse
+    {
+        if (!$currentUser instanceof User) {
+            return $this->json(['status' => 'F', 'message' => 'Unauthorized'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        if (!$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_STAFF')) {
+            return $this->json(['status' => 'F', 'message' => 'Forbidden: books must be returned physically to staff'], Response::HTTP_FORBIDDEN);
+        }
+
+        try {
+            $returned = $this->borrowService->returnBook($borrow);
+
+            return $this->json([
+                'status' => 'S',
+                'timestamp' => (new DateTimeImmutable())->format('Y-m-d H:i:s'),
+                'data' => $this->serializeBorrow($returned),
+            ]);
+        } catch (DomainException $e) {
+            return $this->json([
+                'status' => 'F',
+                'timestamp' => (new DateTimeImmutable())->format('Y-m-d H:i:s'),
+                'message' => $e->getMessage(),
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+    }
+
+    private function buildHistoryResponse(User $user): JsonResponse
+    {
+        $now = new DateTimeImmutable();
+        $records = $this->borrowRepository->findHistoryByUser($user);
+
+        return $this->json([
+            'status' => 'S',
+            'timestamp' => $now->format('Y-m-d H:i:s'),
+            'userId' => $user->id,
+            'activeBorrowCount' => $this->borrowRepository->countActiveByUser($user),
+            'maxBorrowLimit' => $this->borrowService->getMaxBorrowLimit($user),
+            'totalUnpaidLateFee' => $this->borrowService->getTotalUnpaidLateFeeForUser($user, $now),
+            'borrows' => array_map(fn (Borrow $b): array => $this->serializeBorrow($b, $now), $records),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializeBorrow(Borrow $borrow, ?DateTimeImmutable $asOf = null): array
+    {
+        $status = $borrow->getStatus($asOf);
+
+        return [
+            'id' => $borrow->id,
+            'bookId' => $borrow->book->id,
+            'borrowedAt' => $borrow->borrowedAt->format('Y-m-d H:i:s'),
+            'dueAt' => $borrow->dueAt->format('Y-m-d H:i:s'),
+            'returnedAt' => $borrow->returnedAt?->format('Y-m-d H:i:s'),
+            'extendedFromId' => $borrow->extendedFrom?->id,
+            'extensionCount' => $borrow->getExtensionCount(),
+            'status' => $status->value,
+            'statusLabel' => $status->label(),
+            'daysOverdue' => $borrow->getDaysOverdue($asOf),
+            'expectedLateFee' => $this->feeCalculator->calculateExpectedFee($borrow, $asOf),
+            'settledLateFee' => $this->feeCalculator->calculateSettledFee($borrow),
+            'remainingLateFee' => $this->feeCalculator->calculateRemainingBalance($borrow, $asOf),
+        ];
+    }
+}
