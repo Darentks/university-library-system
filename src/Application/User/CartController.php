@@ -9,6 +9,7 @@ use App\Entity\User;
 use DateTimeImmutable;
 use DomainException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -27,6 +28,7 @@ final class CartController extends AbstractController
         Catalogue $catalogue,
         CatalogueCovers $coverProvider,
         HttpClientInterface $httpClient,
+        #[Autowire(env: 'API_KEY')] string $apiKey,
         #[CurrentUser] ?User $member,
     ): Response
     {
@@ -49,7 +51,7 @@ final class CartController extends AbstractController
         }
 
         $borrowData = $member instanceof User && array_intersect([User::ROLE_STUDENT, User::ROLE_LECTURER], $member->getRoles()) !== []
-            ? $this->requestBorrowSummary($request, $httpClient)
+            ? $this->requestBorrowSummary($member, $request, $httpClient, $apiKey)
             : null;
         $activeBorrowCount = $borrowData['activeBorrowCount'] ?? 0;
         $borrowLimit = $borrowData['maxBorrowLimit'] ?? 0;
@@ -70,12 +72,14 @@ final class CartController extends AbstractController
 
         $hasUnavailableCopy = array_any($books, static fn (array $book): bool => $book['availableCopies'] < 1);
         $canCheckout = $member instanceof User
-            && $borrowData !== null
-            && !$hasActiveOverdue
+            && $canBorrowBooks
             && $hasValidLibraryCard
-            && !$hasUnpaidLateFee
             && !$hasUnavailableCopy
-            && count($books) <= $availableBorrowSlots;
+            && ($borrowData === null || (
+                !$hasActiveOverdue
+                && !$hasUnpaidLateFee
+                && count($books) <= $availableBorrowSlots
+            ));
 
         return $this->render('user/cart.html.twig', [
             'books' => $books,
@@ -95,14 +99,36 @@ final class CartController extends AbstractController
     }
 
     /** @return array{activeBorrowCount: int, maxBorrowLimit: int, totalUnpaidLateFee: string, hasActiveOverdue: bool}|null */
-    private function requestBorrowSummary(Request $request, HttpClientInterface $httpClient): ?array
+    private function requestBorrowSummary(
+        User $member,
+        Request $request,
+        HttpClientInterface $httpClient,
+        string $apiKey,
+    ): ?array
     {
         $requestId = bin2hex(random_bytes(16));
         $headers = [
             'Accept' => 'application/json',
             'X-Request-ID' => $requestId,
+            'Authorization' => 'Bearer '.$apiKey,
         ];
 
+        if ($member->id !== null) {
+            $borrowData = $this->fetchBorrowSummary(
+                $httpClient,
+                'http://php/api/borrows/user/'.$member->id,
+                $headers,
+                $requestId,
+            );
+            if ($borrowData !== null) {
+                return $borrowData;
+            }
+        }
+
+        // Keep checkout available if the internal API key request cannot be completed.
+        $requestId = bin2hex(random_bytes(16));
+        $headers['X-Request-ID'] = $requestId;
+        unset($headers['Authorization']);
         if ($request->hasSession()) {
             $session = $request->getSession();
             $sessionCookieName = $session->getName();
@@ -114,8 +140,20 @@ final class CartController extends AbstractController
             $session->save();
         }
 
+        return $this->fetchBorrowSummary($httpClient, 'http://php/api/borrows/me', $headers, $requestId);
+    }
+
+    /** @param array<string, string> $headers
+     *  @return array{activeBorrowCount: int, maxBorrowLimit: int, totalUnpaidLateFee: string, hasActiveOverdue: bool}|null
+     */
+    private function fetchBorrowSummary(
+        HttpClientInterface $httpClient,
+        string $url,
+        array $headers,
+        string $requestId,
+    ): ?array {
         try {
-            $response = $httpClient->request('GET', 'http://php/api/borrows/me', [
+            $response = $httpClient->request('GET', $url, [
                 'headers' => $headers,
                 'timeout' => 2,
                 'max_redirects' => 0,

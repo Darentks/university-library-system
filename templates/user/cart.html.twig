@@ -59,19 +59,21 @@
                         </div>
                         {% if app.user %}
                             {% if canBorrowBooks %}
-                            <p class="fs-lg fw-semibold mb-1">You can borrow {{ availableBorrowSlots }} {{ availableBorrowSlots == 1 ? 'more book' : 'more books' }} now.</p>
-                            <p class="small fg-2 mb-3">{{ activeBorrowCount }} of {{ borrowLimit }} allowed borrows are currently active.</p>
                             {% if borrowServiceUnavailable %}
-                                <p class="small fg-danger" role="alert">Borrowing information is temporarily unavailable, so checkout is paused. Please try again shortly.</p>
-                            {% elseif not hasValidLibraryCard %}
+                                <p class="small fg-2 mb-3" role="status">Your borrowing summary could not be loaded. You can still submit checkout; your eligibility and available copies will be checked before the borrow is created.</p>
+                            {% else %}
+                                <p class="fs-lg fw-semibold mb-1">You can borrow {{ availableBorrowSlots }} {{ availableBorrowSlots == 1 ? 'more book' : 'more books' }} now.</p>
+                                <p class="small fg-2 mb-3">{{ activeBorrowCount }} of {{ borrowLimit }} allowed borrows are currently active.</p>
+                            {% endif %}
+                            {% if not hasValidLibraryCard %}
                                 <p class="small fg-danger" role="alert">A valid library card is required to borrow. <a class="fg-body" href="{{ path('app_profile') }}">Check your account details</a>.</p>
-                            {% elseif hasActiveOverdue %}
+                            {% elseif not borrowServiceUnavailable and hasActiveOverdue %}
                                 <p class="small fg-danger" role="alert">You have an overdue book. Return it before borrowing again.</p>
-                            {% elseif hasUnpaidLateFee %}
+                            {% elseif not borrowServiceUnavailable and hasUnpaidLateFee %}
                                 <p class="small fg-danger" role="alert">Settle your unpaid late fees before borrowing again.</p>
-                            {% elseif availableBorrowSlots == 0 %}
+                            {% elseif not borrowServiceUnavailable and availableBorrowSlots == 0 %}
                                 <p class="small fg-danger" role="alert">You have reached your borrowing limit. Return a book to make room.</p>
-                            {% elseif books|length > availableBorrowSlots %}
+                            {% elseif not borrowServiceUnavailable and books|length > availableBorrowSlots %}
                                 <p class="small fg-danger" role="alert">Your cart has more books than your {{ availableBorrowSlots }} remaining borrowing slot(s). Remove some books to continue.</p>
                             {% elseif hasUnavailableCopy %}
                                 <p class="small fg-danger" role="alert">One or more cart books are out of stock. Remove them before checkout.</p>
