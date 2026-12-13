@@ -71,6 +71,15 @@ final readonly class AccountEmail
         return true;
     }
 
+    /** Seconds left before another verification link may be emailed. */
+    public function resendDelay(User $user): int
+    {
+        // Consuming zero tokens reads the limit without using it.
+        $availableAt = $this->limiter->create((string) $user->id)->consume(0)->getRetryAfter();
+
+        return max(0, (int) floor($availableAt->getTimestamp() - microtime(true)));
+    }
+
     public function verify(User $user, Request $request): bool
     {
         return $this->entityManager->wrapInTransaction(function (EntityManagerInterface $entityManager) use ($user, $request): bool {
