@@ -1,0 +1,10 @@
+{% extends '@User/layout.html.twig' %}
+
+{% block title %}Facilities · ULibrary{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+        <h1 class="mb-4">Facilities</h1>
+        <twig:Admin:RecordsDataTable id="user-facilities-table" datatable="{{ datatable }}" />
+    </div>
+{% endblock %}

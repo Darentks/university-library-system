@@ -1,0 +1,16 @@
+<turbo-frame id="facility-types-frame">
+    <h3 class="h4 mb-3">Delete facility type</h3>
+    {% if inUse %}
+        <p class="alert theme-warning"><strong>{{ facilityType.name }}</strong> is still used by a facility.</p>
+        <a class="btn btn-outline" href="{{ path('app_admin_facilityType_index') }}">Back to facility types</a>
+    {% else %}
+        <p>Delete <strong>{{ facilityType.name }}</strong>?</p>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-outline" href="{{ path('app_admin_facilityType_index') }}">Cancel</a>
+                <button type="submit" class="btn btn-solid theme-danger">Delete type</button>
+            </div>
+        {{ form_end(form) }}
+    {% endif %}
+</turbo-frame>

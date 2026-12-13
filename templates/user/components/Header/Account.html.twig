@@ -4,16 +4,16 @@
             <i class="fa-solid fa-user" aria-hidden="true"></i> My Account
         </button>
         <div class="menu">
-            <a class="menu-item" href="/account">My Account</a>
+            <a class="menu-item" href="">My Account</a>
             <a class="menu-item" href="/borrow/history">My Borrows</a>
             <a class="menu-item" href="/facility/history">My Bookings</a>
             <a class="menu-item" href="/enquiry/history">My Enquiries</a>
             <a class="menu-item" href="/book/history">My Browsing History</a>
-            {% if 'ROLE_ADMIN' in app.user.roles %}
-                <a class="menu-item" href="/admin">Admin</a>
+            {% if is_granted('IS_AUTHENTICATED_FULLY') and is_granted('ADMIN_AREA_ACCESS') %}
+                <a class="menu-item" href="{{ path('app_admin_home') }}">Admin</a>
             {% endif %}
             <hr class="menu-divider">
-            <a class="menu-item" href="/logout">Logout</a>
+            <twig:LogoutLink class="menu-item w-100 text-start border-0 bg-transparent" />
         </div>
     </div>
 {% else %}

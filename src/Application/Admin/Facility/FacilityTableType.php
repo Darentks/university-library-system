@@ -64,7 +64,8 @@ final readonly class FacilityTableType implements DataTableTypeInterface
                         $builder
                             ->select('facility', 'facilityType')
                             ->from(Facility::class, 'facility')
-                            ->join('facility.type', 'facilityType');
+                            ->join('facility.type', 'facilityType')
+                            ->andWhere('facility.deletedAt IS NULL');
                     },
                     new SearchCriteriaProvider(),
                 ]

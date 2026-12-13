@@ -6,6 +6,20 @@
     <div class="vstack">
         <h2>LibraryCards</h2>
 
-        <twig:Admin:RecordsDataTable id="librarycards-table" datatable="{{ datatable }}" onClickRecordRoute="app_admin_librarycard" />
+        {% for message in app.flashes('success') %}
+            <div class="alert theme-success" role="status">{{ message }}</div>
+        {% endfor %}
+        {% for message in app.flashes('warning') %}
+            <div class="alert theme-warning" role="status">{{ message }}</div>
+            <script>alert({{ message|json_encode|raw }});</script>
+        {% endfor %}
+
+        <twig:Admin:RecordsDataTable
+            id="librarycards-table"
+            datatable="{{ datatable }}"
+            onClickRecordRoute="app_admin_librarycard"
+            createLabel="Register card"
+            createUrl="{{ path('app_admin_librarycard_register') }}"
+        />
     </div>
 {% endblock %}

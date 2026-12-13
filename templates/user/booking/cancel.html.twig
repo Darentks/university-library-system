@@ -1,0 +1,27 @@
+{% extends '@User/layout.html.twig' %}
+
+{% block title %}Cancel booking #{{ booking.id }} · ULibrary{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+        <h1 class="mb-4">Cancel booking #{{ booking.id }}?</h1>
+        <div class="row">
+            <div class="col-12 lg:col-7">
+                <div class="border rounded-3 bg-1 p-4">
+                    <p class="fw-semibold mb-1">{{ booking.facility.name }}</p>
+                    <p class="text-body-secondary">
+                        {{ booking.startAt|date('d M Y H:i', timezone) }} – {{ booking.endAt|date('d M Y H:i', timezone) }} · {{ timezoneLabel }}
+                    </p>
+                    <p>This will release your time slot and mark the booking as Cancelled.</p>
+                    {{ form_start(form) }}
+                        {{ form_errors(form) }}
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ path('app_booking_view', {id: booking.id}) }}" class="btn btn-outline">Keep booking</a>
+                            <button type="submit" class="btn btn-solid theme-danger">Confirm cancellation</button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

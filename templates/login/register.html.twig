@@ -1,0 +1,17 @@
+{% extends '@Login/layout.html.twig' %}
+
+{% block title %}Create an account{% endblock %}
+
+{% block content %}
+    <h1>Create an account</h1>
+
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.username) }}
+        {{ form_row(form.email) }}
+        {{ form_row(form.plainPassword) }}
+        <button type="submit">Create account</button>
+    {{ form_end(form) }}
+
+    <a href="{{ path('app_login') }}">Sign in</a>
+{% endblock %}

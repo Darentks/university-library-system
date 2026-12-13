@@ -13,10 +13,10 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * @extends AbstractType<ChangePasswordDto>
+ * @template-extends AbstractType<ChangePasswordDto>
  */
 #[AsFormType]
-final class ChangePasswordDto extends AbstractType
+class ChangePasswordDto extends AbstractType
 {
     #[FormField(RepeatedType::class, [
         'type' => PasswordType::class,
@@ -31,9 +31,8 @@ final class ChangePasswordDto extends AbstractType
         ],
         'invalid_message' => 'The password fields must match.',
         'required' => true,
-        'mapped' => false
     ])]
     #[Assert\NotBlank(message: 'Please enter a password')]
     #[AuthAssert\Password]
-    public string $plainPassword;
+    public string $plainPassword = '';
 }

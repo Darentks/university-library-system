@@ -30,28 +30,36 @@ security:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
+                default_target_path: app_home
 
             two_factor:
-                auth_form_path: app_2fa_login
-                check_path: app_2fa_login_check
+                auth_form_path: 2fa_login
+                check_path: 2fa_login_check
+                post_only: true
+                enable_csrf: true
+                failure_handler: App\Application\Login\Auth\TwoFactor\TwoFactorRateLimitingHandler
 
             logout:
                 path: app_logout
                 target: app_home
+                enable_csrf: true
+                csrf_token_id: logout
 
             login_throttling:
                 max_attempts: 3
 
             remember_me:
                 secret: '%kernel.secret%'
+                signature_properties: [password, emailVerified, emailTwoFactorEnabled]
                 lifetime: 604800 # 1 week in seconds
 
     # Note: Only the *first* matching rule is applied
     access_control:
         - { path: '^/logout', roles: PUBLIC_ACCESS }
         - { path: '^/2fa', roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
-        - { path: '^/admin', roles: ROLE_ADMIN }
-        - { path: '^/profile', roles: ROLE_USER }
+        - { path: '^/admin/users(/|$)', allow_if: "is_granted('IS_AUTHENTICATED_FULLY') and is_granted('USER_LIST')" }
+        - { path: '^/admin(/|$)', allow_if: "is_granted('IS_AUTHENTICATED_FULLY') and is_granted('ADMIN_AREA_ACCESS')" }
+        - { path: '^/(account|profile)(/|$)', roles: ROLE_USER }
 
 when@test:
     security:

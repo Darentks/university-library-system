@@ -62,9 +62,9 @@ final readonly class WorkTableType implements DataTableTypeInterface
                             ->join('aliasSet.primary', 'primary')
                             ->join('primary.alias', 'alias')
                             ->leftJoin('work.partOfSeries', 'series')
-                            ->join('series.aliasSet', 'seriesAliasSet')
-                            ->join('seriesAliasSet.primary', 'seriesPrimary')
-                            ->join('seriesPrimary.alias', 'seriesAlias');
+                            ->leftjoin('series.aliasSet', 'seriesAliasSet')
+                            ->leftjoin('seriesAliasSet.primary', 'seriesPrimary')
+                            ->leftjoin('seriesPrimary.alias', 'seriesAlias');
                     },
                     new SearchCriteriaProvider()
                 ]

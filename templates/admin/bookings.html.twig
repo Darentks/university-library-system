@@ -1,0 +1,11 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{% block title %}Bookings · ULibrary{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Bookings</h1>
+    {% for message in app.flashes('booking_success') %}
+        <div class="alert theme-success" role="status">{{ message }}</div>
+    {% endfor %}
+    <twig:Admin:RecordsDataTable id="bookings-table" datatable="{{ datatable }}" />
+{% endblock %}

@@ -1,0 +1,12 @@
+<div {{ attributes }}>
+    {% set status = this.emailStatus %}
+    <input type="email" class="form-control{{ status ? (status.valid ? ' is-valid' : ' is-invalid') : '' }}"
+           id="{{ inputId }}" name="{{ inputName }}" value="{{ email }}" maxlength="254"
+           data-model="debounce(450)|email" aria-describedby="{{ inputId }}-status"
+           {% if status and not status.valid %}aria-invalid="true"{% endif %} required>
+    <div id="{{ inputId }}-status" role="status">
+        {% if status %}
+            <div class="{{ status.valid ? 'valid-feedback' : 'invalid-feedback' }} d-block">{{ status.message }}</div>
+        {% endif %}
+    </div>
+</div>

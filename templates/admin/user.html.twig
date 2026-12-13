@@ -1,0 +1,43 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{% block title %}{{ user.username }} · Users{% endblock %}
+
+{% block content %}
+    <div class="container px-0">
+        <a href="{{ path('app_admin_users') }}" class="d-inline-block text-sm mb-3 text-decoration-none">← Back to users</a>
+        <h1 class="border-bottom pb-4 mb-4 text-break">{{ user.username }}</h1>
+
+        <section class="border rounded-3 bg-1 p-4" aria-labelledby="user-details">
+            <h2 id="user-details" class="h4 mb-3">User details</h2>
+            <dl class="mb-0">
+                <div class="border-top py-3">
+                    <dt class="text-sm fw-normal opacity-75">User ID</dt>
+                    <dd class="mb-0" id="user-id">{{ user.id }}</dd>
+                </div>
+                <div class="border-top py-3">
+                    <dt class="text-sm fw-normal opacity-75">Email</dt>
+                    <dd class="mb-0 text-break" id="user-email">
+                        {{ user.email }}
+                        <span class="badge border text-body">{{ user.emailVerified ? 'Verified' : 'Unverified' }}</span>
+                    </dd>
+                </div>
+                <div class="border-top py-3">
+                    <dt class="text-sm fw-normal opacity-75">Roles</dt>
+                    <dd class="mb-0 text-break" id="user-roles">{{ user.getRoles()|join(', ') }}</dd>
+                </div>
+                <div class="border-top py-3">
+                    <dt class="text-sm fw-normal opacity-75">Status</dt>
+                    <dd class="mb-0" id="user-status">{{ user.deletedAt is not null ? 'Deleted' : 'Active' }}</dd>
+                </div>
+                <div class="border-top py-3">
+                    <dt class="text-sm fw-normal opacity-75">Created at</dt>
+                    <dd class="mb-0">{{ user.createdAt|date('Y-m-d H:i:s') }}</dd>
+                </div>
+                <div class="border-top pt-3">
+                    <dt class="text-sm fw-normal opacity-75">Last updated at</dt>
+                    <dd class="mb-0">{{ user.updatedAt|date('Y-m-d H:i:s') }}</dd>
+                </div>
+            </dl>
+        </section>
+    </div>
+{% endblock %}

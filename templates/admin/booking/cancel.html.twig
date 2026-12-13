@@ -1,0 +1,21 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{% block title %}Cancel booking #{{ booking.id }} · ULibrary{% endblock %}
+
+{% block content %}
+    <div class="container px-0">
+        <h1>Cancel booking #{{ booking.id }}?</h1>
+        <div class="border rounded-3 bg-1 p-4">
+            <p><strong>{{ booking.facility.name }}</strong> · {{ booking.user.username }}</p>
+            <p>{{ booking.startAt|date('d M Y H:i', false) }} – {{ booking.endAt|date('d M Y H:i', false) }}</p>
+            <p>This booking will stay in the list with the status Cancelled.</p>
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ path('app_admin_booking_view', {id: booking.id}) }}" class="btn btn-outline">Keep booking</a>
+                    <button type="submit" class="btn btn-solid theme-danger">Confirm cancellation</button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

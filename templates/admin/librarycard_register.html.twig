@@ -1,0 +1,32 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{% block title %}Register library card · ULibrary{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+        <a class="btn btn-link px-0 mb-3" href="{{ path('app_admin_librarycards') }}">&larr; Back to library cards</a>
+        <h1 class="h2 mb-4">Register library card</h1>
+
+        {% if noUsers %}
+            <div class="alert alert-info" role="status">All users already have a library card.</div>
+        {% else %}
+            <div class="alert alert-info" role="status">
+                Select a user and enter their full name as shown on their university record. The card will expire one month after registration.
+            </div>
+
+            <section class="card shadow-sm">
+                <div class="card-body p-4">
+                    {{ form_start(form) }}
+                        {{ form_errors(form) }}
+                        {{ form_row(form.user, {row_attr: {class: 'mb-3'}}) }}
+                        {{ form_row(form.cardHolderName, {row_attr: {class: 'mb-4'}}) }}
+                        <div class="d-flex justify-content-end gap-2">
+                            <a class="btn btn-outline-secondary" href="{{ path('app_admin_librarycards') }}">Cancel</a>
+                            <button class="btn btn-primary" type="submit">Register card</button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

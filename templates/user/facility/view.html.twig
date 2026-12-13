@@ -1,0 +1,34 @@
+{% extends '@User/layout.html.twig' %}
+
+{% block title %}{{ facility.name }} · ULibrary{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+        <a href="{{ path('app_facilities') }}" class="d-inline-block mb-3 text-decoration-none">← Back to facilities</a>
+        {% for message in app.flashes('user_booking_success') %}
+            <p class="alert theme-success" role="status">{{ message }}</p>
+        {% endfor %}
+        <header class="border-bottom pb-4 mb-4">
+            <h1 class="mb-2 text-break">{{ facility.name }}</h1>
+            <p class="mb-0 text-body-secondary">
+                {{ facility.type.name }} · {{ facility.capacity }} {{ facility.capacity == 1 ? 'person' : 'people' }}
+            </p>
+        </header>
+        <div class="row g-4 align-items-start">
+            {% if facility.description %}
+                <section class="col-12 lg:col-4" aria-labelledby="facility-description">
+                    <div class="border rounded-3 bg-1 p-4">
+                        <h2 id="facility-description" class="h4 mb-3">About this facility</h2>
+                        <p class="mb-0 text-break">{{ facility.description }}</p>
+                    </div>
+                </section>
+            {% endif %}
+            <section class="col-12 {{ facility.description ? 'lg:col-8' }}" aria-labelledby="facility-schedule">
+                <div class="border rounded-3 bg-1 p-4">
+                    <h2 id="facility-schedule" class="h4 mb-3">Daily schedule</h2>
+                    <twig:User:FacilityHours facilityId="{{ facility.id }}" />
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

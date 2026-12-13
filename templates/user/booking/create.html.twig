@@ -1,0 +1,48 @@
+{% extends '@User/layout.html.twig' %}
+
+{% block title %}Book {{ facility.name }} · ULibrary{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+        <a href="{{ path('app_facility_view', {id: facility.id, date: day|date('Y-m-d', false)}) }}" class="d-inline-block mb-3 text-decoration-none">
+            ← Back to the schedule
+        </a>
+        <h1 class="mb-2">Book {{ facility.name }}</h1>
+        <p class="text-body-secondary mb-4">{{ day|date('l, d M Y', false) }} · {{ timezoneLabel }}</p>
+        <div class="row">
+            <div class="col-12 lg:col-7">
+                <div class="border rounded-3 bg-1 p-4">
+                    {{ form_start(form) }}
+                        {{ form_errors(form) }}
+                        <div class="row">
+                            <div class="col-12 sm:col-6">{{ form_row(form.startAt) }}</div>
+                            <div class="col-12 sm:col-6">{{ form_row(form.endAt) }}</div>
+                        </div>
+                        <p class="text-sm text-body-secondary">Maximum booking duration is 2 hours.</p>
+                        {% if attendeeCount > 0 %}
+                            <fieldset class="border-top pt-3 mt-3 mb-3">
+                                <legend class="h5">Guest emails</legend>
+                                <p class="text-sm text-body-secondary">
+                                    Enter the email {{ attendeeCount == 1 ? 'address of 1 guest' : 'addresses of ' ~ attendeeCount ~ ' guests' }} attending with you.
+                                </p>
+                                {{ form_errors(form.attendeeEmails) }}
+                                {% for attendee in form.attendeeEmails %}
+                                    <div class="mb-3">
+                                        {{ form_label(attendee) }}
+                                        <twig:User:GuestEmail id="{{ attendee.vars.id ~ '_lookup' }}"
+                                                            inputId="{{ attendee.vars.id }}"
+                                                            inputName="{{ attendee.vars.full_name }}"
+                                                            email="{{ attendee.vars.value }}" />
+                                        {{ form_errors(attendee) }}
+                                        {% do attendee.setRendered() %}
+                                    </div>
+                                {% endfor %}
+                            </fieldset>
+                        {% endif %}
+                        <button type="submit" class="btn btn-solid theme-primary">Confirm booking</button>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

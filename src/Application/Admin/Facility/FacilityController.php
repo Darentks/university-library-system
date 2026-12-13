@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Facility;
 
+use App\Security\Voter\UserManagementVoter;
+use App\Application\Admin\FacilityType\FacilityTypeTableType;
 use App\Entity\Facility;
 use DateTime;
 use DateTimeImmutable;
@@ -17,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/facility', requirements: ['id' => '\d+'])]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(UserManagementVoter::ADMIN_AREA_ACCESS)]
 class FacilityController extends AbstractController
 {
     public function __construct(
@@ -30,6 +32,15 @@ class FacilityController extends AbstractController
     #[Route('', name: 'app_admin_facility', methods: ['GET'])]
     public function index(Request $request, DataTableFactory $dataTableFactory): Response
     {
+        $table = $dataTableFactory->createFromType(FacilityTypeTableType::class)
+            ->setName('facility_types_datatables')
+            ->setPersistState('session')
+            ->handleRequest($request);
+
+        if ($table->isCallback()) {
+            return $table->getResponse();
+        }
+
         $table = $dataTableFactory->createFromType(FacilityTableType::class)
             ->handleRequest($request);
 
@@ -43,6 +54,8 @@ class FacilityController extends AbstractController
     #[Route('/{id}', name: 'app_admin_facility_view', methods: ['GET'])]
     public function view(Facility $facility): Response
     {
+        $this->checkNotDeleted($facility);
+
         return $this->render('admin/facility/view.html.twig', [
             'facility' => $facility,
             'schedule' => $this->ical->readICal($facility->iCalEvent),
@@ -55,10 +68,6 @@ class FacilityController extends AbstractController
         $dto = new CreateFacilityDto();
         $dto->weekStart = new DateTimeImmutable();
         $form = $this->createForm(CreateFacilityDto::class, $dto);
-
-        foreach (['weekStart', 'repeatWeeks', 'operatingHours', 'excludedDates'] as $field) {
-            $form->remove($field);
-        }
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
@@ -79,6 +88,8 @@ class FacilityController extends AbstractController
     #[Route('/{id}/modify', name: 'app_admin_facility_modify', methods: ['GET', 'POST'])]
     public function edit(Facility $facility, Request $request, EntityManagerInterface $em): Response
     {
+        $this->checkNotDeleted($facility);
+
         $dto = $this->ical->readICal($facility->iCalEvent);
         $this->mapper->map($facility, $dto);
 
@@ -106,6 +117,8 @@ class FacilityController extends AbstractController
     #[Route('/{id}/delete', name: 'app_admin_facility_delete', methods: ['GET', 'POST'])]
     public function delete(Facility $facility, Request $request, EntityManagerInterface $em): Response
     {
+        $this->checkNotDeleted($facility);
+
         $form = $this->createFormBuilder(null, ['csrf_token_id' => 'delete_facility_' . $facility->id])
             ->getForm();
 
@@ -120,5 +133,12 @@ class FacilityController extends AbstractController
         }
 
         return $this->render('admin/facility/delete.html.twig', ['facility' => $facility, 'form' => $form]);
+    }
+
+    private function checkNotDeleted(Facility $facility): void
+    {
+        if ($facility->isDeleted()) {
+            throw $this->createNotFoundException('Facility not found.');
+        }
     }
 }

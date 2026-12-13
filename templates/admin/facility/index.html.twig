@@ -1,7 +1,13 @@
 {% extends '@Admin/layout.html.twig' %}
 {% block title %}Facilities · ULibrary{% endblock %}
 {% block content %}
-    <h1 class="mb-4">Facilities</h1>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h1 class="mb-0">Facilities</h1>
+        <button type="button" class="btn btn-outline theme-secondary" data-bs-toggle="dialog"
+                data-bs-target="#facility-types-dialog" aria-haspopup="dialog" aria-controls="facility-types-dialog">
+            Manage facility types
+        </button>
+    </div>
     {% for message in app.flashes('success') %}
         <p role="status" class="alert theme-success">{{ message }}</p>
     {% endfor %}
@@ -13,4 +19,16 @@
         createUrl="{{ path('app_admin_facility_create') }}"
 
     />
+
+    <dialog id="facility-types-dialog" class="dialog dialog-xl" aria-labelledby="facility-types-title">
+        <div class="dialog-header">
+            <h2 class="dialog-title" id="facility-types-title">Facility types</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+        </div>
+        <div class="dialog-body overflow-x-auto">
+            <turbo-frame id="facility-types-frame" src="{{ path('app_admin_facilityType_index') }}" loading="lazy">
+                <p role="status" class="mb-0">Loading facility types…</p>
+            </turbo-frame>
+        </div>
+    </dialog>
 {% endblock %}

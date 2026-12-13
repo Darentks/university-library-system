@@ -1,0 +1,12 @@
+<turbo-frame id="facility-types-frame">
+    <h3 class="h4 mb-3">{{ editing ? 'Edit facility type' : 'Create facility type' }}</h3>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.description) }}
+        <div class="d-flex justify-content-end gap-2">
+            <a class="btn btn-outline" href="{{ path('app_admin_facilityType_index') }}">Cancel</a>
+            <button type="submit" class="btn btn-solid theme-primary">{{ editing ? 'Save changes' : 'Create type' }}</button>
+        </div>
+    {{ form_end(form) }}
+</turbo-frame>

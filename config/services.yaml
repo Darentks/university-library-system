@@ -23,6 +23,13 @@ services:
     App\:
         resource: '../src/'
 
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones
+    App\EventHub:
+        calls:
+            - subscribe: ['App\Application\Admin\Booking\BookingCancelledEvent', '@App\Application\Admin\Booking\LogBookingCancellation']
+            - subscribe: ['App\Application\User\Booking\BookingCreatedEvent', '@App\Application\User\Booking\LogBookingCreation']
+
     App\File\FileStoreFactory:
         arguments:
             - !iterator

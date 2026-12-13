@@ -1,0 +1,64 @@
+{% extends '@User/layout.html.twig' %}
+
+{% block title %}Booking #{{ booking.id }} · ULibrary{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+        <a href="{{ path('app_booking_history') }}" class="d-inline-block mb-3 text-decoration-none">← Back to My Bookings</a>
+        {% for message in app.flashes('user_booking_cancelled') %}
+            <p class="alert theme-success" role="status">{{ message }}</p>
+        {% endfor %}
+        <header class="d-flex justify-content-between align-items-center flex-wrap gap-3 border-bottom pb-4 mb-4">
+            <div>
+                <div class="d-flex align-items-center flex-wrap gap-3 mb-2">
+                    <h1 class="mb-0">Booking #{{ booking.id }}</h1>
+                    <span class="badge rounded-pill {{ booking.cancelled ? 'theme-secondary' : 'theme-success' }}">{{ booking.status.label() }}</span>
+                </div>
+                <p class="mb-0 text-body-secondary">{{ booking.facility.name }}</p>
+            </div>
+            {% if not booking.cancelled %}
+                <a href="{{ path('app_booking_cancel', {id: booking.id}) }}" class="btn btn-outline theme-danger">Cancel booking</a>
+            {% endif %}
+        </header>
+
+        <div class="row g-4 align-items-start">
+            <section class="col-12 lg:col-7" aria-labelledby="reservation-time">
+                <div class="border rounded-3 bg-1 p-4">
+                    <h2 class="h4 mb-1" id="reservation-time">Reservation time</h2>
+                    <p class="text-sm text-body-secondary mb-3">{{ timezoneLabel }}</p>
+                    <dl class="row g-3 mb-0">
+                        <div class="col-12 sm:col-6">
+                            <dt>Starts</dt>
+                            <dd class="mb-0"><time datetime="{{ booking.startAt|date('c', timezone) }}">{{ booking.startAt|date('d M Y H:i', timezone) }}</time></dd>
+                        </div>
+                        <div class="col-12 sm:col-6">
+                            <dt>Ends</dt>
+                            <dd class="mb-0"><time datetime="{{ booking.endAt|date('c', timezone) }}">{{ booking.endAt|date('d M Y H:i', timezone) }}</time></dd>
+                        </div>
+                        {% if booking.deletedAt %}
+                            <div class="col-12 border-top pt-3">
+                                <dt>Cancelled on</dt>
+                                <dd class="mb-0"><time datetime="{{ booking.deletedAt|date('c', timezone) }}">{{ booking.deletedAt|date('d M Y H:i', timezone) }}</time></dd>
+                            </div>
+                        {% endif %}
+                    </dl>
+                </div>
+            </section>
+
+            <section class="col-12 lg:col-5" aria-labelledby="booking-guests">
+                <div class="border rounded-3 bg-1 p-4">
+                    <h2 class="h4 mb-3" id="booking-guests">Guest emails</h2>
+                    {% if booking.attendeeEmails %}
+                        <ul class="list-unstyled text-break mb-0">
+                            {% for email in booking.attendeeEmails %}
+                                <li class="border-top py-2">{{ email }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="mb-0 text-body-secondary">No guests added.</p>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}
