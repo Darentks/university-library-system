@@ -25,9 +25,7 @@ jobs:
         with:
           php-version: '8.5'
           extensions: gd
-
-      - name: Composer
-        uses: php-actions/composer@v6
+          tools: vimeo/psalm
 
       - name: Run psalm
         run: ./vendor/bin/psalm -c psalm.xml
@@ -54,9 +52,6 @@ jobs:
           php-version: '8.5'
           extensions: gd
 
-      - name: Composer
-        uses: php-actions/composer@v6
-
       - name: PHPStan Static Analysis
         uses: php-actions/phpstan@v3
         with:
@@ -81,9 +76,6 @@ jobs:
         with:
           php-version: '8.5'
           extensions: gd
-
-      - name: Composer
-        uses: php-actions/composer@v6
 
       - name: Run Doctrine schema validate
         run: php bin/console doctrine:schema:validate --skip-sync
