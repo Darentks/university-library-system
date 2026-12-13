@@ -20,4 +20,6 @@ interface UserAdministrationInterface
     public function block(User $user): void;
 
     public function restore(User $user): void;
+
+    public function deletePermanently(User $user): void;
 }

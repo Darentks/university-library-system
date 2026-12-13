@@ -9,6 +9,7 @@ use App\Application\User\Account\AccountEmail;
 use App\Application\User\Account\EditAccount\AccountDetailsDto;
 use App\Entity\User;
 use App\Security\Voter\UserManagementVoter;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Omines\DataTablesBundle\DataTableFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -184,6 +185,24 @@ final class UserController extends AbstractController
         $this->addFlash('user_management', 'Account restored.');
 
         return $this->redirectToRoute('app_admin_user_view', ['id' => $user->id], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id<\d+>}/delete', name: 'app_admin_user_delete', methods: ['POST'])]
+    #[IsGranted(UserManagementVoter::USER_DELETE, subject: 'user')]
+    #[IsCsrfTokenValid(new Expression('"delete_user_" ~ args["user"].id'), tokenKey: '_csrf_token')]
+    public function delete(User $user, UserAdministrationProxy $administration): Response
+    {
+        try {
+            $administration->deletePermanently($user);
+        } catch (ForeignKeyConstraintViolationException) {
+            $this->addFlash('user_management_error', 'This account has linked records that prevent permanent deletion. Use blocking to keep its history.');
+
+            return $this->redirectToRoute('app_admin_user_view', ['id' => $user->id], Response::HTTP_SEE_OTHER);
+        }
+
+        $this->addFlash('user_management', 'Account permanently deleted.');
+
+        return $this->redirectToRoute('app_admin_users', status: Response::HTTP_SEE_OTHER);
     }
 
     /** @return array<string, string> */

@@ -57,6 +57,24 @@ final readonly class UserAdministration
         $this->entityManager->flush();
     }
 
+    public function deletePermanently(User $user): void
+    {
+        if (!$user->isDeleted()) {
+            $this->requireAnotherAdmin($user);
+        }
+
+        // A direct delete preserves database foreign-key restrictions that ORM
+        // orphan removal could bypass by deleting related entities first.
+        $this->entityManager->createQueryBuilder()
+            ->delete(User::class, 'user')
+            ->where('user.id = :id')
+            ->setParameter('id', $user->id)
+            ->getQuery()
+            ->execute();
+
+        $this->entityManager->detach($user);
+    }
+
     private function requireAnotherAdmin(User $target): void
     {
         if (!in_array(User::ROLE_ADMIN, $target->getRoles(), true) || in_array(User::ROLE_STAFF, $target->getRoles(), true)) {
