@@ -15,6 +15,7 @@ use App\File\Image\ImageScaler;
 use App\File\Image\NoOpImageProcessor;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
@@ -68,7 +69,7 @@ final class ImageController extends AbstractController
         $tmpPath = $this->filesystem->tempnam('/tmp', 'prefix_');
         $this->imageLoader->Save($image, $tmpPath, $query->format ?? $format);
 
-        return new Response($tmpPath, 200, [
+        return new BinaryFileResponse($tmpPath, 200, [
             'Content-Disposition' => "inline; filename=\"$file->filename\""
         ]);
     }
