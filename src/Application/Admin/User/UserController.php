@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\User;
 
+use App\Application\Login\Register\UserRegistrationDto;
+use App\Application\User\Account\AccountEmail;
 use App\Application\User\Account\EditAccount\AccountDetailsDto;
 use App\Entity\User;
 use App\Security\Voter\UserManagementVoter;
 use Omines\DataTablesBundle\DataTableFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -93,6 +97,44 @@ final class UserController extends AbstractController
         }
 
         return $this->render('admin/user_form.html.twig', ['form' => $form, 'user' => $user]);
+    }
+
+    #[Route('/new', name: 'app_admin_user_create', methods: ['GET', 'POST'])]
+    #[IsGranted(UserManagementVoter::USER_CREATE)]
+    public function create(Request $request, UserAdministrationProxy $administration, AccountEmail $accountEmail): Response
+    {
+        $details = new UserRegistrationDto();
+        $form = $this->createForm(UserRegistrationDto::class, $details, ['csrf_token_id' => 'admin_user_create'])
+            ->add('role', ChoiceType::class, [
+                'mapped' => false,
+                'choices' => $this->roleChoices(),
+                'constraints' => [new Assert\NotBlank()],
+            ])->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $result = $administration->create($details, $form->get('role')->getData());
+            if ($result instanceof User) {
+                try {
+                    $sent = $accountEmail->sendVerificationLink($result);
+                } catch (TransportExceptionInterface) {
+                    $sent = false;
+                }
+
+                if ($sent) {
+                    $this->addFlash('user_management', 'Account created. Verification email sent.');
+                } else {
+                    $this->addFlash('user_management_error', 'Account created. The user can request a verification link from their profile.');
+                }
+
+                return $this->redirectToRoute('app_admin_user_view', ['id' => $result->id], Response::HTTP_SEE_OTHER);
+            }
+
+            foreach ($result as $field => $message) {
+                ($field === '' ? $form : $form->get($field))->addError(new FormError($message));
+            }
+        }
+
+        return $this->render('admin/user_form.html.twig', ['form' => $form]);
     }
 
     /** @return array<string, string> */
