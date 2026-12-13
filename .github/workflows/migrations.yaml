@@ -45,9 +45,6 @@ jobs:
           php-version: '8.5'
           extensions: gd
 
-      - name: Composer
-        uses: php-actions/composer@v6
-
       - name: Run database migrations
         run: php bin/console doctrine:migrations:migrate -vv --allow-no-migration --no-interaction
         env:
