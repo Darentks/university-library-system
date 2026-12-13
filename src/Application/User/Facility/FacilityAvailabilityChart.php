@@ -63,12 +63,21 @@ final readonly class FacilityAvailabilityChart
         /** @var list<Facility> $facilities */
         $facilities = $query->getQuery()->getResult();
         $hours = [];
+        $facilityIds = [];
         $firstHour = 8;
         $lastHour = 21;
         foreach ($facilities as $facility) {
+            $facilityId = $facility->id;
+            if ($facilityId === null) {
+                continue;
+            }
+
             $opening = $facility->status === 'ACTIVE' ? $this->availability->openingHours($facility, $day) : null;
+            if ($staff || $opening) {
+                $facilityIds[] = $facilityId;
+            }
             if ($opening) {
-                $hours[$facility->id] = $opening;
+                $hours[$facilityId] = $opening;
                 $firstHour = min($firstHour, (int) $opening['opensAt']->format('G'));
                 $closingHour = (int) $opening['closesAt']->format('G');
                 $lastHour = max($lastHour, $closingHour + (int) ($opening['closesAt']->format('i') !== '00'));
@@ -79,7 +88,6 @@ final readonly class FacilityAvailabilityChart
         $end = $day->setTime($lastHour, 0);
         $now = new DateTimeImmutable('now', $day->getTimezone());
         $nextMinute = $now->setTime((int) $now->format('H'), (int) $now->format('i'))->modify('+1 minute');
-        $facilityIds = $staff ? array_column($facilities, 'id') : array_keys($hours);
         $bookings = $this->availability->bookingsForDay($facilityIds, $day);
         if ($staff) {
             $zone = $day->getTimezone();
