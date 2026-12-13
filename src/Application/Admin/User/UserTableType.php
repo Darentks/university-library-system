@@ -66,7 +66,7 @@ final readonly class UserTableType implements DataTableTypeInterface
                 'field' => 'user.deletedAt',
                 'searchable' => false,
                 'orderable' => false,
-                'data' => static fn (User $user): string => $user->getDeletedAt() === null ? 'Active' : 'Deleted',
+                'data' => static fn (User $user): string => $user->getDeletedAt() === null ? 'Active' : 'Blocked',
             ])
             ->createAdapter(ORMAdapter::class, [
                 'entity' => User::class,

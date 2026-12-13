@@ -1,7 +1,7 @@
 {% extends '@Admin/layout.html.twig' %}
 
 {% set editing = user is defined %}
-{% set heading = editing ? 'Edit account' : 'Create account' %}
+{% set heading = title ?? (editing ? 'Edit account' : 'Create account') %}
 
 {% block title %}{{ heading }} · Users{% endblock %}
 

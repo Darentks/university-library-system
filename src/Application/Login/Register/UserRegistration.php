@@ -39,6 +39,8 @@ final readonly class UserRegistration
         $user->username = $registration->username;
         $user->email = $registration->email;
         $user->emailVerified = false;
+        // Takes effect once the address is verified. Members can turn it off in account settings.
+        $user->emailTwoFactorEnabled = true;
         $user->roles = [$role];
         $user->password = $this->passwordHasher->hashPassword($user, $registration->plainPassword);
 
