@@ -24,14 +24,10 @@ final class GuestEmailLookupController extends AbstractController
     #[Route('/api/user-management/guest-emails/check', name: 'api_user_management_guest_emails_check', methods: ['POST'], format: 'json')]
     public function check(
         Request $request,
-        GuestEmailServiceToken $token,
         ValidatorInterface $validator,
         EntityManagerInterface $em,
     ): JsonResponse {
         $timestamp = new DateTimeImmutable()->format(DATE_ATOM);
-        if (!hash_equals($token->authorization(), $request->headers->get('Authorization', ''))) {
-            return $this->json(['status' => 'F', 'timestamp' => $timestamp], Response::HTTP_UNAUTHORIZED);
-        }
 
         if ($request->getContentTypeFormat() !== 'json') {
             return $this->json(['status' => 'F', 'timestamp' => $timestamp], Response::HTTP_UNSUPPORTED_MEDIA_TYPE);

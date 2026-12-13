@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Application\User\Booking;
 
-use App\Security\GuestEmailServiceToken;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -13,9 +13,9 @@ final readonly class AttendeeEmailLookup
 {
     public function __construct(
         private HttpClientInterface $client,
-        private GuestEmailServiceToken $token,
-        #[Autowire('%env(default:app.guestEmailServiceUrl:GUEST_EMAIL_SERVICE_URL)%')]
-        private string $url,
+        private UrlGeneratorInterface $urlGenerator,
+        #[Autowire(env: 'API_KEY')]
+        public string $apiKey
     ) {
     }
 
@@ -26,10 +26,10 @@ final readonly class AttendeeEmailLookup
         foreach (array_chunk($addresses, 100) as $batch) {
             $requestId = bin2hex(random_bytes(16));
             try {
-                $response = $this->client->request('POST', $this->url, [
+                $response = $this->client->request('POST', $this->urlGenerator->generate('api_user_management_guest_emails_check'), [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => $this->token->authorization(),
+                        'Authorization' => 'Bearer ' . $this->apiKey,
                     ],
                     'json' => ['requestID' => $requestId, 'emails' => $batch],
                     'max_duration' => 5.0,
