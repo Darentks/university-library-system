@@ -118,6 +118,9 @@ final class BookingController extends AbstractController
         #[MapQueryParameter] string $date = '',
         #[MapQueryParameter] string $start = '',
         #[MapQueryParameter] string $end = '',
+        #[MapQueryParameter] string $from = '',
+        #[MapQueryParameter(filter: FILTER_VALIDATE_INT, flags: FILTER_NULL_ON_FAILURE, options: ['min_range' => 1])] ?int $type = null,
+        #[MapQueryParameter(filter: FILTER_VALIDATE_INT, flags: FILTER_NULL_ON_FAILURE, options: ['min_range' => 1])] ?int $people = null,
     ): Response {
         if ($facility->isDeleted() || $facility->status !== 'ACTIVE') {
             throw $this->createNotFoundException('Facility not found.');
@@ -144,8 +147,17 @@ final class BookingController extends AbstractController
                 'endAt' => new DateTimeImmutable($date.' '.$end, $day->getTimezone()),
             ];
         }
+        $fromChart = $from === 'chart';
+        $chartFilters = ['date' => $date, 'type' => $type, 'people' => $people];
+        $returnRoute = $fromChart ? 'app_facilities' : 'app_facility_view';
+        $returnParameters = $fromChart ? $chartFilters : ['id' => $facility->id, 'date' => $date];
+        $formParameters = ['id' => $facility->id, 'date' => $date];
+        if ($fromChart) {
+            $formParameters += ['from' => 'chart'] + $chartFilters;
+        }
+
         $builder = $this->createFormBuilder($initialTimes, [
-            'action' => $this->generateUrl('app_booking', ['id' => $facility->id, 'date' => $date]),
+            'action' => $this->generateUrl('app_booking', $formParameters),
             'csrf_token_id' => 'create_booking_'.$facility->id.'_'.$date,
         ])
             ->add('startAt', TimeType::class, ['label' => 'Start time'] + $timeOptions)
@@ -177,7 +189,7 @@ final class BookingController extends AbstractController
             if (!is_string($result)) {
                 $this->addFlash('user_booking_success', 'Booking confirmed.');
 
-                return $this->redirectToRoute('app_facility_view', ['id' => $facility->id, 'date' => $date], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute($returnRoute, $returnParameters, Response::HTTP_SEE_OTHER);
             }
 
             $form->addError(new FormError($result));
@@ -188,6 +200,8 @@ final class BookingController extends AbstractController
             'day' => $day,
             'timezoneLabel' => $this->availability->getTimezoneLabel(),
             'attendeeCount' => $attendeeCount,
+            'returnUrl' => $this->generateUrl($returnRoute, $returnParameters),
+            'fromChart' => $fromChart,
             'form' => $form,
         ]);
     }
