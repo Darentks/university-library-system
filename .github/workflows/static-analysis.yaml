@@ -20,8 +20,15 @@ jobs:
         run: |
           cp "${GITHUB_WORKSPACE}/.env.example" "${GITHUB_WORKSPACE}/.env"
 
-      - name: Composer
-        uses: php-actions/composer@v6
+      - name: Setup PHP with PECL extension
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: gd
+          tools: vimeo/psalm composer
+
+      - name: Install dependencies
+        run: composer install
 
       - name: Run psalm
         run: ./vendor/bin/psalm -c psalm.xml
@@ -42,8 +49,14 @@ jobs:
         run: |
           cp "${GITHUB_WORKSPACE}/.env.example" "${GITHUB_WORKSPACE}/.env"
 
-      - name: Composer
-        uses: php-actions/composer@v6
+      - name: Setup PHP with PECL extension
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: gd composer
+
+      - name: Install dependencies
+        run: composer install
 
       - name: PHPStan Static Analysis
         uses: php-actions/phpstan@v3
@@ -64,8 +77,14 @@ jobs:
         run: |
           cp "${GITHUB_WORKSPACE}/.env.example" "${GITHUB_WORKSPACE}/.env"
 
-      - name: Composer
-        uses: php-actions/composer@v6
+      - name: Setup PHP with PECL extension
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: gd composer
+
+      - name: Install dependencies
+        run: composer install
 
       - name: Run Doctrine schema validate
         run: php bin/console doctrine:schema:validate --skip-sync
