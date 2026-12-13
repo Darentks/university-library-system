@@ -7,6 +7,7 @@ namespace App\Application\User;
 use App\Application\User\Cart\CartCheckoutFacade;
 use App\Entity\User;
 use DateTimeImmutable;
+use DateTimeZone;
 use DomainException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -59,7 +60,7 @@ final class CartController extends AbstractController
         $hasActiveOverdue = $borrowData['hasActiveOverdue'] ?? false;
         $hasUnpaidLateFee = $borrowData !== null && (float) $borrowData['totalUnpaidLateFee'] > 0;
         $unpaidLateFee = $borrowData['totalUnpaidLateFee'] ?? '0.00';
-        $now = new DateTimeImmutable();
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $hasValidLibraryCard = $member instanceof User && $member->libraryCard !== null && $member->libraryCard->isValidAt($now);
         $canBorrowBooks = $member instanceof User
             && array_intersect([User::ROLE_STUDENT, User::ROLE_LECTURER], $member->getRoles()) !== [];

@@ -16,6 +16,7 @@ use Omines\DataTablesBundle\DataTable;
 use Omines\DataTablesBundle\DataTableTypeInterface;
 use Override;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
@@ -28,6 +29,7 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
         private UrlGeneratorInterface $urlGenerator,
         private CsrfTokenManagerInterface $csrfTokenManager,
         private Security $security,
+        #[Autowire('%app.timezone%')] private string $timezone,
     ) {
     }
 
@@ -74,17 +76,21 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
                 'field' => 'libraryCard.cardHolderName',
             ])
             ->add('latestExpiry', DateTimeColumn::class, [
-                'label' => 'Card expired at',
+                'label' => 'Card expires at (Kuala Lumpur)',
                 'propertyPath' => '[latestExpiry]',
                 'field' => null,
                 'format' => 'Y-m-d H:i:s',
+                'modelTimezone' => 'UTC',
+                'viewTimezone' => $this->timezone,
                 'globalSearchable' => false,
             ])
             ->add('createdAt', DateTimeColumn::class, [
-                'label' => 'Card created at',
+                'label' => 'Card created at (Kuala Lumpur)',
                 'propertyPath' => '[0].libraryCard.createdAt',
                 'field' => 'libraryCard.createdAt',
                 'format' => 'Y-m-d H:i:s',
+                'modelTimezone' => 'UTC',
+                'viewTimezone' => $this->timezone,
                 'globalSearchable' => false,
             ])
             ->add('renew', TextColumn::class, [

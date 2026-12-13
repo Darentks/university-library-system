@@ -9,6 +9,7 @@ use Gedmo\Timestampable\Traits\TimestampableEntity;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use DateTimeImmutable;
+use DateTimeZone;
 
 #[ORM\Entity]
 class LibraryCard
@@ -35,7 +36,7 @@ class LibraryCard
 
     public function isValidAt(?DateTimeImmutable $asOf = null): bool
     {
-        $asOf ??= new DateTimeImmutable();
+        $asOf ??= new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $latestExpiry = null;
 
         foreach ($this->renewals as $renewal) {
