@@ -76,4 +76,13 @@ final readonly class AccountDetailsUpdater
 
         return [];
     }
+
+    public function updateUsername(User $user, string $username): bool
+    {
+        try {
+            return $this->updateAccount($user, $username, $user->email) === [];
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
+    }
 }
