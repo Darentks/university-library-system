@@ -1,0 +1,35 @@
+{% extends '@User/layout.html.twig' %}
+
+{% block title %}Wishlist · ULibrary{% endblock %}
+
+{% block content %}
+    <div class="container py-4 lg:py-5">
+        <div class="row justify-content-center">
+            <section class="col-12 lg:col-8" aria-labelledby="wishlist-heading">
+                <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 border-bottom border-subtle-success pb-2 mb-3">
+                    <h1 id="wishlist-heading" class="fs-3xl mb-0">Your wishlist</h1>
+                    <a class="small fg-body" href="{{ path('app_catalogue') }}">Browse books <span aria-hidden="true">→</span></a>
+                </div>
+                {% if books is empty %}
+                    <p class="rounded-4 border bg-1 p-4">Your wishlist is empty. Select the star next to a book to save it here.</p>
+                {% else %}
+                    <ul class="list-unstyled mb-0 rounded-4 border bg-1 overflow-hidden">
+                        {% for book in books %}
+                            <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3{% if not loop.last %} border-bottom{% endif %}">
+                                <div>
+                                    <h2 class="fs-lg mb-0 text-break">
+                                        <a class="fg-body" href="{{ path('app_catalogue_detail', {id: book.id}) }}">{{ book.title }}</a>
+                                    </h2>
+                                    {% if book.format %}<p class="small fg-2 mb-0">{{ book.format }}</p>{% endif %}
+                                </div>
+                                <twig:PostLink href="{{ path('app_wishlist_update', {id: book.id, action: 'remove'}) }}"
+                                               csrfTokenId="wishlist_update" class="btn-outline btn-sm theme-inverse"
+                                               aria-label="Remove {{ book.title }} from wishlist">Remove</twig:PostLink>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

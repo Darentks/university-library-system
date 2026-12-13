@@ -1,0 +1,15 @@
+<div {{ attributes }}>
+    {% set inCart = this.inCart %}
+    <twig:PostLink href="{{ path('app_cart_update', {id: editionId, action: inCart ? 'remove' : 'add'}) }}"
+                   csrfTokenId="cart_update" class="{{ buttonClass }}"
+                   form:data-action="submit->live#action:prevent" form:data-live-action-param="toggle"
+                   form:data-live-add-param="{{ inCart ? 'false' : 'true' }}" form:data-turbo="false"
+                   data-loading="addAttribute(disabled)"
+                   aria-pressed="{{ inCart ? 'true' : 'false' }}" aria-label="Cart: {{ title }}"
+                   title="{{ inCart ? 'Remove from cart' : 'Add to cart' }}">
+        {{ inCart ? 'In cart' : 'Add to cart' }}
+    </twig:PostLink>
+    {% if unavailable %}
+        <p class="small fg-danger mb-0" role="alert">This book is no longer available to add.</p>
+    {% endif %}
+</div>

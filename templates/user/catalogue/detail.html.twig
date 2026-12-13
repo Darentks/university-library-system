@@ -1,0 +1,93 @@
+{% extends '@User/layout.html.twig' %}
+
+{% block title %}{{ book.title }} · ULibrary{% endblock %}
+
+{% block content %}
+    <div class="container py-4 lg:py-5">
+        <div class="row g-4 align-items-start">
+            <aside class="col-12 lg:col-2 order-2 lg:order-1">
+                {% include '@User/catalogue/_categories.html.twig' %}
+            </aside>
+
+            <div class="col-12 lg:col-10 order-1 lg:order-2">
+                <nav class="d-flex flex-wrap align-items-center gap-2 small fg-2 mb-3" aria-label="Breadcrumb">
+                    <a class="fg-body" href="{{ path('app_home') }}">Home</a><span aria-hidden="true">›</span>
+                    <a class="fg-body" href="{{ path('app_catalogue') }}">Books</a><span aria-hidden="true">›</span>
+                    {% if selectedCategory %}
+                        <a class="fg-body" href="{{ path('app_catalogue', {category: selectedCategory.id}) }}">{{ selectedCategory.label }}</a><span aria-hidden="true">›</span>
+                    {% endif %}
+                    <span aria-current="page">{{ book.title }}</span>
+                </nav>
+
+                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 border-bottom border-subtle-success pb-3 mb-4">
+                    <h1 class="fs-3xl mb-0 text-break">{{ book.title }}</h1>
+                    <a class="small fg-body" href="{{ path('app_catalogue', returnFilters) }}"><span aria-hidden="true">←</span> Back to catalogue</a>
+                </div>
+
+                <div class="row g-4 align-items-start mb-4">
+                    <div class="col-7 sm:col-5 lg:col-4 xl:col-3">
+                        <twig:User:BookCover image="{{ cover }}" />
+                        {% if cover starts with 'https://covers.openlibrary.org/' %}
+                            <p class="small fg-2 mb-0 mt-2">Cover from <a class="fg-body" href="https://openlibrary.org/" rel="noreferrer">Open Library</a>.</p>
+                        {% endif %}
+                    </div>
+
+                    <section class="col-12 sm:col-7 lg:col-8 xl:col-9" aria-labelledby="edition-details">
+                        <twig:User:PanelHeading id="edition-details">Edition details</twig:User:PanelHeading>
+                        {% set metadata = {
+                            'Edition': book.disambiguation,
+                            'Author credits': authors|map(author => author.name)|join(', '),
+                            'ISBN': isbn,
+                            'Publisher': book.publisher,
+                            'Published': book.releaseDate ? book.releaseDate|date('d M Y') : null,
+                            'Format': book.format,
+                            'Pages': book.pages,
+                            'Library copies': copyCount,
+                        } %}
+                        <dl class="row g-2 my-3">
+                            {% for label, value in metadata %}
+                                {% if value is not empty or label == 'Library copies' %}
+                                    <dt class="col-5 md:col-4 fg-2">{{ label }}</dt>
+                                    <dd class="col-7 md:col-8 mb-0 text-break">{{ value }}</dd>
+                                {% endif %}
+                            {% endfor %}
+                            {% if workTypes is not empty %}
+                                <dt class="col-5 md:col-4 fg-2">Categories</dt>
+                                <dd class="col-7 md:col-8 d-flex flex-wrap gap-2 mb-0">
+                                    {% for workType in workTypes %}
+                                        <a class="badge-subtle theme-success text-decoration-none" href="{{ path('app_catalogue', {category: workType.id}) }}">{{ workType.label }}</a>
+                                    {% endfor %}
+                                </dd>
+                            {% endif %}
+                        </dl>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <twig:User:CartButton editionId="{{ book.id }}" title="{{ book.title }}" buttonClass="btn-solid theme-success" />
+                            <twig:User:WishlistStar editionId="{{ book.id }}" title="{{ book.title }}" saved="{{ isSaved }}"
+                                                    returnParameters="{{ returnFilters|merge({from: app.current_route}) }}" />
+                        </div>
+                    </section>
+                </div>
+
+                {% if book.description|default('')|trim is not empty %}
+                    <section class="mb-4" aria-labelledby="edition-description">
+                        <twig:User:PanelHeading id="edition-description">Description</twig:User:PanelHeading>
+                        <p class="text-break py-3 mb-0">{{ book.description|nl2br }}</p>
+                    </section>
+                {% endif %}
+
+                {% set authorNotes = authors|filter(author => author.description|default('')|trim is not empty) %}
+                {% if authorNotes is not empty %}
+                    <section aria-labelledby="edition-authors">
+                        <twig:User:PanelHeading id="edition-authors">About the authors</twig:User:PanelHeading>
+                        {% for author in authorNotes %}
+                            <div class="py-3{% if not loop.last %} border-bottom{% endif %}">
+                                <h3 class="fs-md fw-bold mb-1">{{ author.name }}</h3>
+                                <p class="text-break mb-0">{{ author.description|nl2br }}</p>
+                            </div>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
