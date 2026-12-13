@@ -23,6 +23,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
+use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordToken;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
 #[Route('/reset-password')]
@@ -162,15 +163,29 @@ class ResetPasswordController extends AbstractController
             return $this->redirectToRoute('app_check_email');
         }
 
+        $recipient = $user->email;
         try {
-            $resetToken = $this->resetPasswordHelper->generateResetToken($user);
+            $resetToken = $this->entityManager->getConnection()->transactional(function () use ($user, $recipient): ?ResetPasswordToken {
+                $this->entityManager->refresh($user, LockMode::PESSIMISTIC_WRITE);
+
+                // An email change may have removed all reset requests since this user was loaded.
+                if ($user->email !== $recipient || !$user->emailVerified || $user->getDeletedAt() !== null) {
+                    return null;
+                }
+
+                return $this->resetPasswordHelper->generateResetToken($user);
+            });
         } catch (ResetPasswordExceptionInterface) {
+            return $this->redirectToRoute('app_check_email');
+        }
+
+        if ($resetToken === null) {
             return $this->redirectToRoute('app_check_email');
         }
 
         $email = new TemplatedEmail()
             ->from(new Address($this->fromEmail, $this->fromName))
-            ->to($user->email)
+            ->to($recipient)
             ->subject('Your password reset request')
             ->htmlTemplate('email/password_reset_link.html.twig')
             ->context([
