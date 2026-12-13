@@ -48,11 +48,13 @@ final class UserManagementVoter extends Voter
             return false;
         }
 
-        if (in_array(User::ROLE_ADMIN, $actor->getRoles(), true)) {
-            return true;
+        $roles = $actor->getRoles();
+        $isStaff = in_array(User::ROLE_STAFF, $roles, true);
+        if (in_array(User::ROLE_ADMIN, $roles, true)) {
+            return !$isStaff;
         }
 
-        if (!in_array(User::ROLE_STAFF, $actor->getRoles(), true)) {
+        if (!$isStaff) {
             return false;
         }
 
