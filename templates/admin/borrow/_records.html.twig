@@ -1,0 +1,52 @@
+<section class="ba-table-panel ba-animate ba-delay-5"
+         id="borrowing-records"
+         aria-labelledby="borrowing-records-title">
+
+    <div class="ba-table-header">
+
+        <div class="ba-table-heading">
+
+            <div class="ba-table-heading-icon">
+
+                <i class="fa-solid fa-list-check"></i>
+
+            </div>
+
+            <div>
+
+                <h2 class="ba-table-title"
+                    id="borrowing-records-title">
+
+                    Borrowing Records
+
+                </h2>
+
+                <p class="ba-table-description">
+                    Review member borrowing activity and manage individual records.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="ba-database-label">
+
+            <i class="fa-solid fa-database"></i>
+
+            Borrow Database
+
+        </div>
+
+    </div>
+
+
+    <div class="ba-table-body" id="borrow-table-container">
+
+        <twig:Admin:RecordsDataTable
+            id="borrows-table"
+            :datatable="datatable"
+        />
+
+    </div>
+
+</section>

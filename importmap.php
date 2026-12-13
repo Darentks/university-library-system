@@ -29,6 +29,7 @@ return [
     '@floating-ui/utils' => ['version' => '0.2.12'],
     '@floating-ui/utils/dom' => ['version' => '0.2.12'],
     '@fortawesome/fontawesome-free' => ['version' => '7.3.1'],
+    '@fortawesome/fontawesome-free/css/all.min.css' => ['version' => '7.3.1', 'type' => 'css'],
     '@fortawesome/fontawesome-free/css/fontawesome.min.css' => ['version' => '7.3.1', 'type' => 'css'],
     '@hotwired/stimulus' => ['version' => '3.2.2'],
     '@hotwired/turbo' => ['version' => '8.0.23'],
