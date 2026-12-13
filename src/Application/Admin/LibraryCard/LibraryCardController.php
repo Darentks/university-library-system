@@ -133,7 +133,7 @@ final class LibraryCardController  extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_librarycard', requirements: ['id' => '\\d+'])]
-    public function details(User $user, EntityManagerInterface $entityManager): Response
+    public function details(User $user): Response
     {
         if (!$this->isGranted(UserManagementVoter::USER_ADMIN)) {
             if (!$this->isGranted(UserManagementVoter::USER_VIEW, $user)) {

@@ -1,0 +1,131 @@
+{% set managementCards = [
+    {
+        theme: 'indigo',
+        icon: 'fa-book-bookmark',
+        label: 'Circulation',
+        title: 'Borrow Records',
+        description: 'Review and manage borrowing records for students and lecturers.'
+    },
+    {
+        theme: 'emerald',
+        icon: 'fa-rotate-left',
+        label: 'Check-in',
+        title: 'Book Returns',
+        description: 'Process physically returned books and complete borrowing records.'
+    },
+    {
+        theme: 'cyan',
+        icon: 'fa-calendar-plus',
+        label: 'Loan Period',
+        title: 'Borrow Extensions',
+        description: 'Extend eligible borrowing periods and manage member due dates.'
+    },
+    {
+        theme: 'amber',
+        icon: 'fa-wallet',
+        label: 'Financial',
+        title: 'Late Fee Settlements',
+        description: 'Record overdue payments and waive outstanding late fee balances.'
+    }
+] %}
+
+
+{# Section Heading #}
+
+<div class="ba-section-heading ba-animate ba-delay-1">
+
+    <div>
+
+        <h2 class="ba-section-title">
+            Management Overview
+        </h2>
+
+        <p class="ba-section-description">
+            Everything you need to manage library circulation.
+        </p>
+
+    </div>
+
+    <div class="ba-status-pill">
+
+        <span class="ba-status-dot"></span>
+
+        Staff Workspace
+
+    </div>
+
+</div>
+
+
+{# Management Cards #}
+
+<div class="ba-management-grid">
+
+    {% for card in managementCards %}
+
+        <article class="ba-management-card
+                        ba-card-{{ card.theme }}
+                        ba-animate
+                        ba-delay-{{ loop.index }}">
+
+            <div class="ba-card-top">
+
+                <div class="ba-card-icon">
+
+                    <i class="fa-solid {{ card.icon }}"></i>
+
+                </div>
+
+                <span class="ba-card-number">
+
+                    {{ '%02d'|format(loop.index) }}
+
+                </span>
+
+            </div>
+
+            <div class="ba-card-label">
+                {{ card.label }}
+            </div>
+
+            <h3 class="ba-card-title">
+                {{ card.title }}
+            </h3>
+
+            <p class="ba-card-description">
+                {{ card.description }}
+            </p>
+
+        </article>
+
+    {% endfor %}
+
+</div>
+
+
+{# Staff Guidelines #}
+
+<div class="ba-information ba-animate ba-delay-4">
+
+    <div class="ba-information-icon">
+
+        <i class="fa-solid fa-circle-info"></i>
+
+    </div>
+
+    <div>
+
+        <div class="ba-information-title">
+            Staff Management Guidelines
+        </div>
+
+        <p class="ba-information-text">
+            Use the borrowing records below to process physical book returns,
+            extend eligible loans and manage late fees. Reminder emails can
+            also be triggered manually for members with upcoming or overdue
+            borrowing records.
+        </p>
+
+    </div>
+
+</div>

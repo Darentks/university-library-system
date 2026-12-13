@@ -1,0 +1,79 @@
+<nav class="ba-breadcrumb ba-animate" aria-label="Breadcrumb">
+
+    <i class="fa-solid fa-house"></i>
+
+    <span>Administration</span>
+
+    <i class="fa-solid fa-chevron-right"></i>
+
+    <span>Library Management</span>
+
+    <i class="fa-solid fa-chevron-right"></i>
+
+    <span class="current" aria-current="page">
+        Borrows
+    </span>
+
+</nav>
+
+<section class="ba-hero ba-animate">
+
+    <div class="ba-hero-content">
+
+        <div class="ba-eyebrow">
+            <i class="fa-solid fa-book-open"></i>
+            Library Circulation
+        </div>
+
+        <h1 class="ba-page-title">
+            Borrow Management
+        </h1>
+
+        <p class="ba-hero-description">
+            Manage your library's borrowing activities in one place.
+            Register new loans, process book returns, manage extensions
+            and settle outstanding late fees.
+        </p>
+
+        <div class="ba-hero-actions">
+
+            <button type="button"
+                    class="ba-btn ba-btn-primary"
+                    id="btn-new-borrow"
+                    aria-haspopup="dialog"
+                    aria-controls="newBorrowModal">
+
+                <i class="fa-solid fa-plus"></i>
+                New Borrow
+
+            </button>
+
+            <button type="button"
+                    class="ba-btn ba-btn-secondary"
+                    id="btn-run-reminders"
+                    data-url="{{ path('api_borrow_run_reminders') }}">
+
+                <i class="fa-solid fa-envelope"></i>
+                Send Reminders
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="ba-hero-decoration" aria-hidden="true">
+
+        <div class="ba-hero-decoration-inner">
+
+            <i class="fa-solid fa-book-open-reader"></i>
+
+            <div class="ba-decoration-small">
+                <i class="fa-solid fa-check"></i>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
