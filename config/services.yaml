@@ -38,4 +38,4 @@ services:
 
     App\Infrastructure\Purger\CustomPurgerFactory:
         tags:
-            - { name: 'doctrine.fixtures.purger_factory', alias: 'default' }
+            - { name: 'doctrine.fixtures.purger_factory', alias: 'custom' }

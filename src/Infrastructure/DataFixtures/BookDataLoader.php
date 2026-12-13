@@ -13,7 +13,7 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\Persistence\ObjectManager;
 use Override;
 
-class BookDataLoader extends Fixture implements DependentFixtureInterface
+final class BookDataLoader extends Fixture implements DependentFixtureInterface
 {
     #[Override]
     public function getDependencies(): array
@@ -32,18 +32,21 @@ class BookDataLoader extends Fixture implements DependentFixtureInterface
             ->fetchFirstColumn();
         $condition_ids = $connection->executeQuery('select id from book_condition where id != 7 or id != 6')
             ->fetchFirstColumn();
-        print(count($edition_ids));
-        print("\n");
-        print(count($condition_ids));
         for ($i = 0; $i < 300; $i++) {
             $book = new Book();
-            $book->shelfLocation = join(array_rand(str_split('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), 2)) . '-' . rand(1, 99);
-            $book->edition = $manager->getReference(Edition::class, array_rand($edition_ids));
-            $book->condition = $manager->getReference(BookCondition::class, array_rand($condition_ids));
+            $book->shelfLocation =  $this->getRandomLocation();
+            $book->edition = $manager->getReference(Edition::class, $edition_ids[array_rand($edition_ids)]);
+            $book->condition = $manager->getReference(BookCondition::class, $condition_ids[array_rand($condition_ids)]);
 
             $manager->persist($book);
         }
 
         $manager->flush();
+    }
+
+    public function getRandomLocation(): string {
+        $codes = str_split('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+        $i = array_rand($codes, 2);
+        return $codes[$i[0]] . $codes[$i[1]] . '-' . rand(1, 99);
     }
 }
