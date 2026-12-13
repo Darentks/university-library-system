@@ -15,6 +15,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use DomainException;
 use DateTimeImmutable;
+use DateTimeZone;
 
 final readonly class CartCheckoutFacade
 {
@@ -36,7 +37,7 @@ final readonly class CartCheckoutFacade
             throw new DomainException('Only student and lecturer accounts can borrow books.');
         }
 
-        $now = new DateTimeImmutable();
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         if ($member->libraryCard === null || !$member->libraryCard->isValidAt($now)) {
             throw new DomainException('A valid library card is required to borrow books. Please check your account details.');
         }

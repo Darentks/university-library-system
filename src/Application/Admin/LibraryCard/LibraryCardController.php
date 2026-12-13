@@ -9,6 +9,7 @@ use App\Entity\LibraryCard;
 use App\Entity\User;
 use App\Security\Voter\UserManagementVoter;
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Omines\DataTablesBundle\DataTableFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -77,7 +78,7 @@ final class LibraryCardController  extends AbstractController
 
             $initialExpiry = new CardRenewal();
             $initialExpiry->libraryCard = $card;
-            $initialExpiry->expiresAt = (new DateTimeImmutable())->modify('+1 month');
+            $initialExpiry->expiresAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+1 month');
             $card->renewals->add($initialExpiry);
 
             $entityManager->persist($card);
@@ -106,7 +107,7 @@ final class LibraryCardController  extends AbstractController
             throw $this->createNotFoundException('Library card not found.');
         }
 
-        $now = new DateTimeImmutable();
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $latestExpiry = null;
         foreach ($user->libraryCard->renewals as $existingRenewal) {
             if ($latestExpiry === null || $existingRenewal->expiresAt > $latestExpiry) {
