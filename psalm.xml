@@ -12,6 +12,7 @@
         <UnusedClass errorLevel="info"/>
         <PossiblyUnusedProperty errorLevel="info"/>
         <PossiblyUnusedMethod errorLevel="info"/>
+        <TaintedHeader errorLevel="info"/>
     </issueHandlers>
 
     <projectFiles>

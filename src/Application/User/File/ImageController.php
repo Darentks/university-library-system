@@ -71,6 +71,6 @@ final class ImageController extends AbstractController
 
         $response = new BinaryFileResponse($tmpPath, 200);
         $response->headers->set('Content-Disposition', "inline; filename=\"$file->filename\"");
+        return $response;
     }
-
 }
