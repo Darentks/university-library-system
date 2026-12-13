@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
-    <div class="library-ui d-flex flex-column min-vh-100 bg-2 fg-body" data-bs-theme="light">
+    <div class="library-ui d-flex flex-column min-vh-100 bg-white fg-body" data-bs-theme="light">
         <twig:User:Header>
             <div class="container py-3">
                 <div class="row g-3 align-items-center">
@@ -25,9 +25,9 @@
                 </div>
             </div>
 
-            <nav class="border-top border-subtle-success bg-subtle-success" aria-label="Main navigation">
+            <nav class="library-nav border-top border-subtle-success bg-white" aria-label="Main navigation">
                 <div class="container">
-                    <ul class="nav nav-underline flex-wrap column-gap-3">
+                    <ul class="nav flex-wrap">
                         <li class="nav-item"><twig:NavLink href="{{ path('app_home') }}">Home</twig:NavLink></li>
                         <li class="nav-item"><twig:NavLink href="{{ path('app_catalogue') }}">Books</twig:NavLink></li>
                         <li class="nav-item"><twig:NavLink href="{{ path('app_facilities') }}">Facilities</twig:NavLink></li>
