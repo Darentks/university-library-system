@@ -21,5 +21,23 @@
                 {{ form_end(form) }}
             </div>
         </section>
+
+        <section class="card" aria-labelledby="password-heading">
+            <div class="card-body">
+                <h2 class="h5 mb-3" id="password-heading">Password</h2>
+                {% for message in app.flashes('account_password') %}
+                    <p class="alert alert-success" role="status">{{ message }}</p>
+                {% endfor %}
+
+                {{ form_start(passwordForm) }}
+                {{ form_errors(passwordForm) }}
+                {{ form_row(passwordForm.currentPassword) }}
+                {{ form_errors(passwordForm.plainPassword) }}
+                {{ form_row(passwordForm.plainPassword.first) }}
+                {{ form_row(passwordForm.plainPassword.second, {label: 'Confirm new password'}) }}
+                <button type="submit" class="btn btn-primary">Change password</button>
+                {{ form_end(passwordForm) }}
+            </div>
+        </section>
     </div>
 {% endblock %}

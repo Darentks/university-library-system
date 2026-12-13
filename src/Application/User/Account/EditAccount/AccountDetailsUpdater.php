@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace App\Application\User\Account\EditAccount;
 
+use App\Application\User\Account\AccountController;
 use App\Entity\User;
 use App\Repository\ResetPasswordRequestRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final readonly class AccountDetailsUpdater
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
         private ResetPasswordRequestRepository $resetRequests,
+        private UserPasswordHasherInterface $hasher,
     ) {
     }
 
@@ -84,5 +88,25 @@ final readonly class AccountDetailsUpdater
         } catch (UniqueConstraintViolationException) {
             return false;
         }
+    }
+
+    public function updatePassword(User $user, AccountPasswordDto $details): bool
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($user, $details): bool {
+            $credentials = AccountController::credentialFingerprint($user);
+            $this->entityManager->refresh($user, LockMode::PESSIMISTIC_WRITE);
+            if ($user->isDeleted()
+                || $credentials !== AccountController::credentialFingerprint($user)
+                || !$this->hasher->isPasswordValid($user, $details->currentPassword)
+            ) {
+                return false;
+            }
+
+            $user->password = $this->hasher->hashPassword($user, $details->plainPassword);
+            $user->authCode = null;
+            $this->resetRequests->removeRequests($user);
+
+            return true;
+        });
     }
 }
