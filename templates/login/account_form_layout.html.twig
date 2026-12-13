@@ -1,0 +1,32 @@
+{% extends '@Login/layout.html.twig' %}
+
+{% block content %}
+    <div class="library-ui d-flex flex-column min-vh-100 bg-2 fg-body" data-bs-theme="light">
+        <header class="bg-1 border-bottom border-subtle-success">
+            <div class="container d-flex align-items-center justify-content-between gap-3 py-3">
+                <twig:User:Header:Logo />
+                <a class="small fg-emphasis-success" href="{{ path('app_home') }}"><span aria-hidden="true">←</span> Back to library</a>
+            </div>
+        </header>
+
+        <main class="container flex-grow-1 d-flex align-items-center py-4 md:py-5">
+            <div class="row w-100 mx-auto justify-content-center">
+                <div class="col-12 sm:col-10 lg:col-11 xl:col-9 px-0">
+                    <div class="row g-0 rounded-4 border bg-1 shadow-sm overflow-hidden">
+                        <section class="col-12 lg:col-6 p-4 md:p-5" aria-labelledby="account-form-heading">
+                            <h1 id="account-form-heading" class="fs-4xl lh-1 fg-emphasis-success mb-4">{% block form_heading %}{% endblock %}</h1>
+                            {% block account_form %}{% endblock %}
+                        </section>
+
+                        <div class="d-none lg:d-flex lg:col-6 bg-subtle-success">
+                            <div class="ratio ratio-4x3 flex-grow-1">
+                                <img class="w-100 h-100 object-fit-cover" src="{{ asset('images/library-reading-room.webp') }}"
+                                     width="1200" height="800" alt="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+{% endblock %}

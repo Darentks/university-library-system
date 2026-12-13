@@ -35,3 +35,7 @@ services:
             - !iterator
                 - '@App\File\Store\LocalFileStore'
                 - '@?App\File\Store\S3FileStore'
+
+    App\Infrastructure\Purger\CustomPurgerFactory:
+        tags:
+            - { name: 'doctrine.fixtures.purger_factory', alias: 'custom' }

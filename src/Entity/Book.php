@@ -45,10 +45,20 @@ class Book
     #[ORM\OneToMany(targetEntity: Borrow::class, mappedBy: 'book', fetch: 'EXTRA_LAZY')]
     public Collection $borrows;
 
+    /** @var Collection<int, CartItem> */
+    #[ORM\OneToMany(targetEntity: CartItem::class, mappedBy: 'book')]
+    public Collection $cartItems;
+
+    /** @var Collection<int, WishlistItem> */
+    #[ORM\OneToMany(targetEntity: WishlistItem::class, mappedBy: 'book')]
+    public Collection $wishlistItems;
+
     public function __construct(?int $id = null)
     {
         $this->id = $id;
         $this->borrows = new ArrayCollection();
+        $this->cartItems = new ArrayCollection();
+        $this->wishlistItems = new ArrayCollection();
     }
 
     public function getCurrentBorrow(): ?Borrow

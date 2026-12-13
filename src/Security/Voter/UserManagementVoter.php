@@ -18,6 +18,8 @@ final class UserManagementVoter extends Voter
     public const string USER_LIST = 'USER_LIST';
     public const string USER_ADMIN = 'USER_ADMIN';
     public const string USER_VIEW = 'USER_VIEW';
+    public const string USER_CREATE = 'USER_CREATE';
+    public const string USER_EDIT = 'USER_EDIT';
 
     /** @return array<string, string> */
     public static function visibleRoleChoices(bool $admin): array
@@ -34,8 +36,8 @@ final class UserManagementVoter extends Voter
     protected function supports(string $attribute, mixed $subject): bool
     {
         return match ($attribute) {
-            self::ADMIN_AREA_ACCESS, self::USER_LIST, self::USER_ADMIN => $subject === null,
-            self::USER_VIEW => $subject instanceof User,
+            self::ADMIN_AREA_ACCESS, self::USER_LIST, self::USER_ADMIN, self::USER_CREATE => $subject === null,
+            self::USER_VIEW, self::USER_EDIT => $subject instanceof User,
             default => false,
         };
     }
@@ -45,6 +47,10 @@ final class UserManagementVoter extends Voter
     {
         $actor = $token->getUser();
         if (!$actor instanceof User || $actor->getDeletedAt() !== null) {
+            return false;
+        }
+
+        if ($attribute === self::USER_EDIT && $subject?->getDeletedAt() !== null) {
             return false;
         }
 
@@ -58,7 +64,7 @@ final class UserManagementVoter extends Voter
             return false;
         }
 
-        return in_array($attribute, [self::ADMIN_AREA_ACCESS, self::USER_LIST], true)
+        return in_array($attribute, [self::ADMIN_AREA_ACCESS, self::USER_LIST, self::USER_CREATE], true)
             || ($subject instanceof User && !in_array(User::ROLE_ADMIN, $subject->getRoles(), true));
     }
 }

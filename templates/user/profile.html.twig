@@ -1,39 +1,70 @@
-
 {% extends '@User/layout.html.twig' %}
 
-{% block title %}Profile{% endblock %}
+{% block title %}My Profile · ULibrary{% endblock %}
 
 {% block content %}
+    <div class="container py-4 lg:py-5">
+        <div class="row justify-content-center">
+            <div class="col-12 xl:col-10">
+                <header class="mb-4 pb-3 border-bottom border-subtle-success">
+                    <h1 class="fs-4xl mb-0">My Profile</h1>
+                </header>
 
-    <h2>My Profile</h2>
+                {% for message in app.flashes('account_email') %}
+                    <div class="alert theme-success mb-3" role="status">{{ message }}</div>
+                {% endfor %}
+                {% for message in app.flashes('account_email_error') %}
+                    <div class="alert theme-warning mb-3" role="alert">{{ message }}</div>
+                {% endfor %}
 
-    <p>{{ user.username }}</p>
+                <div class="row g-4 align-items-start">
+                    <div class="col-12 lg:col-7">
+                        <section class="rounded-4 border bg-1 p-4 mb-4" aria-labelledby="account-details-heading">
+                            <h2 class="fs-2xl mb-4" id="account-details-heading">Account details</h2>
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <span class="avatar avatar-lg avatar-subtle theme-success rounded-3 fw-bold" aria-hidden="true">{{ user.username|first|upper }}</span>
+                                <div class="min-w-0">
+                                    <p class="small fg-2 mb-1">Username</p>
+                                    <p class="fs-lg fw-semibold mb-0 text-break">{{ user.username }}</p>
+                                </div>
+                            </div>
 
-    {% for message in app.flashes('account_email') %}
-        <p class="alert alert-success" role="status">{{ message }}</p>
-    {% endfor %}
-    {% for message in app.flashes('account_email_error') %}
-        <p class="alert alert-warning" role="status">{{ message }}</p>
-    {% endfor %}
+                            <div class="border-top pt-3">
+                                <p class="small fg-2 mb-1">Email address</p>
+                                <div class="d-flex flex-wrap align-items-center gap-2" id="profile-email">
+                                    <span class="fw-semibold text-break">{{ user.email }}</span>
+                                    <span class="badge-subtle {{ user.emailVerified ? 'theme-success' : 'theme-warning' }} rounded-pill">
+                                        {{ user.emailVerified ? 'Verified' : 'Unverified' }}
+                                    </span>
+                                </div>
+                                {% if not user.emailVerified %}
+                                    <form class="mt-3" method="post" action="{{ path('app_resend_verification') }}">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('resend_verification') }}">
+                                        <button class="btn-outline btn-sm theme-success" type="submit">Send verification link</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </section>
 
-    <p id="profile-email">
-        {{ user.email }}
-        <span class="badge border text-body">{{ user.emailVerified ? 'Verified' : 'Unverified' }}</span>
-    </p>
-    {% if not user.emailVerified %}
-        <form method="post" action="{{ path('app_resend_verification') }}">
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('resend_verification') }}">
-            <button class="btn btn-outline-primary" type="submit">Send verification link</button>
-        </form>
-    {% endif %}
+                        <section class="rounded-4 border bg-1 p-4" aria-labelledby="change-email-heading">
+                            <h2 class="fs-2xl mb-3" id="change-email-heading">Change email address</h2>
+                            {{ form_start(emailForm, {action: path('app_change_email')}) }}
+                                {% if emailForm.vars.errors|length %}
+                                    <div class="alert theme-danger mb-3" role="alert">{{ form_errors(emailForm) }}</div>
+                                {% endif %}
+                                {{ form_row(emailForm.email) }}
+                                {{ form_row(emailForm.currentPassword) }}
+                                <button class="btn-solid theme-success mt-1" type="submit">Update email address</button>
+                            {{ form_end(emailForm) }}
+                        </section>
+                    </div>
 
-    <h3>Change email address</h3>
-    {{ form_start(emailForm, {action: path('app_change_email')}) }}
-        {{ form_widget(emailForm) }}
-        <button class="btn btn-primary" type="submit">Update email address</button>
-    {{ form_end(emailForm) }}
-
-    {# Display Library Card Component #}
-    <twig:User:Profile:LibraryCard user="{{ user }}" />
-
+                    <section class="col-12 lg:col-5" aria-labelledby="library-card-heading">
+                        <h2 class="fs-2xl mb-3" id="library-card-heading">Library card</h2>
+                        <twig:User:Profile:LibraryCard user="{{ user }}" />
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}

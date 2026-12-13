@@ -1,13 +1,13 @@
 {% if app.user %}
     <div>
         <button type="button" class="nav-link text-nowrap" data-bs-toggle="menu" aria-expanded="false">
-            <i class="fa-solid fa-user" aria-hidden="true"></i> My Account
+            My Account
         </button>
         <div class="menu">
             <a class="menu-item" href="{{ path('app_profile') }}">My Account</a>
             <a class="menu-item" href="/borrow/history">My Borrows</a>
             <a class="menu-item" href="/facility/history">My Bookings</a>
-            <a class="menu-item" href="/enquiry/history">My Enquiries</a>
+            <a class="menu-item" href="{{ path('app_user_enquiries') }}">My Enquiries</a>
             <a class="menu-item" href="/book/history">My Browsing History</a>
             {% if is_granted('IS_AUTHENTICATED_FULLY') and is_granted('ADMIN_AREA_ACCESS') %}
                 <a class="menu-item" href="{{ path('app_admin_home') }}">Admin</a>
