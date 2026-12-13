@@ -24,6 +24,7 @@ final class SendBorrowRemindersCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this
@@ -31,6 +32,7 @@ final class SendBorrowRemindersCommand extends Command
             ->addOption('cooldown-hours', null, InputOption::VALUE_REQUIRED, 'Hours between overdue reminders', '24');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

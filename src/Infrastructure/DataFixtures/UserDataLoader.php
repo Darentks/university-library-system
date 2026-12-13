@@ -21,62 +21,144 @@ final class UserDataLoader extends Fixture
 {
     public function __construct(
         private readonly UserPasswordHasherInterface $hasher
-    )
-    {
+    ) {
     }
 
     #[Override]
     public function load(ObjectManager $manager): void
     {
-        $users = [
-            (function () {
-                $user = new User();
-                $user->username = 'admin';
-                $user->email = 'admin@example.com';
-                $user->emailVerified = false;
-                $user->password = $this->hasher->hashPassword($user, 'password');
-                $user->roles = ['ROLE_ADMIN'];
-                $user->libraryCard = (function () use ($user) {
-                    $card = new LibraryCard();
-                    $card->user = $user;
-                    $card->cardHolderName = '';
-                    $card->renewals = new ArrayCollection([
-                        (function() use ($card) {
-                            $renewal = new CardRenewal();
-                            $renewal->libraryCard = $card;
-                            $renewal->expiresAt = new DateTimeImmutable('now +30 day');
-                            return $renewal;
-                        })()
-                    ]);
-                    return $card;
-                })();
-                return $user;
-            })()
-        ];
+        $now = new DateTimeImmutable();
 
         $userRepository = $manager->getRepository(User::class);
 
-        foreach ($users as $user) {
-            if ($userRepository->findOneBy(['email' => $user->email]) !== null
-                || $userRepository->findOneBy(['username' => $user->username]) !== null
+        // Named accounts with library cards.
+        $accounts = [
+            [
+                'username' => 'admin',
+                'email' => 'admin@example.com',
+                'roles' => ['ROLE_ADMIN'],
+                'emailVerified' => true,
+                'cardHolderName' => 'System Administrator',
+                'expiresAt' => $now->modify('+365 days'),
+            ],
+            [
+                'username' => 'staff_sarah',
+                'email' => 'staff.sarah@example.com',
+                'roles' => ['ROLE_STAFF'],
+                'emailVerified' => true,
+                'cardHolderName' => 'Sarah Lim',
+                'expiresAt' => $now->modify('+180 days'),
+            ],
+            [
+                'username' => 'lecturer_tan',
+                'email' => 'lecturer.tan@example.com',
+                'roles' => ['ROLE_LECTURER'],
+                'emailVerified' => true,
+                'cardHolderName' => 'Dr. Tan Wei Ming',
+                'expiresAt' => $now->modify('+180 days'),
+            ],
+            [
+                'username' => 'lecturer_kumar',
+                'email' => 'lecturer.kumar@example.com',
+                'roles' => ['ROLE_LECTURER'],
+                'emailVerified' => true,
+                'cardHolderName' => 'Prof. Suresh Kumar',
+                'expiresAt' => $now->modify('+90 days'),
+            ],
+            [
+                'username' => 'student_ali',
+                'email' => 'student.ali@example.com',
+                'roles' => ['ROLE_STUDENT'],
+                'emailVerified' => true,
+                'cardHolderName' => 'Ali bin Ahmad',
+                'expiresAt' => $now->modify('+60 days'),
+            ],
+            [
+                'username' => 'student_mei',
+                'email' => 'student.mei@example.com',
+                'roles' => ['ROLE_STUDENT'],
+                'emailVerified' => true,
+                'cardHolderName' => 'Lim Mei Ling',
+                'expiresAt' => $now->modify('+30 days'),
+            ],
+            [
+                'username' => 'student_raju',
+                'email' => 'student.raju@example.com',
+                'roles' => ['ROLE_STUDENT'],
+                'emailVerified' => false,
+                'cardHolderName' => 'Raju Nair',
+                'expiresAt' => $now->modify('-10 days'),
+            ],
+            [
+                'username' => 'student_nur',
+                'email' => 'student.nur@example.com',
+                'roles' => ['ROLE_STUDENT'],
+                'emailVerified' => true,
+                'cardHolderName' => 'Nur Aisyah',
+                'expiresAt' => $now->modify('+14 days'),
+            ],
+        ];
+
+        foreach ($accounts as $data) {
+            if (
+                $userRepository->findOneBy([
+                    'email' => $data['email'],
+                ]) !== null
+                || $userRepository->findOneBy([
+                    'username' => $data['username'],
+                ]) !== null
             ) {
                 continue;
             }
 
+            $user = new User();
+            $user->username = $data['username'];
+            $user->email = $data['email'];
+            $user->emailVerified = $data['emailVerified'];
+            $user->password = $this->hasher->hashPassword(
+                $user,
+                'password'
+            );
+            $user->roles = $data['roles'];
+
+            $card = new LibraryCard();
+            $card->user = $user;
+            $card->cardHolderName = $data['cardHolderName'];
+
+            $renewal = new CardRenewal();
+            $renewal->libraryCard = $card;
+            $renewal->expiresAt = $data['expiresAt'];
+
+            $card->renewals = new ArrayCollection([$renewal]);
+            $user->libraryCard = $card;
+
             $manager->persist($user);
         }
 
+        // Generated demo accounts retained from upstream.
         $groups = [
             'student' => [User::ROLE_STUDENT, 24],
             'lecturer' => [User::ROLE_LECTURER, 4],
             'staff' => [User::ROLE_STAFF, 2],
         ];
+
         foreach ($groups as $group => [$role, $count]) {
             for ($number = 1; $number <= $count; ++$number) {
-                $username = sprintf('demo-%s-%02d', $group, $number);
+                $username = sprintf(
+                    'demo-%s-%02d',
+                    $group,
+                    $number
+                );
+
                 $email = $username.'@example.test';
-                if ($userRepository->findOneBy(['email' => $email]) !== null
-                    || $userRepository->findOneBy(['username' => $username]) !== null
+
+                if (
+                    $userRepository->findOneBy([
+                        'email' => $email,
+                    ]) !== null
+                    || $userRepository->findOneBy([
+                        'username' => $username,
+                    ]) !== null
                 ) {
                     continue;
                 }
@@ -85,9 +167,13 @@ final class UserDataLoader extends Fixture
                 $user->username = $username;
                 $user->email = $email;
                 $user->emailVerified = true;
-                $user->password = $this->hasher->hashPassword($user, 'LibraryDemo2026!');
+                $user->password = $this->hasher->hashPassword(
+                    $user,
+                    'LibraryDemo2026!'
+                );
                 $user->roles = [$role];
                 $user->libraryCard = null;
+
                 $manager->persist($user);
             }
         }

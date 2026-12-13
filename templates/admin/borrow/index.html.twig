@@ -1,0 +1,1438 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{% block title %}Borrow Management · ULibrary{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        {% include '@Admin/borrow/borrow.css' %}
+    </style>
+{% endblock %}
+
+{% block content %}
+
+    <div class="borrow-admin" id="borrow-management">
+
+        {% include '@Admin/borrow/_header.html.twig' %}
+
+        {% include '@Admin/borrow/_overview.html.twig' %}
+
+        {% include '@Admin/borrow/_records.html.twig' %}
+
+        <footer class="ba-footer">
+            <span>
+                <i class="fa-solid fa-book-open me-1"></i>
+                ULibrary Management System
+            </span>
+
+            <span>Administration &middot; Borrow Management</span>
+        </footer>
+
+        {# =====================================================
+           NEW BORROW MODAL
+        ===================================================== #}
+
+        <dialog class="borrow-modal ba-native-dialog" id="newBorrowModal" aria-labelledby="newBorrowModalLabel">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <form id="new-borrow-form"
+                      class="modal-content"
+                      data-url="{{ path('api_borrow_batch') }}" data-members="{{ path('api_borrow_members') }}" data-books="{{ path('app_admin_book_search', {availableOnly: 1}) }}" data-csrf="{{ csrf_token('borrow_batch') }}">
+
+                    <div class="modal-header">
+
+                        <div class="ba-modal-icon">
+                            <i class="fa-solid fa-book-medical"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="modal-title" id="newBorrowModalLabel">
+                                Create Borrow Records
+                            </h5>
+
+                            <p class="ba-modal-subtitle">
+                                Select a member and multiple book copies.
+                            </p>
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-borrow-dismiss
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="ba-modal-note">
+                            <i class="fa-solid fa-circle-info"></i>
+
+                            <span>
+                                The borrowing period begins once the record
+                                has been created successfully.
+                            </span>
+                        </div>
+
+                        <div class="ba-batch-grid">
+                            <section class="ba-picker">
+                                <label class="form-label" for="borrow-user-id">1. Select member</label>
+                                <input id="borrow-user-id" class="form-control" type="search" placeholder="Search ID or username" autocomplete="off">
+                                <div id="batch-members" class="ba-picker-results" aria-live="polite"></div>
+                                <button type="button" id="batch-more-members" class="ba-btn ba-btn-secondary" hidden>More members</button>
+                                <div id="batch-member-summary" class="ba-picker-summary">No member selected.</div>
+                            </section>
+                            <section class="ba-picker">
+                                <label class="form-label" for="batch-book-search">2. Select available books</label>
+                                <input id="batch-book-search" class="form-control" type="search" placeholder="Search title, ID or shelf location" autocomplete="off">
+                                <div id="batch-books" class="ba-picker-results" aria-live="polite"></div>
+                                <button type="button" id="batch-more-books" class="ba-btn ba-btn-secondary" hidden>More books</button>
+                            </section>
+                        </div>
+                        <section class="ba-picker-summary">
+                            <strong id="batch-count">0 books selected</strong>
+                            <div id="batch-selected"></div>
+                        </section>
+                        <p id="batch-error" role="alert" class="ba-batch-error"></p>
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="ba-btn ba-btn-secondary"
+                                data-borrow-dismiss>
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="ba-btn ba-btn-primary"
+                                id="new-borrow-submit">
+
+                            <i class="fa-solid fa-plus"></i>
+                            Create Borrow
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </dialog>
+
+
+        {# =====================================================
+           LATE FEE MODAL
+        ===================================================== #}
+
+        <dialog class="borrow-modal ba-native-dialog" id="lateFeeModal" aria-labelledby="lateFeeModalLabel">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <form id="late-fee-form" class="modal-content">
+
+                    <div class="modal-header">
+
+                        <div class="ba-modal-icon ba-modal-icon-amber">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+
+                        <div>
+
+                            <h5 class="modal-title" id="lateFeeModalLabel">
+                                Settle Late Fee
+                            </h5>
+
+                            <p class="ba-modal-subtitle"
+                               id="lateFeeModalDescription">
+                                Record a payment or waive the outstanding amount.
+                            </p>
+
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-borrow-dismiss
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="ba-modal-note">
+
+                            <i class="fa-solid fa-shield-halved"></i>
+
+                            <span id="late-fee-note">
+                                Late fee transactions should be recorded accurately.
+                            </span>
+
+                        </div>
+
+                        <div class="mb-4" id="late-fee-amount-group">
+
+                            <label for="late-fee-amount" class="form-label">
+                                Payment Amount (RM)
+                                <span class="ba-required">*</span>
+                            </label>
+
+                            <div class="ba-input-wrapper">
+
+                                <i class="fa-solid fa-money-bill-wave"></i>
+
+                                <input type="number"
+                                       min="0.01"
+                                       step="0.01"
+                                       class="form-control"
+                                       id="late-fee-amount"
+                                       name="amount"
+                                       placeholder="0.00"
+                                       required>
+
+                            </div>
+
+                            <div class="form-text">
+                                Enter the amount received from the member.
+                            </div>
+
+                        </div>
+
+                        <div class="mb-2">
+
+                            <label for="late-fee-reason" class="form-label">
+                                Reason / Note
+                                <span class="ba-required">*</span>
+                            </label>
+
+                            <div class="ba-input-wrapper">
+
+                                <i class="fa-solid fa-pen"></i>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="late-fee-reason"
+                                       name="reason"
+                                       placeholder="Enter a transaction note"
+                                       required>
+
+                            </div>
+
+                            <div class="form-text">
+                                Provide a reason for this payment or waiver.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="ba-btn ba-btn-secondary"
+                                data-borrow-dismiss>
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="ba-btn ba-btn-primary"
+                                id="late-fee-submit-btn">
+
+                            <i class="fa-solid fa-check"></i>
+                            Save Transaction
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </dialog>
+
+
+        {# =====================================================
+           CONFIRMATION MODAL
+        ===================================================== #}
+
+        <dialog class="borrow-modal ba-native-dialog" id="borrowConfirmModal" aria-labelledby="borrowConfirmTitle">
+
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+
+                <div class="modal-content">
+
+                    <div class="modal-body text-center py-4">
+
+                        <div class="ba-confirm-icon" id="borrowConfirmIcon">
+                            <i class="fa-solid fa-circle-question"></i>
+                        </div>
+
+                        <h5 class="ba-confirm-title" id="borrowConfirmTitle">
+                            Confirm Action
+                        </h5>
+
+                        <p class="ba-confirm-message" id="borrowConfirmMessage">
+                            Are you sure you want to continue?
+                        </p>
+
+                    </div>
+
+                    <div class="modal-footer justify-content-center">
+
+                        <button type="button"
+                                class="ba-btn ba-btn-secondary"
+                                data-borrow-dismiss>
+                            Cancel
+                        </button>
+
+                        <button type="button"
+                                class="ba-btn ba-btn-primary"
+                                id="borrowConfirmButton">
+                            Confirm
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </dialog>
+
+
+        {# =====================================================
+           TOAST NOTIFICATIONS
+        ===================================================== #}
+
+        <div class="ba-toast-container"
+             id="borrow-toast-container"
+             aria-live="polite"
+             aria-atomic="false">
+        </div>
+
+    </div>
+
+
+    {# =========================================================
+       BORROW MANAGEMENT JAVASCRIPT
+    ========================================================= #}
+
+    <script type="module">
+
+
+
+        function initializeBorrowManagement() {
+
+            const page = document.getElementById('borrow-management');
+
+            if (!page || page.dataset.initialized === 'true') {
+                return;
+            }
+
+            page.dataset.initialized = 'true';
+
+            const $ = id => page.querySelector(`#${id}`);
+
+            const lifecycle = new AbortController();
+            const signal = lifecycle.signal;
+
+            const listen = (element, event, handler) => {
+                element.addEventListener(event, handler, { signal });
+            };
+
+
+            /* =================================================
+               ELEMENTS
+            ================================================= */
+
+            const toastContainer = $('borrow-toast-container');
+
+            const tableContainer = $('borrow-table-container');
+
+            const newBorrowModalEl = $('newBorrowModal');
+            const newBorrowForm = $('new-borrow-form');
+            const newBorrowSubmit = $('new-borrow-submit');
+
+            const reminderButton = $('btn-run-reminders');
+
+            const feeModalEl = $('lateFeeModal');
+            const feeForm = $('late-fee-form');
+            const feeAmountGroup = $('late-fee-amount-group');
+            const feeAmountInput = $('late-fee-amount');
+            const feeReasonInput = $('late-fee-reason');
+            const feeSubmitButton = $('late-fee-submit-btn');
+
+            const confirmModalEl = $('borrowConfirmModal');
+            const confirmButton = $('borrowConfirmButton');
+
+            const newBorrowModal = newBorrowModalEl;
+
+            const feeModal = feeModalEl;
+
+            const confirmModal = confirmModalEl;
+
+            listen($('btn-new-borrow'), 'click', () => {
+                if (!newBorrowModal.open) {
+                    newBorrowModal.showModal();
+                    $('borrow-user-id').focus();
+                    loadPicker('members');
+                    loadPicker('books');
+                }
+            });
+            page.querySelectorAll('[data-borrow-dismiss]').forEach(button => {
+                listen(button, 'click', () => button.closest('dialog').close());
+            });
+
+            [newBorrowModal, feeModal, confirmModal].forEach(dialog => {
+                listen(dialog, 'close', () => page.appendChild(toastContainer));
+            });
+            let activeFeeContext = null;
+            let activeConfirmation = null;
+            let requestInProgress = false;
+
+            const toastTimers = new Set();
+
+
+            /* =================================================
+               TOAST NOTIFICATIONS
+            ================================================= */
+
+            function showToast(type, message, title = null) {
+
+                const configurations = {
+                    success: {
+                        title: 'Success',
+                        icon: 'fa-circle-check'
+                    },
+                    danger: {
+                        title: 'Something went wrong',
+                        icon: 'fa-circle-exclamation'
+                    },
+                    warning: {
+                        title: 'Attention required',
+                        icon: 'fa-triangle-exclamation'
+                    },
+                    info: {
+                        title: 'Information',
+                        icon: 'fa-circle-info'
+                    }
+                };
+
+                const config = configurations[type]
+                    || configurations.info;
+
+                const toast = document.createElement('div');
+
+                toast.className = `ba-toast ba-toast-${type}`;
+
+                toast.setAttribute(
+                    'role',
+                    type === 'danger' ? 'alert' : 'status'
+                );
+
+                toast.innerHTML = `
+                    <div class="ba-toast-icon">
+                        <i class="fa-solid ${config.icon}"></i>
+                    </div>
+
+                    <div class="ba-toast-content">
+                        <div class="ba-toast-title"></div>
+                        <div class="ba-toast-message"></div>
+                    </div>
+
+                    <button type="button"
+                            class="ba-toast-close"
+                            aria-label="Close notification">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+
+                    <div class="ba-toast-progress"></div>
+                `;
+
+                toast.querySelector('.ba-toast-title').textContent =
+                    title || config.title;
+
+                toast.querySelector('.ba-toast-message').textContent =
+                    message;
+
+                const openDialog = page.querySelector('dialog[open]');
+                (openDialog || page).appendChild(toastContainer);
+                toastContainer.appendChild(toast);
+
+                let dismissed = false;
+                let timer;
+
+                function dismissToast() {
+
+                    if (dismissed) {
+                        return;
+                    }
+
+                    dismissed = true;
+
+                    clearTimeout(timer);
+                    toastTimers.delete(timer);
+
+                    toast.classList.add('ba-toast-dismiss');
+
+                    const removeTimer = setTimeout(() => {
+                        toast.remove();
+                        toastTimers.delete(removeTimer);
+                    }, 250);
+
+                    toastTimers.add(removeTimer);
+
+                }
+
+                listen(
+                    toast.querySelector('.ba-toast-close'),
+                    'click',
+                    dismissToast
+                );
+
+                timer = setTimeout(dismissToast, 6000);
+                toastTimers.add(timer);
+
+                while (toastContainer.children.length > 4) {
+                    toastContainer.firstElementChild.remove();
+                }
+
+            }
+
+
+            /* =================================================
+               SUCCESS NOTIFICATION AFTER RELOAD
+            ================================================= */
+
+            function reloadWithToast(message, title = 'Success') {
+
+                try {
+
+                    sessionStorage.setItem(
+                        'borrow-management-toast',
+                        JSON.stringify({
+                            type: 'success',
+                            message,
+                            title
+                        })
+                    );
+
+                } catch (error) {
+                    console.warn(error);
+                }
+
+                window.location.reload();
+
+            }
+
+            try {
+
+                const storedToast = sessionStorage.getItem(
+                    'borrow-management-toast'
+                );
+
+                if (storedToast) {
+
+                    sessionStorage.removeItem(
+                        'borrow-management-toast'
+                    );
+
+                    const notification = JSON.parse(storedToast);
+
+                    showToast(
+                        notification.type,
+                        notification.message,
+                        notification.title
+                    );
+
+                }
+
+            } catch (error) {
+                console.warn(error);
+            }
+
+
+            /* =================================================
+               CONFIRMATION DIALOG
+            ================================================= */
+
+            function confirmAction({
+                                       title = 'Confirm Action',
+                                       message = 'Are you sure you want to continue?',
+                                       icon = 'fa-circle-question',
+                                       buttonText = 'Confirm'
+                                   } = {}) {
+
+                if (activeConfirmation) {
+                    return Promise.resolve(false);
+                }
+
+                return new Promise(resolve => {
+
+                    $('borrowConfirmTitle').textContent = title;
+
+                    $('borrowConfirmMessage').textContent = message;
+
+                    $('borrowConfirmIcon')
+                        .querySelector('i')
+                        .className = `fa-solid ${icon}`;
+
+                    confirmButton.textContent = buttonText;
+
+                    activeConfirmation = {
+                        resolve,
+                        confirmed: false
+                    };
+
+                    confirmModal.showModal();
+
+                });
+
+            }
+
+            listen(confirmButton, 'click', () => {
+
+                if (!activeConfirmation) {
+                    return;
+                }
+
+                activeConfirmation.confirmed = true;
+
+                confirmModal.close();
+
+            });
+
+            listen(confirmModalEl, 'close', () => {
+
+                if (!activeConfirmation) {
+                    return;
+                }
+
+                const confirmation = activeConfirmation;
+
+                activeConfirmation = null;
+
+                confirmation.resolve(confirmation.confirmed);
+
+            });
+
+
+            /* =================================================
+               API REQUEST
+            ================================================= */
+
+            async function postJson(url, body = {}, extraHeaders = {}) {
+
+                if (!url) {
+                    throw new Error('Missing API endpoint.');
+                }
+
+                const response = await fetch(url, {
+
+                    method: 'POST',
+
+                    credentials: 'same-origin',
+
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        ...extraHeaders
+                    },
+
+                    signal,
+                    body: JSON.stringify(body)
+
+                });
+
+                const responseText = await response.text();
+
+                let data;
+
+                try {
+
+                    data = responseText
+                        ? JSON.parse(responseText)
+                        : {};
+
+                } catch {
+
+                    return {
+                        ok: false,
+                        data: {
+                            message: `Unexpected server response (${response.status}).`
+                        }
+                    };
+
+                }
+
+                return {
+                    ok: response.ok,
+                    data: data ?? {}
+                };
+
+            }
+
+            function isSuccessful(response) {
+
+                return response.ok && (
+                    !response.data.status
+                    || response.data.status === 'S'
+                );
+
+            }
+
+            function getErrorMessage(data, fallback) {
+
+                return typeof data?.message === 'string'
+                    ? data.message
+                    : fallback;
+
+            }
+
+
+            /* =================================================
+               BUTTON LOADING STATE
+            ================================================= */
+
+            function setButtonLoading(button, text) {
+
+                const originalContent = button.innerHTML;
+
+                button.disabled = true;
+
+                button.setAttribute('aria-busy', 'true');
+
+                button.innerHTML = `
+                    <span class="spinner-border spinner-border-sm"
+                          aria-hidden="true"></span>
+                    <span>${text}</span>
+                `;
+
+                return () => {
+
+                    button.disabled = false;
+
+                    button.removeAttribute('aria-busy');
+
+                    button.innerHTML = originalContent;
+
+                };
+
+            }
+
+
+            /* =================================================
+               CREATE BORROW
+            ================================================= */
+
+            let selectedMember = null;
+            const selectedBooks = new Map();
+            const picker = {members: {offset:0, version:0, timer:null}, books: {offset:0, version:0, timer:null}};
+            const memberInput = $('borrow-user-id');
+            const bookInput = $('batch-book-search');
+            const batchError = $('batch-error');
+            const memberResults = $('batch-members');
+            const bookResults = $('batch-books');
+            const moreMembers = $('batch-more-members');
+            const moreBooks = $('batch-more-books');
+            function make(tag, text, className = '') {
+                const el = document.createElement(tag);
+                el.textContent = text;
+                el.className = className;
+                return el;
+            }
+            function allowance() {
+                return selectedMember && Number(selectedMember.unpaid) === 0 ? selectedMember.remaining : 0;
+            }
+            function updateSelection() {
+                $('batch-member-summary').textContent = selectedMember
+                    ? `#${selectedMember.id} · ${selectedMember.username} · ${selectedMember.role} | ${selectedMember.active}/${selectedMember.limit} active | ${selectedMember.remaining} remaining | Unpaid RM ${selectedMember.unpaid}`
+                    : 'No member selected.';
+                $('batch-count').textContent = `${selectedBooks.size} books selected / ${allowance()} allowed`;
+                const list = $('batch-selected');
+                list.replaceChildren();
+                for (const [id, book] of selectedBooks) {
+                    const row = make('div', '', 'ba-picker-row');
+                    row.append(make('span', `#${id} · ${book.title}`));
+                    const remove = make('button', 'Remove', 'ba-btn ba-btn-secondary');
+                    remove.type = 'button';
+                    remove.dataset.removeBook = id;
+                    remove.disabled = requestInProgress;
+                    row.append(remove); list.append(row);
+                }
+                bookResults.querySelectorAll('input[data-book-id]').forEach(input => {
+                    input.checked = selectedBooks.has(Number(input.dataset.bookId));
+                    input.disabled = requestInProgress || (!input.checked && selectedBooks.size >= allowance());
+                });
+                newBorrowSubmit.disabled = requestInProgress || !selectedMember || !selectedBooks.size || selectedBooks.size > allowance();
+                if (!requestInProgress) newBorrowSubmit.textContent = `Create ${selectedBooks.size || ''} Borrow Records`;
+            }
+            async function loadPicker(kind, append = false) {
+                const state = picker[kind];
+                const members = kind === 'members';
+                const results = members ? memberResults : bookResults;
+                const more = members ? moreMembers : moreBooks;
+                const input = members ? memberInput : bookInput;
+                const version = ++state.version;
+                if (!append) { state.offset = 0; results.replaceChildren(); }
+                more.hidden = true;
+                const status = make('div', 'Loading…', 'ba-picker-hint'); results.append(status);
+                try {
+                    const url = new URL(newBorrowForm.dataset[kind], location.href);
+                    url.searchParams.set('q', input.value.trim());
+                    url.searchParams.set('offset', state.offset);
+                    const response = await fetch(url, {credentials:'same-origin', headers:{Accept:'application/json'}, signal});
+                    const payload = await response.json();
+                    if (version !== state.version || !newBorrowModal.open) return;
+                    if (!response.ok || payload.status !== 'S') throw new Error(payload.message || 'Search failed.');
+                    status.remove();
+                    if (!payload.data.length && !append) results.append(make('div','No matching results.','ba-picker-hint'));
+                    for (const item of payload.data) {
+                        const row = make('div', '', 'ba-picker-row');
+                        if (members) {
+                            const button = make('button', `#${item.id} · ${item.username} (${item.role})`, 'ba-member-option');
+                            button.type = 'button';
+                            button.addEventListener('click', () => {
+                                if (requestInProgress) return;
+                                selectedMember = item; selectedBooks.clear(); batchError.textContent = '';
+                                memberInput.value = item.username;
+                                memberResults.replaceChildren(); moreMembers.hidden = true;
+                                ++picker.members.version;
+                                updateSelection();
+                            });
+                            row.append(button);
+                        } else {
+                            const label = make('label', '', 'ba-book-option');
+                            const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.dataset.bookId = item.id;
+                            checkbox.addEventListener('change', () => {
+                                if (checkbox.checked && selectedBooks.size < allowance()) selectedBooks.set(Number(item.id), item);
+                                else selectedBooks.delete(Number(item.id));
+                                updateSelection();
+                            });
+                            const details = make('span', '');
+                            details.append(make('strong', `#${item.id} · ${item.title}`), make('small', [item.location,item.formatLabel,item.conditionLabel].filter(Boolean).join(' · ')));
+                            label.append(checkbox,details); row.append(label);
+                        }
+                        results.append(row);
+                    }
+                    state.offset += payload.data.length; more.hidden = !payload.more;
+                    updateSelection();
+                } catch (error) {
+                    if (version === state.version && !signal.aborted) status.textContent = error.message;
+                }
+            }
+            for (const [kind,input] of [['members',memberInput],['books',bookInput]]) {
+                listen(input,'input', () => {
+                    if (requestInProgress) return;
+                    const state = picker[kind]; ++state.version; clearTimeout(state.timer);
+                    (kind === 'members' ? memberResults : bookResults).replaceChildren();
+                    (kind === 'members' ? moreMembers : moreBooks).hidden = true;
+                    if (kind === 'members') { selectedMember = null; selectedBooks.clear(); updateSelection(); }
+                    state.timer = setTimeout(() => loadPicker(kind), 250);
+                });
+            }
+            listen(moreMembers,'click',()=>loadPicker('members',true));
+            listen(moreBooks,'click',()=>loadPicker('books',true));
+            listen($('batch-selected'),'click',event=>{
+                const button = event.target.closest('[data-remove-book]');
+                if (button && !requestInProgress) { selectedBooks.delete(Number(button.dataset.removeBook)); updateSelection(); }
+            });
+            listen(newBorrowModal,'cancel',event=>{if(requestInProgress) event.preventDefault();});
+            listen(newBorrowForm,'submit',async event=>{
+                event.preventDefault();
+                if(requestInProgress || !selectedMember || !selectedBooks.size || selectedBooks.size > allowance()) return;
+                requestInProgress = true; batchError.textContent = '';
+                const restore = setButtonLoading(newBorrowSubmit,'Creating records…');
+                const controls = [...newBorrowForm.querySelectorAll('input, button')].filter(el=>el!==newBorrowSubmit);
+                controls.forEach(el=>el.disabled=true);
+                try {
+                    const response = await postJson(newBorrowForm.dataset.url,{userId:selectedMember.id,bookIds:[...selectedBooks.keys()]},{'X-CSRF-Token':newBorrowForm.dataset.csrf});
+                    if (!isSuccessful(response)) throw new Error(getErrorMessage(response.data,'Unable to create records.'));
+                    newBorrowModal.close();
+                    reloadWithToast(`${response.data.data.count} borrowing records created successfully.`, 'Borrow Created');
+                } catch(error) {
+                    batchError.textContent = error.message + ' If the connection failed, check the borrowing records before retrying.';
+                } finally {
+                    requestInProgress=false; restore(); controls.forEach(el=>el.disabled=false); updateSelection();
+                }
+            });
+            updateSelection();
+
+            /* =================================================
+               SEND REMINDERS
+            ================================================= */
+
+            listen(reminderButton, 'click', async () => {
+
+                if (requestInProgress) {
+                    return;
+                }
+
+                const confirmed = await confirmAction({
+
+                    title: 'Send Borrow Reminders',
+
+                    message:
+                        'Run the borrowing reminder process now? '
+                        + 'Emails may be sent to members with upcoming '
+                        + 'or overdue borrowing records.',
+
+                    icon: 'fa-envelope',
+
+                    buttonText: 'Send Reminders'
+
+                });
+
+                if (!confirmed || requestInProgress) {
+                    return;
+                }
+
+                requestInProgress = true;
+
+                const restoreButton = setButtonLoading(
+                    reminderButton,
+                    'Sending...'
+                );
+
+                try {
+
+                    const response = await postJson(
+                        reminderButton.dataset.url
+                    );
+
+                    if (isSuccessful(response)) {
+
+                        const pending =
+                            response.data.data?.pendingSent
+                            ?? response.data.pendingSent
+                            ?? 0;
+
+                        const overdue =
+                            response.data.data?.overdueSent
+                            ?? response.data.overdueSent
+                            ?? 0;
+
+                        showToast(
+                            'success',
+                            `Pending reminders sent: ${pending}. `
+                            + `Overdue reminders sent: ${overdue}.`,
+                            'Reminder Process Completed'
+                        );
+
+                    } else {
+
+                        showToast(
+                            'danger',
+                            getErrorMessage(
+                                response.data,
+                                'Failed to run the reminder process.'
+                            )
+                        );
+
+                    }
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    showToast(
+                        'danger',
+                        'A network error occurred while sending reminders.'
+                    );
+
+                } finally {
+
+                    requestInProgress = false;
+                    restoreButton();
+
+                }
+
+            });
+
+
+            /* =================================================
+               LATE FEE PAYMENT / WAIVER
+            ================================================= */
+
+            listen(feeForm, 'submit', async event => {
+
+                event.preventDefault();
+
+                if (!activeFeeContext || requestInProgress) {
+                    return;
+                }
+
+                const context = { ...activeFeeContext };
+
+                const amount = feeAmountInput.value.trim();
+
+                const reason = feeReasonInput.value.trim();
+
+                if (
+                    context.action === 'pay'
+                    && (
+                        !amount
+                        || !Number.isFinite(Number(amount))
+                        || Number(amount) <= 0
+                    )
+                ) {
+
+                    showToast(
+                        'warning',
+                        'Please enter a valid payment amount.'
+                    );
+
+                    return;
+
+                }
+
+                if (!reason) {
+
+                    showToast(
+                        'warning',
+                        'Please provide a reason or note.'
+                    );
+
+                    return;
+
+                }
+
+                requestInProgress = true;
+
+                const restoreButton = setButtonLoading(
+                    feeSubmitButton,
+                    'Saving...'
+                );
+
+                try {
+
+                    const response = await postJson(
+                        context.url,
+                        {
+                            action: context.action,
+                            amount,
+                            reason
+                        }
+                    );
+
+                    if (isSuccessful(response)) {
+
+                        feeModal.close();
+
+                        reloadWithToast(
+
+                            context.action === 'waive'
+                                ? 'The outstanding late fee has been waived successfully.'
+                                : 'The late fee payment has been recorded successfully.',
+
+                            context.action === 'waive'
+                                ? 'Late Fee Waived'
+                                : 'Payment Recorded'
+
+                        );
+
+                        return;
+
+                    }
+
+                    showToast(
+                        'danger',
+                        getErrorMessage(
+                            response.data,
+                            'Unable to update late fee.'
+                        )
+                    );
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    showToast(
+                        'danger',
+                        'A network error occurred while updating the late fee.'
+                    );
+
+                } finally {
+
+                    requestInProgress = false;
+                    restoreButton();
+
+                }
+
+            });
+
+
+            /* =================================================
+               STYLE DATATABLE ACTIONS AND STATUS BADGES
+            ================================================= */
+
+            function styleTableActions() {
+
+                tableContainer.querySelectorAll(
+                    '.js-borrow-post'
+                ).forEach(button => {
+
+                    const action = button.textContent
+                        .trim()
+                        .toLowerCase();
+
+                    if (action === 'return') {
+                        button.classList.add('ba-action-return');
+                    }
+
+                    if (action === 'extend') {
+                        button.classList.add('ba-action-extend');
+                    }
+
+                });
+
+                tableContainer.querySelectorAll(
+                    '.js-fee-action'
+                ).forEach(button => {
+
+                    button.classList.add(
+                        button.dataset.action === 'waive'
+                            ? 'ba-action-waive'
+                            : 'ba-action-pay'
+                    );
+
+                });
+
+                tableContainer.querySelectorAll(
+                    'tbody .badge'
+                ).forEach(badge => {
+
+                    const status = badge.textContent
+                        .trim()
+                        .toLowerCase();
+
+                    if (status.startsWith('overdue')) {
+                        badge.classList.add('ba-status-overdue');
+                    } else if (status.startsWith('returned')) {
+                        badge.classList.add('ba-status-returned');
+                    } else if (status.startsWith('borrowed')) {
+                        badge.classList.add('ba-status-borrowed');
+                    } else if (status.startsWith('due soon')) {
+                        badge.classList.add('ba-status-due-soon');
+                    }
+
+                });
+
+            }
+
+            styleTableActions();
+
+            const tableObserver = new MutationObserver(
+                styleTableActions
+            );
+
+            tableObserver.observe(tableContainer, {
+                childList: true,
+                subtree: true
+            });
+
+
+            /* =================================================
+               RETURN / EXTEND
+            ================================================= */
+
+            async function handleBorrowAction(button) {
+
+                if (button.disabled || requestInProgress) {
+                    return;
+                }
+
+                const isReturn = new URL(button.dataset.url, location.href).pathname.replace(/\/$/, '').endsWith('/return');
+
+                const confirmed = await confirmAction({
+
+                    title: isReturn
+                        ? 'Confirm Book Return'
+                        : 'Extend Borrowing Period',
+
+                    message: isReturn
+                        ? 'Confirm that this book has been physically returned to the library.'
+                        : 'Are you sure you want to extend this borrowing record?',
+
+                    icon: isReturn
+                        ? 'fa-rotate-left'
+                        : 'fa-calendar-plus',
+
+                    buttonText: isReturn
+                        ? 'Confirm Return'
+                        : 'Confirm Extension'
+
+                });
+
+                if (!confirmed || requestInProgress) {
+                    return;
+                }
+
+                requestInProgress = true;
+
+                const restoreButton = setButtonLoading(
+                    button,
+                    'Processing...'
+                );
+
+                try {
+
+                    const response = await postJson(
+                        button.dataset.url
+                    );
+
+                    if (isSuccessful(response)) {
+
+                        reloadWithToast(
+
+                            isReturn
+                                ? 'The book has been marked as returned successfully.'
+                                : 'The borrowing period has been extended successfully.',
+
+                            isReturn
+                                ? 'Book Returned'
+                                : 'Borrow Extended'
+
+                        );
+
+                        return;
+
+                    }
+
+                    showToast(
+                        'danger',
+                        getErrorMessage(
+                            response.data,
+                            'Borrow action failed.'
+                        )
+                    );
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    showToast(
+                        'danger',
+                        'A network error occurred while processing the action.'
+                    );
+
+                } finally {
+
+                    requestInProgress = false;
+                    restoreButton();
+
+                }
+
+            }
+
+
+            /* =================================================
+               OPEN LATE FEE MODAL
+            ================================================= */
+
+            function openFeeModal(button) {
+
+                if (button.disabled || requestInProgress) {
+                    return;
+                }
+
+                const action = button.dataset.action === 'waive'
+                    ? 'waive'
+                    : 'pay';
+
+                const defaultAmount =
+                    button.dataset.amount || '0.00';
+
+                const isWaive = action === 'waive';
+
+                activeFeeContext = {
+                    url: button.dataset.url,
+                    action
+                };
+
+                $('lateFeeModalLabel').textContent = isWaive
+                    ? 'Waive Remaining Late Fee'
+                    : 'Record Late Fee Payment';
+
+                $('lateFeeModalDescription').textContent = isWaive
+                    ? 'Remove the outstanding late fee balance.'
+                    : 'Register a payment received from a member.';
+
+                $('late-fee-note').textContent = isWaive
+                    ? `You are about to waive RM ${defaultAmount}. Please provide a valid reason.`
+                    : `The outstanding late fee is RM ${defaultAmount}. Enter the amount received.`;
+
+                feeAmountGroup.classList.toggle(
+                    'd-none',
+                    isWaive
+                );
+
+                feeAmountInput.required = !isWaive;
+
+                feeAmountInput.disabled = isWaive;
+
+                feeAmountInput.value = defaultAmount;
+
+                feeReasonInput.value =
+                    button.dataset.reason
+                    || (
+                        isWaive
+                            ? 'Waived by staff'
+                            : 'Late fee payment'
+                    );
+
+                feeSubmitButton.className = isWaive
+                    ? 'ba-btn ba-btn-warning'
+                    : 'ba-btn ba-btn-primary';
+
+                feeSubmitButton.innerHTML = isWaive
+                    ? '<i class="fa-solid fa-shield-halved"></i> Confirm Waiver'
+                    : '<i class="fa-solid fa-check"></i> Record Payment';
+
+                feeModal.showModal();
+                (isWaive ? feeReasonInput : feeAmountInput).focus();
+
+            }
+
+
+            /* =================================================
+               DATATABLE EVENT DELEGATION
+            ================================================= */
+
+            listen(tableContainer, 'click', event => {
+
+                if (!(event.target instanceof Element)) {
+                    return;
+                }
+
+                const actionButton = event.target.closest(
+                    '.js-borrow-post'
+                );
+
+                if (actionButton) {
+
+                    event.preventDefault();
+
+                    handleBorrowAction(actionButton);
+
+                    return;
+
+                }
+
+                const feeButton = event.target.closest(
+                    '.js-fee-action'
+                );
+
+                if (feeButton) {
+
+                    event.preventDefault();
+
+                    openFeeModal(feeButton);
+
+                }
+
+            });
+
+
+            /* =================================================
+               MODAL FOCUS AND RESET
+            ================================================= */
+
+
+
+
+
+            listen(newBorrowModalEl, 'close', () => {
+
+                if (!requestInProgress) {
+                    newBorrowForm.reset();
+                    selectedMember = null; selectedBooks.clear();
+                    for (const state of Object.values(picker)) { ++state.version; clearTimeout(state.timer); }
+                    memberResults.replaceChildren(); bookResults.replaceChildren();
+                    moreMembers.hidden = true; moreBooks.hidden = true; batchError.textContent = ''; updateSelection();
+                }
+
+            });
+
+            listen(feeModalEl, 'close', () => {
+
+                if (requestInProgress) {
+                    return;
+                }
+
+                feeForm.reset();
+
+                activeFeeContext = null;
+
+                feeAmountGroup.classList.remove('d-none');
+
+                feeAmountInput.required = true;
+
+                feeAmountInput.disabled = false;
+
+                feeSubmitButton.className =
+                    'ba-btn ba-btn-primary';
+
+                feeSubmitButton.innerHTML =
+                    '<i class="fa-solid fa-check"></i> Save Transaction';
+
+            });
+
+
+            /* =================================================
+               TURBO CLEANUP
+            ================================================= */
+
+            function cleanup() {
+
+                if (activeConfirmation) {
+
+                    activeConfirmation.resolve(false);
+
+                    activeConfirmation = null;
+
+                }
+
+                for (const state of Object.values(picker)) { ++state.version; clearTimeout(state.timer); }
+                tableObserver.disconnect();
+
+                toastTimers.forEach(timer => clearTimeout(timer));
+
+                toastTimers.clear();
+
+                toastContainer.replaceChildren();
+
+                [newBorrowModal, feeModal, confirmModal].forEach(dialog => {
+                    if (dialog.open) dialog.close();
+                });
+
+                delete page.dataset.initialized;
+
+                lifecycle.abort();
+
+            }
+
+            document.addEventListener(
+                'turbo:before-cache',
+                cleanup,
+                { once: true, signal }
+            );
+
+            document.addEventListener(
+                'turbo:before-render',
+                cleanup,
+                { once: true, signal }
+            );
+
+        }
+
+        initializeBorrowManagement();
+
+    </script>
+
+{% endblock %}
