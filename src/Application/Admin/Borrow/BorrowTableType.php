@@ -23,6 +23,7 @@ final readonly class BorrowTableType implements DataTableTypeInterface
     ) {
     }
 
+    #[\Override]
     public function configure(DataTable $dataTable, array $options): void
     {
         $now = new DateTimeImmutable();
