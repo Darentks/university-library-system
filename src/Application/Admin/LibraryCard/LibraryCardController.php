@@ -123,10 +123,9 @@ final class LibraryCardController  extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_librarycard', requirements: ['id' => '\\d+'])]
-    public function details(int $id, EntityManagerInterface $entityManager): Response
+    public function details(User $user, EntityManagerInterface $entityManager): Response
     {
-        $user = $entityManager->getRepository(User::class)->find($id);
-        if (!$user instanceof User || $user->libraryCard === null) {
+        if ($user->libraryCard === null) {
             throw $this->createNotFoundException('Library card not found.');
         }
 
