@@ -23,7 +23,7 @@
                     <label class="form-label" for="filter-status">Status</label>
                     <select class="form-control" id="filter-status" name="status">
                         <option value="">All statuses</option>
-                        {% for value, label in {active: 'Active', deleted: 'Deleted'} %}
+                        {% for value, label in {active: 'Active', deleted: 'Blocked'} %}
                             <option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                     </select>

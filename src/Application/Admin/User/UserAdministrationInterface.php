@@ -16,4 +16,8 @@ interface UserAdministrationInterface
     public function updateAccount(User $user, string $username, string $email): array;
 
     public function changeRole(User $user, string $role): void;
+
+    public function block(User $user): void;
+
+    public function restore(User $user): void;
 }

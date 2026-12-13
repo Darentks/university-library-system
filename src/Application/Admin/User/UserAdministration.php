@@ -8,7 +8,10 @@ use App\Application\Login\Register\UserRegistration;
 use App\Application\Login\Register\UserRegistrationDto;
 use App\Application\User\Account\EditAccount\AccountDetailsUpdater;
 use App\Entity\User;
+use App\Repository\ResetPasswordRequestRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Clock\Clock;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 /** Administrative callers use the authorized UserAdministrationInterface. */
 final readonly class UserAdministration
@@ -17,6 +20,7 @@ final readonly class UserAdministration
         private AccountDetailsUpdater $detailsUpdater,
         private UserRegistration $registration,
         private EntityManagerInterface $entityManager,
+        private ResetPasswordRequestRepository $resetRequests,
     ) {
     }
 
@@ -36,5 +40,35 @@ final readonly class UserAdministration
     {
         $user->roles = [$role];
         $this->entityManager->flush();
+    }
+
+    public function block(User $user): void
+    {
+        $this->requireAnotherAdmin($user);
+        $user->setDeletedAt(\DateTime::createFromImmutable(Clock::get()->now()));
+        $user->authCode = null;
+        $this->resetRequests->removeRequests($user);
+        $this->entityManager->flush();
+    }
+
+    public function restore(User $user): void
+    {
+        $user->setDeletedAt();
+        $this->entityManager->flush();
+    }
+
+    private function requireAnotherAdmin(User $target): void
+    {
+        if (!in_array(User::ROLE_ADMIN, $target->getRoles(), true) || in_array(User::ROLE_STAFF, $target->getRoles(), true)) {
+            return;
+        }
+
+        $otherAdmin = $this->entityManager->getConnection()->fetchOne(
+            'SELECT id FROM user WHERE id <> ? AND deleted_at IS NULL AND JSON_CONTAINS(roles, ?) = 1 AND JSON_CONTAINS(roles, ?) = 0 ORDER BY id LIMIT 1 FOR UPDATE',
+            [$target->id, json_encode(User::ROLE_ADMIN, JSON_THROW_ON_ERROR), json_encode(User::ROLE_STAFF, JSON_THROW_ON_ERROR)],
+        );
+        if ($otherAdmin === false) {
+            throw new ConflictHttpException('At least one active Administrator must remain.');
+        }
     }
 }

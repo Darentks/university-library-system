@@ -12,6 +12,7 @@ use App\Security\Voter\UserManagementVoter;
 use Omines\DataTablesBundle\DataTableFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\FormError;
@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -160,6 +162,28 @@ final class UserController extends AbstractController
         }
 
         return $this->render('admin/user_form.html.twig', ['form' => $form, 'user' => $user, 'title' => 'Change role']);
+    }
+
+    #[Route('/{id<\d+>}/block', name: 'app_admin_user_block', methods: ['POST'])]
+    #[IsGranted(UserManagementVoter::USER_BLOCK, subject: 'user')]
+    #[IsCsrfTokenValid(new Expression('"block_user_" ~ args["user"].id'), tokenKey: '_csrf_token')]
+    public function block(User $user, UserAdministrationProxy $administration): Response
+    {
+        $administration->block($user);
+        $this->addFlash('user_management', 'Account blocked. Its history was retained.');
+
+        return $this->redirectToRoute('app_admin_user_view', ['id' => $user->id], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id<\d+>}/restore', name: 'app_admin_user_restore', methods: ['POST'])]
+    #[IsGranted(UserManagementVoter::USER_RESTORE, subject: 'user')]
+    #[IsCsrfTokenValid(new Expression('"restore_user_" ~ args["user"].id'), tokenKey: '_csrf_token')]
+    public function restore(User $user, UserAdministrationProxy $administration): Response
+    {
+        $administration->restore($user);
+        $this->addFlash('user_management', 'Account restored.');
+
+        return $this->redirectToRoute('app_admin_user_view', ['id' => $user->id], Response::HTTP_SEE_OTHER);
     }
 
     /** @return array<string, string> */

@@ -94,6 +94,18 @@ final readonly class UserAdministrationProxy implements UserAdministrationInterf
         });
     }
 
+    #[\Override]
+    public function block(User $user): void
+    {
+        $this->authorized(UserManagementVoter::USER_BLOCK, $user, fn () => $this->administration->block($user));
+    }
+
+    #[\Override]
+    public function restore(User $user): void
+    {
+        $this->authorized(UserManagementVoter::USER_RESTORE, $user, fn () => $this->administration->restore($user));
+    }
+
     /** @param callable(): void $operation */
     private function authorized(string $attribute, User $target, callable $operation): void
     {
