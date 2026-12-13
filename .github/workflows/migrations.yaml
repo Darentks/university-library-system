@@ -39,6 +39,12 @@ jobs:
         run: |
           cp "${GITHUB_WORKSPACE}/.env.example" "${GITHUB_WORKSPACE}/.env"
 
+      - name: Setup PHP with PECL extension
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: gd
+
       - name: Composer
         uses: php-actions/composer@v6
 
