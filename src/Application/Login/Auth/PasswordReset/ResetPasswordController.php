@@ -22,6 +22,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
+use SymfonyCasts\Bundle\ResetPassword\Exception\InvalidResetPasswordTokenException;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
@@ -95,6 +96,9 @@ class ResetPasswordController extends AbstractController
         try {
             /** @var User $user */
             $user = $this->resetPasswordHelper->validateTokenAndFetchUser($token);
+            if ($user->isDeleted()) {
+                throw new InvalidResetPasswordTokenException();
+            }
         } catch (ResetPasswordExceptionInterface $e) {
             $this->addFlash('reset_password_error', sprintf(
                 '%s - %s',
@@ -116,7 +120,10 @@ class ResetPasswordController extends AbstractController
 
             try {
                 $this->entityManager->wrapInTransaction(function (EntityManagerInterface $entityManager) use ($user, $token, $hash): void {
-                    $entityManager->lock($user, LockMode::PESSIMISTIC_WRITE);
+                    $entityManager->refresh($user, LockMode::PESSIMISTIC_WRITE);
+                    if ($user->isDeleted()) {
+                        throw new InvalidResetPasswordTokenException();
+                    }
                     $this->resetPasswordHelper->validateTokenAndFetchUser($token);
                     $this->resetPasswordHelper->removeResetRequest($token);
                     $user->password = $hash;
@@ -158,7 +165,7 @@ class ResetPasswordController extends AbstractController
         ]);
 
         // Do not reveal whether a user account was found or not.
-        if ($user === null || !$user->emailVerified) {
+        if ($user === null || $user->isDeleted() || !$user->emailVerified) {
             return $this->redirectToRoute('app_check_email');
         }
 
