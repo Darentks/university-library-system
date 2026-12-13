@@ -30,7 +30,7 @@ final readonly class UserTableType implements DataTableTypeInterface
     {
         $href = $this->urlGenerator->generate('app_admin_user_view', ['id' => $value]);
 
-        return "<a class='stretched-link theme-inverse underline-opacity-20 hover:underline-opacity-100' href='$href'>#$value</a>";
+        return "<a class='facility-admin-id stretched-link' href='$href' aria-label='View user #$value'>#$value</a>";
     }
 
     #[Override]
@@ -40,7 +40,7 @@ final readonly class UserTableType implements DataTableTypeInterface
 
         $dataTable
             ->add('id', TextColumn::class, ['label' => 'ID', 'render' => $this->generateLink(...)])
-            ->add('username', TextColumn::class, ['label' => 'Username'])
+            ->add('username', TextColumn::class, ['label' => 'Username', 'className' => 'facility-admin-name'])
             ->add('email', TextColumn::class, ['label' => 'Email'])
             ->add('emailVerified', BoolColumn::class, [
                 'label' => 'Email verified',
@@ -52,9 +52,7 @@ final readonly class UserTableType implements DataTableTypeInterface
                 'field' => null,
                 'searchable' => false,
                 'orderable' => false,
-                'data' => static function (User $user): string {
-                    return implode(', ', $user->getRoles());
-                },
+                'data' => self::roleNames(...),
             ])
             ->add('createdAt', DateTimeColumn::class, [
                 'label' => 'Created at',
@@ -67,6 +65,11 @@ final readonly class UserTableType implements DataTableTypeInterface
                 'searchable' => false,
                 'orderable' => false,
                 'data' => static fn (User $user): string => $user->getDeletedAt() === null ? 'Active' : 'Blocked',
+                'render' => static fn (string $status): string => sprintf(
+                    '<span class="facility-admin-status%s">%s</span>',
+                    $status === 'Active' ? ' facility-admin-status-active' : '',
+                    $status,
+                ),
             ])
             ->createAdapter(ORMAdapter::class, [
                 'entity' => User::class,
@@ -101,4 +104,14 @@ final readonly class UserTableType implements DataTableTypeInterface
             ]);
     }
 
+    /** Role names for display. ROLE_USER is left out because every account has it. */
+    public static function roleNames(User $user): string
+    {
+        $names = array_flip(UserManagementVoter::visibleRoleChoices(true));
+
+        return implode(', ', array_map(
+            static fn (string $role): string => $names[$role] ?? $role,
+            array_diff($user->getRoles(), ['ROLE_USER']),
+        ));
+    }
 }
