@@ -10,6 +10,9 @@ use App\File\Store\S3FileStore;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
+/**
+ * @api
+ */
 final readonly class FileStoreFactory
 {
     /**
@@ -40,9 +43,5 @@ final readonly class FileStoreFactory
             $fileSize >= 0 && $local != null => $local,
             default => null,
         };
-    }
-
-    public function getFileStores(): iterable {
-        return $this->fileStores;
     }
 }

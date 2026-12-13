@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\File\Store;
 
-use _PHPStan_a90af42ea\Nette\Neon\Exception;
 use Aws\Exception\AwsException;
 use Aws\Exception\MultipartUploadException;
 use Aws\S3\MultipartUploader;
 use Aws\S3\S3Client;
+use Exception;
 use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -85,7 +85,7 @@ final readonly class S3FileStore implements FileStore
     #[Override]
     function Resolve(string $identifier): ?string
     {
-        return self::GetParts($identifier)['objectUrl'];
+        return self::GetParts($identifier)['objectUrl'] ?: null;
     }
 
     #[Override]

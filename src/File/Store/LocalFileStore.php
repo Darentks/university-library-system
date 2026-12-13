@@ -48,7 +48,8 @@ final readonly class LocalFileStore implements FileStore
     #[Override]
     function Resolve(string $identifier): ?string
     {
-        return $this->remotePath . '/' . self::GetPath($identifier);
+        $path = self::GetPath($identifier);
+        return $path !== '' ? $this->remotePath . '/' . $path : null;
     }
 
     #[Override]
@@ -60,6 +61,6 @@ final readonly class LocalFileStore implements FileStore
     #[Override]
     function Download(string $identifier): ?string
     {
-        return realpath($this->localPath . '/' . self::GetPath($identifier));
+        return realpath($this->localPath . '/' . self::GetPath($identifier)) ?: null;
     }
 }
