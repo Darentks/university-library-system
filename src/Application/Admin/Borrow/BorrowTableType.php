@@ -31,15 +31,33 @@ final readonly class BorrowTableType implements DataTableTypeInterface
         $dataTable
             ->add('id', TextColumn::class, [
                 'label' => '#',
+                'render' => static fn (?string $value, Borrow $borrow): string => sprintf(
+                    '<span class="text-secondary">%d</span>',
+                    (int) $borrow->id
+                ),
             ])
             ->add('member', TextColumn::class, [
                 'label' => 'Member',
                 'field' => 'u.username',
-                'render' => static fn (?string $value, Borrow $borrow): string => sprintf(
-                    '%s <span class="text-muted small">(#%d)</span>',
-                    htmlspecialchars($borrow->user->username, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-                    (int) $borrow->user->id
-                ),
+                'render' => static function (?string $value, Borrow $borrow): string {
+                    $roles = $borrow->user->getRoles();
+                    $roleBadge = match (true) {
+                        in_array('ROLE_LECTURER', $roles, true) => '<span class="badge rounded-pill text-bg-info text-dark ms-1">Lecturer</span>',
+                        in_array('ROLE_STUDENT', $roles, true) => '<span class="badge rounded-pill text-bg-dark border border-secondary text-light ms-1">Student</span>',
+                        default => '',
+                    };
+
+                    return sprintf(
+                        '<div class="d-flex align-items-center flex-wrap gap-1">
+                            <span class="fw-medium">%s</span>
+                            <span class="text-secondary small">(#%d)</span>
+                            %s
+                        </div>',
+                        htmlspecialchars($borrow->user->username, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                        (int) $borrow->user->id,
+                        $roleBadge
+                    );
+                },
             ])
             ->add('book', TextColumn::class, [
                 'label' => 'Book',
@@ -57,6 +75,18 @@ final readonly class BorrowTableType implements DataTableTypeInterface
             ->add('dueAt', DateTimeColumn::class, [
                 'label' => 'Due Date',
                 'format' => 'Y-m-d',
+                'render' => static function (?string $value, Borrow $borrow) use ($now): string {
+                    $formatted = $borrow->dueAt->format('Y-m-d');
+                    $class = $borrow->isActive() && $borrow->isOverdue($now)
+                        ? 'text-danger fw-semibold'
+                        : '';
+
+                    return sprintf(
+                        '<span class="%s">%s</span>',
+                        $class,
+                        htmlspecialchars($formatted, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                    );
+                },
             ])
             ->add('status', TextColumn::class, [
                 'label' => 'Status',
@@ -68,13 +98,13 @@ final readonly class BorrowTableType implements DataTableTypeInterface
 
                     $badgeClass = match ($status->value) {
                         'overdue' => 'danger',
-                        'extended' => 'info',
+                        'extended' => 'info text-dark',
                         'returned' => 'secondary',
                         default => 'primary',
                     };
 
                     $overdueSuffix = $daysOverdue > 0
-                        ? sprintf(' <span class="text-danger small">(%dd)</span>', $daysOverdue)
+                        ? sprintf(' <span class="text-danger small fw-medium">(%dd)</span>', $daysOverdue)
                         : '';
 
                     return sprintf(
@@ -90,15 +120,24 @@ final readonly class BorrowTableType implements DataTableTypeInterface
                 'searchable' => false,
                 'orderable' => false,
                 'render' => function (?string $value, Borrow $borrow) use ($now): string {
-                    $remaining = $this->feeCalculator->calculateRemainingBalance($borrow, $now);
                     $expected = $this->feeCalculator->calculateExpectedFee($borrow, $now);
-                    $remainingClass = $remaining !== '0.00' ? 'text-danger fw-semibold' : '';
+                    $settled = $this->feeCalculator->calculateSettledFee($borrow);
+                    $remaining = $this->feeCalculator->calculateRemainingBalance($borrow, $now);
+
+                    $remainingClass = $remaining !== '0.00' ? 'text-danger fw-semibold' : 'text-light';
+                    $settledHint = $settled !== '0.00'
+                        ? sprintf('<div class="text-secondary small">Settled: RM %s</div>', htmlspecialchars($settled, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'))
+                        : '';
 
                     return sprintf(
-                        '<span class="%s">RM %s</span> <span class="text-muted small">/ RM %s</span>',
+                        '<div class="lh-sm">
+                            <div><span class="%s">RM %s</span> <span class="text-secondary">/ RM %s</span></div>
+                            %s
+                        </div>',
                         $remainingClass,
                         htmlspecialchars($remaining, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-                        htmlspecialchars($expected, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                        htmlspecialchars($expected, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                        $settledHint
                     );
                 },
             ])
@@ -141,10 +180,10 @@ final readonly class BorrowTableType implements DataTableTypeInterface
                     }
 
                     if ($buttons === []) {
-                        return '<span class="text-muted small">—</span>';
+                        return '<span class="text-secondary small">—</span>';
                     }
 
-                    return '<div class="btn-group btn-group-sm">' . implode('', $buttons) . '</div>';
+                    return '<div class="d-flex flex-wrap gap-1">' . implode('', $buttons) . '</div>';
                 },
             ])
             ->createAdapter(ORMAdapter::class, [

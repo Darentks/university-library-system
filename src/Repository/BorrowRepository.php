@@ -27,7 +27,7 @@ class BorrowRepository extends ServiceEntityRepository
             ->select('COUNT(b.id)')
             ->where('b.user = :user')
             ->andWhere('b.returnedAt IS NULL')
-            ->setParameter('user', $user, User::class)
+            ->setParameter('user', $user)
             ->getQuery()
             ->getSingleScalarResult();
     }
@@ -41,7 +41,7 @@ class BorrowRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->where('b.user = :user')
             ->andWhere('b.returnedAt IS NULL')
-            ->setParameter('user', $user, User::class)
+            ->setParameter('user', $user)
             ->orderBy('b.dueAt', 'ASC')
             ->getQuery()
             ->getResult();
@@ -53,7 +53,7 @@ class BorrowRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->where('b.book = :book')
             ->andWhere('b.returnedAt IS NULL')
-            ->setParameter('book', $book, Book::class)
+            ->setParameter('book', $book)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -62,16 +62,18 @@ class BorrowRepository extends ServiceEntityRepository
     /**
      * @return list<Borrow>
      */
-    public function findPendingRemindersDueBefore(DateTimeImmutable $threshold, DateTimeImmutable $now): array
-    {
+    public function findPendingRemindersDueBefore(
+        DateTimeImmutable $threshold,
+        DateTimeImmutable $now
+    ): array {
         /** @var list<Borrow> */
         return $this->createQueryBuilder('b')
             ->where('b.returnedAt IS NULL')
             ->andWhere('b.pendingReminderSentAt IS NULL')
             ->andWhere('b.dueAt > :now')
             ->andWhere('b.dueAt <= :threshold')
-            ->setParameter('now', $now, DateTimeImmutable::class)
-            ->setParameter('threshold', $threshold, DateTimeImmutable::class)
+            ->setParameter('now', $now)
+            ->setParameter('threshold', $threshold)
             ->orderBy('b.dueAt', 'ASC')
             ->getQuery()
             ->getResult();
@@ -86,7 +88,7 @@ class BorrowRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->where('b.returnedAt IS NULL')
             ->andWhere('b.dueAt < :now')
-            ->setParameter('now', $now, DateTimeImmutable::class)
+            ->setParameter('now', $now)
             ->orderBy('b.dueAt', 'ASC')
             ->getQuery()
             ->getResult();
@@ -114,14 +116,20 @@ class BorrowRepository extends ServiceEntityRepository
     /**
      * @return list<Borrow>
      */
-    public function findPotentiallyUnpaidOverdueByUser(User $user, DateTimeImmutable $now): array
-    {
+    public function findPotentiallyUnpaidOverdueByUser(
+        User $user,
+        DateTimeImmutable $now
+    ): array {
         /** @var list<Borrow> */
         return $this->createQueryBuilder('b')
             ->leftJoin('b.lateFees', 'lf')
             ->addSelect('lf')
             ->where('b.user = :user')
-            ->andWhere('(b.returnedAt IS NOT NULL AND b.returnedAt > b.dueAt) OR (b.returnedAt IS NULL AND b.dueAt < :now)')
+            ->andWhere(
+                '(b.returnedAt IS NOT NULL AND b.returnedAt > b.dueAt)
+                OR
+                (b.returnedAt IS NULL AND b.dueAt < :now)'
+            )
             ->setParameter('user', $user)
             ->setParameter('now', $now)
             ->getQuery()
@@ -131,8 +139,10 @@ class BorrowRepository extends ServiceEntityRepository
     /**
      * @return list<Borrow>
      */
-    public function findOverdueNeedingReminder(DateTimeImmutable $now, DateTimeImmutable $cooldownCutoff): array
-    {
+    public function findOverdueNeedingReminder(
+        DateTimeImmutable $now,
+        DateTimeImmutable $cooldownCutoff
+    ): array {
         /** @var list<Borrow> */
         return $this->createQueryBuilder('b')
             ->leftJoin('b.user', 'u')
@@ -141,7 +151,10 @@ class BorrowRepository extends ServiceEntityRepository
             ->addSelect('bk')
             ->where('b.returnedAt IS NULL')
             ->andWhere('b.dueAt < :now')
-            ->andWhere('b.lastOverdueReminderSentAt IS NULL OR b.lastOverdueReminderSentAt <= :cutoff')
+            ->andWhere(
+                'b.lastOverdueReminderSentAt IS NULL
+                OR b.lastOverdueReminderSentAt <= :cutoff'
+            )
             ->setParameter('now', $now)
             ->setParameter('cutoff', $cooldownCutoff)
             ->orderBy('b.dueAt', 'ASC')
