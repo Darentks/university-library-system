@@ -28,7 +28,8 @@ RUN <<-EOF
 		opcache \
 		zip \
 		pdo_mysql \
-		redis
+		redis \
+		gd
 EOF
 
 # https://getcomposer.org/doc/03-cli.md#composer-allow-superuser

@@ -6,6 +6,7 @@
     "require": {
         "php": ">=8.5",
         "ext-ctype": "*",
+        "ext-gd": "*",
         "ext-iconv": "*",
         "aws/aws-sdk-php-symfony": "^2.9",
         "doctrine/data-fixtures": "^2.3",
@@ -30,6 +31,7 @@
         "symfony/doctrine-messenger": "8.2.*",
         "symfony/dotenv": "8.2.*",
         "symfony/expression-language": "8.2.*",
+        "symfony/filesystem": "8.2.*",
         "symfony/flex": "^2.12",
         "symfony/form": "8.2.*",
         "symfony/framework-bundle": "8.2.*",
