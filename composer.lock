@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8c742328cb96187b08adf5752c09e2bd",
+    "content-hash": "46b1a688cea79a5abbf2f363a56ce745",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -3374,59 +3374,6 @@
             ],
             "support": {
                 "source": "https://github.com/scheb/2fa-bundle/tree/v8.9.0"
-            },
-            "time": "2026-11-28T14:51:44+00:00",
-            "published-time": "2026-11-28T14:59:33+00:00"
-        },
-        {
-            "name": "scheb/2fa-email",
-            "version": "v8.9.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/scheb/2fa-email.git",
-                "reference": "2cd886394e62fd298e4e4767de4ac3b7736b5f87"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/scheb/2fa-email/zipball/2cd886394e62fd298e4e4767de4ac3b7736b5f87",
-                "reference": "2cd886394e62fd298e4e4767de4ac3b7736b5f87",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-                "scheb/2fa-bundle": "self.version"
-            },
-            "suggest": {
-                "symfony/mailer": "Needed if you want to use the default mailer implementation"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Scheb\\TwoFactorBundle\\": ""
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Christian Scheb",
-                    "email": "me@christianscheb.de"
-                }
-            ],
-            "description": "Extends scheb/2fa-bundle with two-factor authentication via email",
-            "homepage": "https://github.com/scheb/2fa",
-            "keywords": [
-                "2fa",
-                "Authentication",
-                "email",
-                "symfony",
-                "two-factor",
-                "two-step"
-            ],
-            "support": {
-                "source": "https://github.com/scheb/2fa-email/tree/v8.9.0"
             },
             "time": "2026-11-28T14:51:44+00:00",
             "published-time": "2026-11-28T14:59:33+00:00"

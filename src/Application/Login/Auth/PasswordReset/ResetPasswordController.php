@@ -133,7 +133,7 @@ class ResetPasswordController extends AbstractController
 
             $email = new TemplatedEmail()
                 ->from(new Address($this->fromEmail, $this->fromName))
-                ->to($user->getEmailAuthRecipient())
+                ->to($user->email)
                 ->subject('Your password has been changed')
                 ->htmlTemplate('email/password_reset.html.twig');
 
@@ -170,7 +170,7 @@ class ResetPasswordController extends AbstractController
 
         $email = new TemplatedEmail()
             ->from(new Address($this->fromEmail, $this->fromName))
-            ->to($user->getEmailAuthRecipient())
+            ->to($user->email)
             ->subject('Your password reset request')
             ->htmlTemplate('email/password_reset_link.html.twig')
             ->context([
