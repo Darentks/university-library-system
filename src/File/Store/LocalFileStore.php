@@ -26,7 +26,7 @@ final readonly class LocalFileStore implements FileStore
 
     private static function GetPath(string $identifier): string
     {
-        return ltrim('local:', $identifier);
+        return ltrim($identifier, 'local:');
     }
 
     #[Override]
@@ -64,6 +64,6 @@ final readonly class LocalFileStore implements FileStore
     #[Override]
     public function Download(string $identifier): ?string
     {
-        return realpath($this->localPath . '/' . self::GetPath($identifier)) ?: null;
+        return self::GetPath($identifier) != '' ? realpath($this->localPath . '/' . self::GetPath($identifier)) : null;
     }
 }
