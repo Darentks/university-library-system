@@ -7,6 +7,9 @@
     {% for message in app.flashes('success') %}
         <div class="alert theme-success mb-3" role="status">{{ message }}</div>
     {% endfor %}
+    {% for message in app.flashes('verification_error') %}
+        <div class="alert theme-warning mb-3" role="alert">{{ message }}</div>
+    {% endfor %}
 
     {% if error %}
         <div class="alert theme-danger mb-3" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>

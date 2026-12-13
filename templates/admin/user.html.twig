@@ -13,9 +13,28 @@
         {% for message in app.flashes('user_management_error') %}
             <p class="alert alert-warning" role="status">{{ message }}</p>
         {% endfor %}
-        {% if is_granted('USER_EDIT', user) %}
-            <a class="btn btn-outline-primary mb-4" href="{{ path('app_admin_user_edit', {id: user.id}) }}">Edit account</a>
-        {% endif %}
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            {% if is_granted('USER_EDIT', user) %}
+                <a class="btn btn-outline-primary" href="{{ path('app_admin_user_edit', {id: user.id}) }}">Edit account</a>
+            {% endif %}
+            {% if is_granted('USER_CHANGE_ROLE', user) %}
+                <a class="btn btn-outline-primary" href="{{ path('app_admin_user_role', {id: user.id}) }}">Change role</a>
+            {% endif %}
+            {% if is_granted('USER_BLOCK', user) %}
+                <twig:PostLink href="{{ path('app_admin_user_block', {id: user.id}) }}" csrfTokenId="{{ 'block_user_' ~ user.id }}"
+                    confirm="Block this account? Its borrowing, booking, and library card history will be retained."
+                    class="btn btn-outline-danger">Block account</twig:PostLink>
+            {% endif %}
+            {% if is_granted('USER_RESTORE', user) %}
+                <twig:PostLink href="{{ path('app_admin_user_restore', {id: user.id}) }}" csrfTokenId="{{ 'restore_user_' ~ user.id }}"
+                    class="btn btn-outline-primary">Restore account</twig:PostLink>
+            {% endif %}
+            {% if is_granted('USER_DELETE', user) %}
+                <twig:PostLink href="{{ path('app_admin_user_delete', {id: user.id}) }}" csrfTokenId="{{ 'delete_user_' ~ user.id }}"
+                    confirm="Permanently delete this account? Its library card, borrowing history, late fees, bookings and enquiries will also be deleted. This cannot be undone."
+                    class="btn btn-outline-danger">Delete permanently</twig:PostLink>
+            {% endif %}
+        </div>
 
         <section class="border rounded-3 bg-1 p-4" aria-labelledby="user-details">
             <h2 id="user-details" class="h4 mb-3">User details</h2>
@@ -37,7 +56,7 @@
                 </div>
                 <div class="border-top py-3">
                     <dt class="text-sm fw-normal opacity-75">Status</dt>
-                    <dd class="mb-0" id="user-status">{{ user.deletedAt is not null ? 'Deleted' : 'Active' }}</dd>
+                    <dd class="mb-0" id="user-status">{{ user.deletedAt is not null ? 'Blocked' : 'Active' }}</dd>
                 </div>
                 <div class="border-top py-3">
                     <dt class="text-sm fw-normal opacity-75">Created at</dt>

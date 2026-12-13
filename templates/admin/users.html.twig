@@ -5,6 +5,9 @@
 {% block content %}
     <div class="vstack">
         <h2>Users</h2>
+        {% for message in app.flashes('user_management') %}
+            <p class="alert alert-success" role="status">{{ message }}</p>
+        {% endfor %}
         {% if is_granted('USER_CREATE') %}
             <a class="btn btn-outline-primary align-self-start" href="{{ path('app_admin_user_create') }}">Create account</a>
         {% endif %}
@@ -23,7 +26,7 @@
                     <label class="form-label" for="filter-status">Status</label>
                     <select class="form-control" id="filter-status" name="status">
                         <option value="">All statuses</option>
-                        {% for value, label in {active: 'Active', deleted: 'Deleted'} %}
+                        {% for value, label in {active: 'Active', deleted: 'Blocked'} %}
                             <option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                     </select>
