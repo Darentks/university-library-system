@@ -5,6 +5,11 @@
 {% block content %}
     <div class="container py-4 lg:py-5">
         {% include '@User/facility/_navigation.html.twig' with {section: 'availability'} only %}
+        {% for message in app.flashes('user_booking_success') %}
+            <p class="alert theme-success mb-4" role="status">
+                <i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>{{ message }}
+            </p>
+        {% endfor %}
         <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
             {% include '@User/facility/_new_booking.html.twig' with {
                 types: types, parameters: {date: day ? day|date('Y-m-d', false) : null, people: people}
