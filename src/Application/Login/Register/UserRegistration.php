@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Application\User\Account\RegisterAccount;
+namespace App\Application\Login\Register;
 
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,7 +17,7 @@ final readonly class UserRegistration
     }
 
     /** @return User|array<string, string> */
-    public function register(UserRegistrationDto $registration): User|array
+    public function register(UserRegistrationDto $registration, string $role = User::ROLE_STUDENT): User|array
     {
         // Match the unique indexes, which also reserve identifiers on soft-deleted accounts.
         $connection = $this->entityManager->getConnection();
@@ -39,7 +39,7 @@ final readonly class UserRegistration
         $user->username = $registration->username;
         $user->email = $registration->email;
         $user->emailVerified = false;
-        $user->roles = [User::ROLE_STUDENT];
+        $user->roles = [$role];
         $user->password = $this->passwordHasher->hashPassword($user, $registration->plainPassword);
 
         $this->entityManager->persist($user);

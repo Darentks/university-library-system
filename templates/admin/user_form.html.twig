@@ -1,0 +1,21 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{% set editing = user is defined %}
+{% set heading = editing ? 'Edit account' : 'Create account' %}
+
+{% block title %}{{ heading }} · Users{% endblock %}
+
+{% block content %}
+    <div class="container px-0">
+        {% if editing %}
+            <a href="{{ path('app_admin_user_view', {id: user.id}) }}">Back to user details</a>
+        {% else %}
+            <a href="{{ path('app_admin_users') }}">Back to users</a>
+        {% endif %}
+        <h1 class="h2 mt-3">{{ heading }}</h1>
+        {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary" type="submit">{{ editing ? 'Save changes' : 'Create account' }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

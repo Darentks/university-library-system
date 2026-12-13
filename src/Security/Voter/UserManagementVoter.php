@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Security\Voter;
+
+use App\Entity\User;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+/**
+ * @extends Voter<string, User|null>
+ */
+final class UserManagementVoter extends Voter
+{
+    public const string ADMIN_AREA_ACCESS = 'ADMIN_AREA_ACCESS';
+    public const string USER_LIST = 'USER_LIST';
+    public const string USER_ADMIN = 'USER_ADMIN';
+    public const string USER_VIEW = 'USER_VIEW';
+    public const string USER_CREATE = 'USER_CREATE';
+    public const string USER_EDIT = 'USER_EDIT';
+
+    /** @return array<string, string> */
+    public static function visibleRoleChoices(bool $admin): array
+    {
+        $choices = ['Student' => User::ROLE_STUDENT, 'Lecturer' => User::ROLE_LECTURER, 'Staff' => User::ROLE_STAFF];
+        if ($admin) {
+            $choices['Admin'] = User::ROLE_ADMIN;
+        }
+
+        return $choices;
+    }
+
+    #[\Override]
+    protected function supports(string $attribute, mixed $subject): bool
+    {
+        return match ($attribute) {
+            self::ADMIN_AREA_ACCESS, self::USER_LIST, self::USER_ADMIN, self::USER_CREATE => $subject === null,
+            self::USER_VIEW, self::USER_EDIT => $subject instanceof User,
+            default => false,
+        };
+    }
+
+    #[\Override]
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
+    {
+        $actor = $token->getUser();
+        if (!$actor instanceof User || $actor->getDeletedAt() !== null) {
+            return false;
+        }
+
+        if ($attribute === self::USER_EDIT && $subject?->getDeletedAt() !== null) {
+            return false;
+        }
+
+        $roles = $actor->getRoles();
+        $isStaff = in_array(User::ROLE_STAFF, $roles, true);
+        if (in_array(User::ROLE_ADMIN, $roles, true)) {
+            return !$isStaff;
+        }
+
+        if (!$isStaff) {
+            return false;
+        }
+
+        return in_array($attribute, [self::ADMIN_AREA_ACCESS, self::USER_LIST, self::USER_CREATE], true)
+            || ($subject instanceof User && !in_array(User::ROLE_ADMIN, $subject->getRoles(), true));
+    }
+}

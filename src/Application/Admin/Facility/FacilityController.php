@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Facility;
 
+use App\Security\Voter\UserManagementVoter;
 use App\Application\Admin\FacilityType\FacilityTypeTableType;
 use App\Entity\Facility;
 use DateTime;
@@ -18,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/facility', requirements: ['id' => '\d+'])]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(UserManagementVoter::ADMIN_AREA_ACCESS)]
 class FacilityController extends AbstractController
 {
     public function __construct(

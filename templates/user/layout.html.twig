@@ -1,53 +1,56 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
-    <div class="d-flex flex-column min-vh-100">
+    <div class="library-ui d-flex flex-column min-vh-100 bg-2 fg-body" data-bs-theme="light">
         <twig:User:Header>
-            <twig:User:Header:Logo/>
-
-            <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarDrawer"
-                    aria-controls="navbarDrawer" aria-label="Toggle navigation">
-                <i class="navbar-toggler-icon fa-solid fa-bars" aria-hidden="true"></i>
-            </button>
-
-            <dialog class="drawer drawer-end" id="navbarDrawer" aria-labelledby="navbarDrawerLabel">
-                <div class="drawer-header">
-                    <h5 class="drawer-title" id="navbarDrawerLabel">Menu</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+            <div class="container py-3">
+                <div class="row g-3 align-items-center">
+                    <div class="col-5 md:col-3">
+                        <twig:User:Header:Logo/>
+                    </div>
+                    <div class="col-7 md:col-3 md:order-3 d-flex align-items-center justify-content-end gap-2">
+                        <a class="btn-outline btn-sm theme-inverse d-inline-flex align-items-center gap-1 text-nowrap"
+                           href="{{ path('app_cart') }}"{% if app.current_route == 'app_cart' %} aria-current="page"{% endif %}>
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 3h3l2.4 11h11.1L21 6H5.7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>
+                            </svg>
+                            Cart
+                        </a>
+                        <twig:User:Header:Account/>
+                    </div>
+                    <div class="col-12 md:col-6 md:order-2">
+                        <twig:User:Header:Search search="{{ search|default('') }}" />
+                    </div>
                 </div>
+            </div>
 
-                <div class="drawer-body mb-2 md:mb-0">
-                    <ul class="nav navbar-nav me-auto">
-                        <li class="nav-item">
-                            <twig:NavLink href="/book">Books</twig:NavLink>
-                        </li>
-                        <li>
-                            <twig:NavLink href="/facility">Facilities</twig:NavLink>
-                        </li>
-                    </ul>
-
-                    <twig:User:Header:Search/>
-
-
-                    <ul class="nav navbar-nav">
-                        <li class="nav-item">
-                            <twig:NavLink href="/wishlist">Wishlist</twig:NavLink>
-                        </li>
-                        <li>
-                            <twig:User:Header:Account/>
-                        </li>
+            <nav class="border-top border-subtle-success bg-subtle-success" aria-label="Main navigation">
+                <div class="container">
+                    <ul class="nav nav-underline flex-wrap column-gap-3">
+                        <li class="nav-item"><twig:NavLink href="{{ path('app_home') }}">Home</twig:NavLink></li>
+                        <li class="nav-item"><twig:NavLink href="{{ path('app_catalogue') }}">Books</twig:NavLink></li>
+                        <li class="nav-item"><twig:NavLink href="{{ path('app_facilities') }}">Facilities</twig:NavLink></li>
+                        {% if app.user %}
+                            <li class="nav-item"><twig:NavLink href="{{ path('app_booking_history') }}">My Bookings</twig:NavLink></li>
+                        {% endif %}
                     </ul>
                 </div>
-            </dialog>
+            </nav>
         </twig:User:Header>
 
-
-        <main>
+        <main class="flex-grow-1">
             {% block content %}{% endblock %}
         </main>
 
         <twig:User:Footer>
-
+            <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+                <span class="fw-semibold fg-emphasis-success">ULibrary <span class="small fw-normal fg-2">· TAR UMT Library</span></span>
+                <div class="d-flex gap-3 small">
+                    <a class="fg-body" href="{{ path('app_catalogue') }}">Catalogue</a>
+                    <a class="fg-body" href="{{ path('app_facilities') }}">Facilities</a>
+                </div>
+            </div>
         </twig:User:Footer>
     </div>
 {% endblock %}

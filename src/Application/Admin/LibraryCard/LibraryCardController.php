@@ -7,6 +7,7 @@ namespace App\Application\Admin\LibraryCard;
 use App\Entity\CardRenewal;
 use App\Entity\LibraryCard;
 use App\Entity\User;
+use App\Security\Voter\UserManagementVoter;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Omines\DataTablesBundle\DataTableFactory;
@@ -34,13 +35,18 @@ final class LibraryCardController  extends AbstractController
     #[Route('/register', name: 'app_admin_librarycard_register', methods: ['GET', 'POST'])]
     public function register(Request $request, EntityManagerInterface $entityManager): Response
     {
-        $users = $entityManager->getRepository(User::class)
+        $query = $entityManager->getRepository(User::class)
             ->createQueryBuilder('user')
             ->leftJoin('user.libraryCard', 'libraryCard')
             ->andWhere('libraryCard.user IS NULL')
-            ->orderBy('user.username', 'ASC')
-            ->getQuery()
-            ->getResult();
+            ->orderBy('user.username', 'ASC');
+
+        if (!$this->isGranted(UserManagementVoter::USER_ADMIN)) {
+            $adminRole = $query->createNamedParameter(json_encode(User::ROLE_ADMIN, JSON_THROW_ON_ERROR));
+            $query->andWhere("JSON_CONTAINS(user.roles, $adminRole) = 0");
+        }
+
+        $users = $query->getQuery()->getResult();
 
         $form = $this->createForm(RegisterLibraryCardFormType::class, null, [
             'users' => $users,
@@ -53,6 +59,10 @@ final class LibraryCardController  extends AbstractController
             $data = $form->getData();
             /** @var User $user */
             $user = $data['user'];
+
+            if (!$this->isGranted(UserManagementVoter::USER_VIEW, $user)) {
+                throw $this->createNotFoundException('User not found.');
+            }
 
             if ($user->libraryCard !== null) {
                 $this->addFlash('warning', 'This user already has a library card.');
@@ -92,7 +102,7 @@ final class LibraryCardController  extends AbstractController
         }
 
         $user = $entityManager->getRepository(User::class)->find($id);
-        if (!$user instanceof User || $user->libraryCard === null) {
+        if (!$user instanceof User || !$this->isGranted(UserManagementVoter::USER_VIEW, $user) || $user->libraryCard === null) {
             throw $this->createNotFoundException('Library card not found.');
         }
 
@@ -125,8 +135,10 @@ final class LibraryCardController  extends AbstractController
     #[Route('/{id}', name: 'app_admin_librarycard', requirements: ['id' => '\\d+'])]
     public function details(User $user, EntityManagerInterface $entityManager): Response
     {
-        if ($user->libraryCard === null) {
-            throw $this->createNotFoundException('Library card not found.');
+        if (!$this->isGranted(UserManagementVoter::USER_ADMIN)) {
+            if (!$this->isGranted(UserManagementVoter::USER_VIEW, $user)) {
+                throw $this->createNotFoundException('Library card not found.');
+            }
         }
 
         return $this->render('user/components/LibraryCard.html.twig', [

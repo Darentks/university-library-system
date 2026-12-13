@@ -1,44 +1,51 @@
-{% extends '@Login/layout.html.twig' %}
+{% extends '@Login/account_form_layout.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Sign in · ULibrary{% endblock %}
+{% block form_heading %}Sign in{% endblock %}
 
-{% block content %}
+{% block account_form %}
     {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
+        <div class="alert theme-success mb-3" role="status">{{ message }}</div>
     {% endfor %}
 
+    {% if error %}
+        <div class="alert theme-danger mb-3" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
+
+    {% if app.user %}
+        <div class="rounded-3 border border-subtle-success bg-subtle-success p-3 mb-4">
+            <p class="small mb-2 text-break">Signed in as <strong>{{ app.user.userIdentifier }}</strong>.</p>
+            <twig:LogoutLink class="btn-outline btn-sm theme-success">Sign out</twig:LogoutLink>
+        </div>
+    {% endif %}
+
     <form method="post">
-        {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="username">Email</label>
+            <input class="form-control" type="email" name="_username" id="username"
+                   value="{{ last_username }}" autocomplete="username" required>
+        </div>
 
-        <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-        <label for="username">Email</label>
-        <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="password">Password</label>
+            <input class="form-control" type="password" name="_password" id="password"
+                   autocomplete="current-password" required>
+        </div>
 
-        <label for="password">Password</label>
-        <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
-
-        <div class="checkbox mb-3">
-            <input type="checkbox" name="_remember_me" id="_remember_me">
-            <label for="_remember_me">Remember me</label>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <input type="checkbox" name="_remember_me" id="_remember_me">
+                <label class="small" for="_remember_me">Remember me</label>
+            </div>
+            <a class="small fg-emphasis-success" href="{{ path('app_forgot_password_request') }}">Forgot your password?</a>
         </div>
 
         <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
 
-        {# If you want to control the URL the user is redirected to on success
-        <input type="hidden" name="_target_path" value="/account"> #}
-
-        <button class="btn btn-lg btn-primary" type="submit">
-            Sign in
-        </button>
+        <button class="btn-solid theme-success w-100 py-2 fw-semibold" type="submit">Sign in</button>
     </form>
-    {% if app.user %}
-        <div class="mb-3">
-            You are logged in as {{ app.user.userIdentifier }}.
-            <twig:LogoutLink/>
-        </div>
-    {% endif %}
-    <a href="{{ path('app_register') }}">Create an account</a>
-    <a href="{{ path('app_forgot_password_request') }}">Forgot your password?</a>
+
+    <div class="border-top pt-3 mt-4">
+        <p class="small fg-2 mb-0">New to ULibrary? <a class="fg-emphasis-success fw-semibold" href="{{ path('app_register') }}">Create an account</a></p>
+    </div>
 {% endblock %}

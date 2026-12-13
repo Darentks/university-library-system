@@ -6,6 +6,7 @@ namespace App\Application\Admin\LibraryCard;
 
 use App\Entity\User;
 use App\Infrastructure\GroupedByORMAdapter;
+use App\Security\Voter\UserManagementVoter;
 use Doctrine\ORM\QueryBuilder;
 use Omines\DataTablesBundle\Adapter\Doctrine\ORM\SearchCriteriaProvider;
 use Omines\DataTablesBundle\Adapter\Doctrine\ORMAdapter;
@@ -14,6 +15,7 @@ use Omines\DataTablesBundle\Column\TextColumn;
 use Omines\DataTablesBundle\DataTable;
 use Omines\DataTablesBundle\DataTableTypeInterface;
 use Override;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
@@ -25,6 +27,7 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
         private CsrfTokenManagerInterface $csrfTokenManager,
+        private Security $security,
     ) {
     }
 
@@ -96,7 +99,7 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
             ->createAdapter(GroupedByORMAdapter::class, [
                 'entity' => User::class,
                 'query' => [
-                    static function (QueryBuilder $builder): void {
+                    function (QueryBuilder $builder): void {
                         $builder
                             ->select(
                                 'user',
@@ -105,6 +108,11 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
                             )
                             ->from(User::class, 'user')
                             ->innerJoin('user.libraryCard', 'libraryCard');
+
+                        if (!$this->security->isGranted(UserManagementVoter::USER_ADMIN)) {
+                            $adminRole = $builder->createNamedParameter(json_encode(User::ROLE_ADMIN, JSON_THROW_ON_ERROR));
+                            $builder->andWhere("JSON_CONTAINS(user.roles, $adminRole) = 0");
+                        }
                     },
                     new SearchCriteriaProvider(),
                 ],
