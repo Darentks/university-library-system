@@ -50,7 +50,7 @@ security:
 
             remember_me:
                 secret: '%kernel.secret%'
-                signature_properties: [password, emailVerified]
+                signature_properties: [password, emailVerified, emailTwoFactorEnabled]
                 lifetime: 604800 # 1 week in seconds
 
     # Note: Only the *first* matching rule is applied

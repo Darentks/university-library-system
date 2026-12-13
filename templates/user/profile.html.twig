@@ -28,7 +28,7 @@
     {% endif %}
 
     <h3>Change email address</h3>
-    {{ form_start(emailForm) }}
+    {{ form_start(emailForm, {action: path('app_change_email')}) }}
         {{ form_widget(emailForm) }}
         <button class="btn btn-primary" type="submit">Update email address</button>
     {{ form_end(emailForm) }}
