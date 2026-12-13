@@ -13,9 +13,9 @@ final class ImageProcessQuery
         public readonly ?ImageFormat $format = null,
         public readonly ?int         $quality = null,
         public readonly ?float       $scale = null,
-        #[Assert\Regex('^[1-9]\d*(x[1-9]\d*)?$')]
+        #[Assert\Regex('/^[1-9]\d*(x[1-9]\d*)?/')]
         public readonly ?string      $dimensions = null,
-        #[Assert\Regex('^[1-9]\d*x[1-9]\d*-[1-9]\d*x[1-9]\d*$')]
+        #[Assert\Regex('/^[1-9]\d*x[1-9]\d*-[1-9]\d*x[1-9]\d*/')]
         public readonly ?string      $crop = null,
     )
     {
