@@ -52,7 +52,7 @@ final class UserController extends AbstractController
 
     #[Route('/{id<\d+>}/edit', name: 'app_admin_user_edit', methods: ['GET', 'POST'])]
     #[IsGranted(UserManagementVoter::USER_EDIT, subject: 'user', statusCode: Response::HTTP_NOT_FOUND)]
-    public function edit(User $user, Request $request, UserAdministrationInterface $administration, Security $security): Response
+    public function edit(User $user, Request $request, UserAdministrationProxy $administration, Security $security): Response
     {
         $previousEmail = $user->email;
         $details = new AccountDetailsDto();
