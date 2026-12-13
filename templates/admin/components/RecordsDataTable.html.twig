@@ -12,6 +12,8 @@
     import '{{ asset('bundles/datatables/js/datatables.js') }}';
 
     $(function () {
+        // Omines uses this jQuery 3 helper when restoring state from the query string.
+        $.isArray ??= Array.isArray;
         $('#{{ id }}').initDataTables({{ datatable_settings(datatable) }}, {
             searching: true,
             {% if createUrl %}

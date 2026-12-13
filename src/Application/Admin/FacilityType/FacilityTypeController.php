@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\FacilityType;
 
+use App\Security\Voter\UserManagementVoter;
 use App\Entity\FacilityType;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/facility-type', requirements: ['id' => '\d+'])]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(UserManagementVoter::ADMIN_AREA_ACCESS)]
 class FacilityTypeController extends AbstractController
 {
     #[Route('', name: 'app_admin_facilityType_index', methods: ['GET'])]

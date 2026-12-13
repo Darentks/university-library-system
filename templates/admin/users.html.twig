@@ -6,6 +6,29 @@
     <div class="vstack">
         <h2>Users</h2>
 
+        <form method="get" action="{{ path('app_admin_users') }}" class="d-flex flex-wrap align-items-end gap-3 my-3" aria-label="Filter users">
+            <div>
+                <label class="form-label" for="filter-role">Role</label>
+                <select class="form-control" id="filter-role" name="role">
+                    <option value="">All roles</option>
+                    {% for label, value in roleChoices %}
+                        <option value="{{ value }}"{% if filters.role == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+                <div>
+                    <label class="form-label" for="filter-status">Status</label>
+                    <select class="form-control" id="filter-status" name="status">
+                        <option value="">All statuses</option>
+                        {% for value, label in {active: 'Active', deleted: 'Deleted'} %}
+                            <option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            <button type="submit" class="btn btn-solid theme-primary">Filter</button>
+            <a class="btn btn-outline theme-secondary" href="{{ path('app_admin_users') }}">Clear</a>
+        </form>
+
         <twig:Admin:RecordsDataTable id="users-table" datatable="{{ datatable }}" />
     </div>
 {% endblock %}

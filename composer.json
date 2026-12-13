@@ -19,6 +19,7 @@
         "scheb/2fa-bundle": "^8.9",
         "scheb/2fa-email": "^8.9",
         "scheb/2fa-totp": "^8.9",
+        "scienta/doctrine-json-functions": "6.5",
         "sensiolabs/typescript-bundle": "^0.2.2",
         "stof/doctrine-extensions-bundle": "^1.15",
         "symfony/asset": "8.2.*",

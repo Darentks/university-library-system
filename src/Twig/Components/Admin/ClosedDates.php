@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Twig\Components\Admin;
 
+use App\Security\Voter\UserManagementVoter;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -12,7 +13,8 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('IS_AUTHENTICATED_FULLY')]
+#[IsGranted(UserManagementVoter::ADMIN_AREA_ACCESS)]
 final class ClosedDates
 {
     use DefaultActionTrait;

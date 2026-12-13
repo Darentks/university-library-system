@@ -43,7 +43,7 @@ security:
                 path: app_logout
                 target: app_home
                 enable_csrf: true
-                csrf_token_id: app_logout
+                csrf_token_id: logout
 
             login_throttling:
                 max_attempts: 3
@@ -57,8 +57,8 @@ security:
     access_control:
         - { path: '^/logout', roles: PUBLIC_ACCESS }
         - { path: '^/2fa', roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
-        - { path: '^/admin/users(/|$)', allow_if: "is_granted('IS_AUTHENTICATED_FULLY') and (is_granted('ROLE_ADMIN') or is_granted('ROLE_STAFF'))" }
-        - { path: '^/admin', allow_if: "is_granted('IS_AUTHENTICATED_FULLY') and is_granted('ROLE_ADMIN')" }
+        - { path: '^/admin/users(/|$)', allow_if: "is_granted('IS_AUTHENTICATED_FULLY') and is_granted('USER_LIST')" }
+        - { path: '^/admin(/|$)', allow_if: "is_granted('IS_AUTHENTICATED_FULLY') and is_granted('ADMIN_AREA_ACCESS')" }
         - { path: '^/(account|profile)(/|$)', roles: ROLE_USER }
 
 when@test:
