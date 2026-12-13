@@ -5,6 +5,9 @@
 {% block content %}
     <div class="vstack">
         <h2>Users</h2>
+        {% if is_granted('USER_CREATE') %}
+            <a class="btn btn-outline-primary align-self-start" href="{{ path('app_admin_user_create') }}">Create account</a>
+        {% endif %}
 
         <form method="get" action="{{ path('app_admin_users') }}" class="d-flex flex-wrap align-items-end gap-3 my-3" aria-label="Filter users">
             <div>

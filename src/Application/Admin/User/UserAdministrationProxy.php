@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\User;
 
+use App\Application\Login\Register\UserRegistrationDto;
 use App\Entity\User;
 use App\Security\Voter\UserManagementVoter;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -21,6 +22,33 @@ final readonly class UserAdministrationProxy implements UserAdministrationInterf
         private EntityManagerInterface $entityManager,
         private Security $security,
     ) {
+    }
+
+    #[\Override]
+    public function create(UserRegistrationDto $details, string $role): User|array
+    {
+        $actor = $this->security->getUser();
+        if (!$actor instanceof User || !$this->security->isGranted('IS_AUTHENTICATED_FULLY')) {
+            throw new AccessDeniedException();
+        }
+
+        try {
+            return $this->entityManager->getConnection()->transactional(function () use ($actor, $details, $role): User|array {
+                $this->entityManager->refresh($actor, LockMode::PESSIMISTIC_WRITE);
+                if (!$this->security->isGranted(UserManagementVoter::USER_CREATE)) {
+                    throw new AccessDeniedException();
+                }
+
+                $isAdmin = $this->security->isGranted(UserManagementVoter::USER_ADMIN);
+                if (!in_array($role, UserManagementVoter::visibleRoleChoices($isAdmin), true)) {
+                    return ['role' => 'You cannot assign this role.'];
+                }
+
+                return $this->administration->create($details, $role);
+            });
+        } catch (UniqueConstraintViolationException) {
+            return ['' => 'This username or email address is already in use.'];
+        }
     }
 
     #[\Override]

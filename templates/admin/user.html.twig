@@ -10,6 +10,9 @@
         {% for message in app.flashes('user_management') %}
             <p class="alert alert-success" role="status">{{ message }}</p>
         {% endfor %}
+        {% for message in app.flashes('user_management_error') %}
+            <p class="alert alert-warning" role="status">{{ message }}</p>
+        {% endfor %}
         {% if is_granted('USER_EDIT', user) %}
             <a class="btn btn-outline-primary mb-4" href="{{ path('app_admin_user_edit', {id: user.id}) }}">Edit account</a>
         {% endif %}

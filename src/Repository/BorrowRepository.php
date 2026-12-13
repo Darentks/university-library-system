@@ -91,4 +91,61 @@ class BorrowRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * @return list<Borrow>
+     */
+    public function findHistoryByUser(User $user): array
+    {
+        /** @var list<Borrow> */
+        return $this->createQueryBuilder('b')
+            ->leftJoin('b.book', 'bk')
+            ->addSelect('bk')
+            ->leftJoin('b.lateFees', 'lf')
+            ->addSelect('lf')
+            ->where('b.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('b.createdAt', 'DESC')
+            ->addOrderBy('b.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return list<Borrow>
+     */
+    public function findPotentiallyUnpaidOverdueByUser(User $user, DateTimeImmutable $now): array
+    {
+        /** @var list<Borrow> */
+        return $this->createQueryBuilder('b')
+            ->leftJoin('b.lateFees', 'lf')
+            ->addSelect('lf')
+            ->where('b.user = :user')
+            ->andWhere('(b.returnedAt IS NOT NULL AND b.returnedAt > b.dueAt) OR (b.returnedAt IS NULL AND b.dueAt < :now)')
+            ->setParameter('user', $user)
+            ->setParameter('now', $now)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return list<Borrow>
+     */
+    public function findOverdueNeedingReminder(DateTimeImmutable $now, DateTimeImmutable $cooldownCutoff): array
+    {
+        /** @var list<Borrow> */
+        return $this->createQueryBuilder('b')
+            ->leftJoin('b.user', 'u')
+            ->addSelect('u')
+            ->leftJoin('b.book', 'bk')
+            ->addSelect('bk')
+            ->where('b.returnedAt IS NULL')
+            ->andWhere('b.dueAt < :now')
+            ->andWhere('b.lastOverdueReminderSentAt IS NULL OR b.lastOverdueReminderSentAt <= :cutoff')
+            ->setParameter('now', $now)
+            ->setParameter('cutoff', $cooldownCutoff)
+            ->orderBy('b.dueAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }
