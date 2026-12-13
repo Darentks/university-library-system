@@ -7,7 +7,6 @@ namespace App\Application\Admin\User;
 use App\Application\Login\Register\UserRegistration;
 use App\Application\Login\Register\UserRegistrationDto;
 use App\Application\User\Account\EditAccount\AccountDetailsUpdater;
-use App\Entity\LibraryCard;
 use App\Entity\User;
 use App\Repository\ResetPasswordRequestRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -56,33 +55,6 @@ final readonly class UserAdministration
     {
         $user->setDeletedAt();
         $this->entityManager->flush();
-    }
-
-    public function deletePermanently(User $user): void
-    {
-        if (!$user->isDeleted()) {
-            $this->requireAnotherAdmin($user);
-        }
-
-        // The database doesn't delete the library card with the user, so remove it first.
-        // Its renewals are deleted with it.
-        $this->entityManager->createQueryBuilder()
-            ->delete(LibraryCard::class, 'card')
-            ->where('card.user = :id')
-            ->setParameter('id', $user->id)
-            ->getQuery()
-            ->execute();
-
-        // A direct delete preserves database foreign-key restrictions that ORM
-        // orphan removal could bypass by deleting related entities first.
-        $this->entityManager->createQueryBuilder()
-            ->delete(User::class, 'user')
-            ->where('user.id = :id')
-            ->setParameter('id', $user->id)
-            ->getQuery()
-            ->execute();
-
-        $this->entityManager->detach($user);
     }
 
     private function requireAnotherAdmin(User $target): void
