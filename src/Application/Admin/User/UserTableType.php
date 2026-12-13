@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Application\Admin\User;
 
 use App\Entity\User;
-use App\Security\StaffUserScope;
 use App\Security\Voter\UserManagementVoter;
 use Doctrine\ORM\QueryBuilder;
 use Omines\DataTablesBundle\Adapter\Doctrine\ORM\SearchCriteriaProvider;
@@ -23,7 +22,6 @@ final readonly class UserTableType implements DataTableTypeInterface
 {
     public function __construct(
         private Security $security,
-        private StaffUserScope $staffScope,
         private UrlGeneratorInterface $urlGenerator,
     ) {
     }
@@ -78,33 +76,29 @@ final readonly class UserTableType implements DataTableTypeInterface
                             ->select('user')
                             ->from(User::class, 'user');
 
-                        // Scope the base query so counts, search, filters and paging all inherit it.
-                        // Anyone who is not an Admin gets the restricted rows.
+                        // Scope the base query so search, pagination and counts use the same rows.
                         if (!$this->security->isGranted(UserManagementVoter::USER_ADMIN)) {
-                            $this->staffScope->apply($builder, 'user');
+                            $adminRole = $builder->createNamedParameter(json_encode(User::ROLE_ADMIN, JSON_THROW_ON_ERROR));
+                            $builder->andWhere("JSON_CONTAINS(user.roles, $adminRole) = 0");
                         }
                     },
                 ],
                 'criteria' => [
                     static function (QueryBuilder $builder) use ($filters): void {
-                        self::applyFilters($builder, $filters);
+                        if ($filters->role !== '') {
+                            $role = $builder->createNamedParameter(json_encode($filters->role, JSON_THROW_ON_ERROR));
+                            $builder->andWhere("JSON_CONTAINS(user.roles, $role) = 1");
+                        }
+
+                        match ($filters->status) {
+                            UserTableFilters::STATUS_DELETED => $builder->andWhere('user.deletedAt IS NOT NULL'),
+                            UserTableFilters::STATUS_ACTIVE => $builder->andWhere('user.deletedAt IS NULL'),
+                            default => null,
+                        };
                     },
                     new SearchCriteriaProvider(),
                 ],
             ]);
     }
 
-    private static function applyFilters(QueryBuilder $builder, UserTableFilters $filters): void
-    {
-        if ($filters->role !== '') {
-            $role = $builder->createNamedParameter(json_encode($filters->role, JSON_THROW_ON_ERROR));
-            $builder->andWhere("JSON_CONTAINS(user.roles, $role) = 1");
-        }
-
-        match ($filters->status) {
-            UserTableFilters::STATUS_DELETED => $builder->andWhere('user.deletedAt IS NOT NULL'),
-            UserTableFilters::STATUS_ACTIVE => $builder->andWhere('user.deletedAt IS NULL'),
-            default => null,
-        };
-    }
 }
