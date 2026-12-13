@@ -25,7 +25,6 @@ security:
         main:
             lazy: true
             provider: app_user_provider
-            access_denied_handler: App\Security\ManageUsersAccessDeniedHandler
 
             form_login:
                 login_path: app_login

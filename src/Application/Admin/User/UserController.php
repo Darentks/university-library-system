@@ -39,7 +39,7 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id<\d+>}', name: 'app_admin_user_view', methods: ['GET'])]
-    #[IsGranted(UserManagementVoter::USER_VIEW, subject: 'user')]
+    #[IsGranted(UserManagementVoter::USER_VIEW, subject: 'user', statusCode: Response::HTTP_NOT_FOUND)]
     public function view(User $user): Response
     {
         return $this->render('admin/user.html.twig', ['user' => $user]);
