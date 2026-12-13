@@ -4,7 +4,6 @@
     <div class="d-flex flex-row min-vh-100">
         <twig:Admin:Sidebar>
             <ul class="nav nav-fill flex-column mb-auto overflow-auto" style="--bs-nav-link-justify: start">
-                {% if is_granted('ROLE_ADMIN') %}
                 <li class="nav-item flex-column">
                     <twig:CollapseNavLinks href="{{ path('app_admin_books') }}">
                         <twig:block name="topContent">
@@ -118,14 +117,7 @@
                         </script>
                     </twig:CollapseNavLinks>
                 </li>
-                {% elseif is_granted('USER_LIST') %}
-                <li class="nav-item">
-                    <twig:NavLink href="{{ path('app_admin_users') }}">
-                        <i class="fa-solid fa-users me-2"></i>
-                        Users
-                    </twig:NavLink>
-                </li>
-                {% endif %}
+
             </ul>
         </twig:Admin:Sidebar>
 

@@ -58,7 +58,7 @@ security:
         - { path: '^/logout', roles: PUBLIC_ACCESS }
         - { path: '^/2fa', roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
         - { path: '^/admin/users(/|$)', allow_if: "is_granted('IS_AUTHENTICATED_FULLY') and is_granted('USER_LIST')" }
-        - { path: '^/admin(/|$)', allow_if: "is_granted('IS_AUTHENTICATED_FULLY') and is_granted('ROLE_ADMIN')" }
+        - { path: '^/admin(/|$)', allow_if: "is_granted('IS_AUTHENTICATED_FULLY') and is_granted('ADMIN_AREA_ACCESS')" }
         - { path: '^/(account|profile)(/|$)', roles: ROLE_USER }
 
 when@test:

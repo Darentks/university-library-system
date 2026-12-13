@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Booking;
 
+use App\Security\Voter\UserManagementVoter;
 use App\Entity\Booking;
 use Omines\DataTablesBundle\DataTableFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -13,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/booking', requirements: ['id' => '\d+'])]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(UserManagementVoter::ADMIN_AREA_ACCESS)]
 class BookingController extends AbstractController
 {
     #[Route('', name: 'app_admin_bookings', methods: ['GET'])]

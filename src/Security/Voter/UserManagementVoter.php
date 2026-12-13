@@ -14,6 +14,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class UserManagementVoter extends Voter
 {
+    public const string ADMIN_AREA_ACCESS = 'ADMIN_AREA_ACCESS';
     public const string USER_LIST = 'USER_LIST';
     public const string USER_ADMIN = 'USER_ADMIN';
     public const string USER_VIEW = 'USER_VIEW';
@@ -33,7 +34,7 @@ final class UserManagementVoter extends Voter
     protected function supports(string $attribute, mixed $subject): bool
     {
         return match ($attribute) {
-            self::USER_LIST, self::USER_ADMIN => $subject === null,
+            self::ADMIN_AREA_ACCESS, self::USER_LIST, self::USER_ADMIN => $subject === null,
             self::USER_VIEW => $subject instanceof User,
             default => false,
         };
@@ -55,7 +56,7 @@ final class UserManagementVoter extends Voter
             return false;
         }
 
-        return $attribute === self::USER_LIST
+        return in_array($attribute, [self::ADMIN_AREA_ACCESS, self::USER_LIST], true)
             || ($subject instanceof User && !in_array(User::ROLE_ADMIN, $subject->getRoles(), true));
     }
 }
