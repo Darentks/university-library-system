@@ -53,6 +53,9 @@ security:
                 signature_properties: [password, emailVerified, emailTwoFactorEnabled]
                 lifetime: 604800 # 1 week in seconds
 
+            access_token:
+                token_handler: App\Security\AccessTokenHandler
+
     # Note: Only the *first* matching rule is applied
     access_control:
         - { path: '^/logout', roles: PUBLIC_ACCESS }
