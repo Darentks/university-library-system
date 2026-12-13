@@ -10,7 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Override;
 
 /**
- * @template-extends PurgerFactory<CustomPurger>
+ * @template-implements PurgerFactory<CustomPurger>
  */
 class CustomPurgerFactory implements PurgerFactory
 {
