@@ -49,7 +49,7 @@ class LibraryCard
             }
         }
 
-        // The card remains valid for the whole displayed expiry date in Kuala Lumpur.
-        return $latestExpiryDay !== null && $latestExpiryDay >= $today;
+        // The card is invalid on its displayed expiry date in Kuala Lumpur.
+        return $latestExpiryDay !== null && $today < $latestExpiryDay;
     }
 }
