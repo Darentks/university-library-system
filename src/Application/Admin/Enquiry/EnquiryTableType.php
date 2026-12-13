@@ -15,6 +15,9 @@ use Omines\DataTablesBundle\DataTableTypeInterface;
 use Override;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+/**
+ * @api
+ */
 final readonly class EnquiryTableType implements DataTableTypeInterface
 {
     public function __construct(private UrlGeneratorInterface $urlGenerator)
