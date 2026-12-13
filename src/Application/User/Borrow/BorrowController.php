@@ -6,6 +6,7 @@ namespace App\Application\User\Borrow;
 
 use App\Application\Admin\Borrow\Service\BorrowService;
 use App\Application\Admin\Borrow\Strategy\LateFeeCalculator;
+use App\Application\User\Account\ProfileBorrowAccess;
 use App\Application\User\CatalogueCovers;
 use App\Entity\Book;
 use App\Entity\Borrow;
@@ -100,10 +101,28 @@ final class BorrowController extends AbstractController
         ]);
     }
 
-    #[Route('/api/borrows/me', name: 'api_borrow_my_history', methods: ['GET'])]
+    #[Route(ProfileBorrowAccess::PATH, name: 'api_borrow_my_history', methods: ['GET'])]
     public function myHistory(
-        #[CurrentUser] ?User $currentUser
+        #[CurrentUser] ?User $currentUser,
+        Request $request,
+        ProfileBorrowAccess $profileAccess,
+        CatalogueCovers $coverProvider,
     ): JsonResponse {
+        $credential = $request->headers->get(ProfileBorrowAccess::HEADER);
+        if ($credential !== null) {
+            $memberId = $profileAccess->memberId($credential);
+            $member = $memberId === null ? null : $this->em->find(User::class, $memberId);
+            if (!$member instanceof User || !ProfileBorrowAccess::allows($member)
+                || ($currentUser !== null && $currentUser->id !== $memberId)) {
+                return $this->json([
+                    'status' => 'F',
+                    'message' => 'Unauthorized',
+                ], Response::HTTP_UNAUTHORIZED, ['Cache-Control' => 'no-store']);
+            }
+
+            return $this->buildHistoryResponse($member, $coverProvider);
+        }
+
         if (!$currentUser instanceof User) {
             return $this->json([
                 'status' => 'F',
@@ -293,12 +312,17 @@ final class BorrowController extends AbstractController
         }
     }
 
-    private function buildHistoryResponse(User $user): JsonResponse
+    private function buildHistoryResponse(User $user, ?CatalogueCovers $coverProvider = null): JsonResponse
     {
         $now = new DateTimeImmutable();
 
         $records = $this->borrowRepository
             ->findHistoryByUser($user);
+
+        $covers = $coverProvider?->forEditions(array_values(array_unique(array_map(
+            static fn (Borrow $borrow): int => (int) $borrow->book->edition->id,
+            $records,
+        ))));
 
         return $this->json([
             'status' => 'S',
@@ -311,10 +335,14 @@ final class BorrowController extends AbstractController
             'totalUnpaidLateFee' => $this->borrowService
                 ->getTotalUnpaidLateFeeForUser($user, $now),
             'borrows' => array_map(
-                fn (Borrow $b): array => $this->serializeBorrow($b, $now),
+                fn (Borrow $b): array => $this->serializeBorrow($b, $now) + ($covers === null ? [] : [
+                    'editionId' => $b->book->edition->id,
+                    'bookTitle' => $b->book->edition->aliasSet->getPrimaryAlias()->name,
+                    'coverUrl' => $covers[$b->book->edition->id] ?? null,
+                ]),
                 $records
             ),
-        ]);
+        ], Response::HTTP_OK, ['Cache-Control' => 'no-store']);
     }
 
     /**

@@ -65,6 +65,16 @@
                         <twig:User:Profile:LibraryCard user="{{ user }}" />
                     </section>
                 </div>
+
+                {% if (is_granted('ROLE_STUDENT') or is_granted('ROLE_LECTURER')) and not is_granted('ROLE_STAFF') and not is_granted('ROLE_ADMIN') %}
+                    <section class="rounded-4 border bg-1 p-4 mt-4" aria-labelledby="borrowing-history-heading"
+                             data-controller="borrowing-history"
+                             data-borrowing-history-url-value="{{ path('api_account_borrowing_history') }}">
+                        <h2 class="fs-2xl mb-3" id="borrowing-history-heading">My Borrowing History</h2>
+                        <p role="status" data-borrowing-history-target="status">Loading borrowing history…</p>
+                        <ul class="list-unstyled mb-0" data-borrowing-history-target="list"></ul>
+                    </section>
+                {% endif %}
             </div>
         </div>
     </div>
