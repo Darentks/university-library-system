@@ -10,6 +10,7 @@ use App\Entity\LateFee;
 use App\Entity\User;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Override;
 use RuntimeException;
@@ -17,7 +18,7 @@ use RuntimeException;
 /**
  * @api
  */
-final class BorrowDataLoader extends Fixture
+final class BorrowDataLoader extends Fixture implements DependentFixtureInterface
 {
     #[Override]
     public function load(ObjectManager $manager): void
@@ -175,7 +176,8 @@ final class BorrowDataLoader extends Fixture
     /**
      * @return list<class-string<Fixture>>
      */
-    public static function getDependencies(): array
+    #[Override]
+    public function getDependencies(): array
     {
         return [
             UserDataLoader::class,
