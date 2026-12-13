@@ -26,7 +26,7 @@ final readonly class LocalFileStore implements FileStore
 
     private static function GetPath(string $identifier): string
     {
-        return ltrim('local:', $identifier);
+        return substr($identifier, strlen('local:'));
     }
 
     #[Override]
