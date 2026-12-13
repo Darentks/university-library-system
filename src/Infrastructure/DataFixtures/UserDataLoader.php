@@ -57,12 +57,41 @@ final class UserDataLoader extends Fixture
         $userRepository = $manager->getRepository(User::class);
 
         foreach ($users as $user) {
-            if ($userRepository->findOneBy(['email' => $user->email]) != null) {
+            if ($userRepository->findOneBy(['email' => $user->email]) !== null
+                || $userRepository->findOneBy(['username' => $user->username]) !== null
+            ) {
                 continue;
             }
 
             $manager->persist($user);
         }
+
+        $groups = [
+            'student' => [User::ROLE_STUDENT, 24],
+            'lecturer' => [User::ROLE_LECTURER, 4],
+            'staff' => [User::ROLE_STAFF, 2],
+        ];
+        foreach ($groups as $group => [$role, $count]) {
+            for ($number = 1; $number <= $count; ++$number) {
+                $username = sprintf('demo-%s-%02d', $group, $number);
+                $email = $username.'@example.test';
+                if ($userRepository->findOneBy(['email' => $email]) !== null
+                    || $userRepository->findOneBy(['username' => $username]) !== null
+                ) {
+                    continue;
+                }
+
+                $user = new User();
+                $user->username = $username;
+                $user->email = $email;
+                $user->emailVerified = true;
+                $user->password = $this->hasher->hashPassword($user, 'LibraryDemo2026!');
+                $user->roles = [$role];
+                $user->libraryCard = null;
+                $manager->persist($user);
+            }
+        }
+
         $manager->flush();
     }
 }
