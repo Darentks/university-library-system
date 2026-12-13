@@ -9,6 +9,7 @@ use App\Entity\Borrow;
 use App\Entity\User;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -27,7 +28,7 @@ class BorrowRepository extends ServiceEntityRepository
             ->select('COUNT(b.id)')
             ->where('b.user = :user')
             ->andWhere('b.returnedAt IS NULL')
-            ->setParameter('user', $user)
+            ->setParameter('user', $user->id, Types::INTEGER)
             ->getQuery()
             ->getSingleScalarResult();
     }
@@ -41,7 +42,7 @@ class BorrowRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->where('b.user = :user')
             ->andWhere('b.returnedAt IS NULL')
-            ->setParameter('user', $user)
+            ->setParameter('user', $user->id, Types::INTEGER)
             ->orderBy('b.dueAt', 'ASC')
             ->getQuery()
             ->getResult();
@@ -53,7 +54,7 @@ class BorrowRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->where('b.book = :book')
             ->andWhere('b.returnedAt IS NULL')
-            ->setParameter('book', $book)
+            ->setParameter('book', $book->id, Types::INTEGER)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -72,8 +73,8 @@ class BorrowRepository extends ServiceEntityRepository
             ->andWhere('b.pendingReminderSentAt IS NULL')
             ->andWhere('b.dueAt > :now')
             ->andWhere('b.dueAt <= :threshold')
-            ->setParameter('now', $now)
-            ->setParameter('threshold', $threshold)
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+            ->setParameter('threshold', $threshold, Types::DATETIME_IMMUTABLE)
             ->orderBy('b.dueAt', 'ASC')
             ->getQuery()
             ->getResult();
@@ -88,7 +89,7 @@ class BorrowRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->where('b.returnedAt IS NULL')
             ->andWhere('b.dueAt < :now')
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
             ->orderBy('b.dueAt', 'ASC')
             ->getQuery()
             ->getResult();
@@ -106,7 +107,7 @@ class BorrowRepository extends ServiceEntityRepository
             ->leftJoin('b.lateFees', 'lf')
             ->addSelect('lf')
             ->where('b.user = :user')
-            ->setParameter('user', $user)
+            ->setParameter('user', $user->id, Types::INTEGER)
             ->orderBy('b.createdAt', 'DESC')
             ->addOrderBy('b.id', 'DESC')
             ->getQuery()
@@ -130,8 +131,8 @@ class BorrowRepository extends ServiceEntityRepository
                 OR
                 (b.returnedAt IS NULL AND b.dueAt < :now)'
             )
-            ->setParameter('user', $user)
-            ->setParameter('now', $now)
+            ->setParameter('user', $user->id, Types::INTEGER)
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
             ->getQuery()
             ->getResult();
     }
@@ -155,8 +156,8 @@ class BorrowRepository extends ServiceEntityRepository
                 'b.lastOverdueReminderSentAt IS NULL
                 OR b.lastOverdueReminderSentAt <= :cutoff'
             )
-            ->setParameter('now', $now)
-            ->setParameter('cutoff', $cooldownCutoff)
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+            ->setParameter('cutoff', $cooldownCutoff, Types::DATETIME_IMMUTABLE)
             ->orderBy('b.dueAt', 'ASC')
             ->getQuery()
             ->getResult();
