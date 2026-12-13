@@ -20,6 +20,18 @@ use RuntimeException;
  */
 final class BorrowDataLoader extends Fixture implements DependentFixtureInterface
 {
+    /**
+     * @return list<class-string<Fixture>>
+     */
+    #[Override]
+    public function getDependencies(): array
+    {
+        return [
+            UserDataLoader::class,
+            BookDataLoader::class,
+        ];
+    }
+
     #[Override]
     public function load(ObjectManager $manager): void
     {
@@ -171,17 +183,5 @@ final class BorrowDataLoader extends Fixture implements DependentFixtureInterfac
         }
 
         $manager->flush();
-    }
-
-    /**
-     * @return list<class-string<Fixture>>
-     */
-    #[Override]
-    public function getDependencies(): array
-    {
-        return [
-            UserDataLoader::class,
-            BookDataLoader::class,
-        ];
     }
 }
