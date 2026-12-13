@@ -10,9 +10,6 @@ use App\File\Store\S3FileStore;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-/**
- * @api
- */
 final readonly class FileStoreFactory
 {
     /**
@@ -24,9 +21,13 @@ final readonly class FileStoreFactory
     {
     }
 
+    /** @noinspection PhpLoopCanBeConvertedToArrayFindInspection */
     public function getSupported(string $identifier): ?FileStore
     {
-        return array_find($this->fileStores, fn($store) => $store->CanResolve($identifier));
+        foreach ($this->fileStores as $fileStore) {
+            if ($fileStore->CanResolve($identifier)) return $fileStore;
+        }
+        return null;
     }
 
     public function getPreferred(UploadedFile $file): ?FileStore

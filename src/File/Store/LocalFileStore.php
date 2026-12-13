@@ -9,6 +9,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
+/**
+ * @api
+ */
 final readonly class LocalFileStore implements FileStore
 {
     public function __construct(
@@ -27,7 +30,7 @@ final readonly class LocalFileStore implements FileStore
     }
 
     #[Override]
-    function Save(UploadedFile $file): string
+    public function Save(UploadedFile $file): string
     {
         $key = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)
                 |> $this->slugger->slug(...)
@@ -40,26 +43,26 @@ final readonly class LocalFileStore implements FileStore
     }
 
     #[Override]
-    function Delete(string $identifier): bool
+    public function Delete(string $identifier): bool
     {
         return unlink($this->localPath . '/' . self::GetPath($identifier));
     }
 
     #[Override]
-    function Resolve(string $identifier): ?string
+    public function Resolve(string $identifier): ?string
     {
         $path = self::GetPath($identifier);
         return $path !== '' ? $this->remotePath . '/' . $path : null;
     }
 
     #[Override]
-    function CanResolve(string $identifier): bool
+    public function CanResolve(string $identifier): bool
     {
         return str_starts_with($identifier, 'local:');
     }
 
     #[Override]
-    function Download(string $identifier): ?string
+    public function Download(string $identifier): ?string
     {
         return realpath($this->localPath . '/' . self::GetPath($identifier)) ?: null;
     }

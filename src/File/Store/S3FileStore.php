@@ -15,6 +15,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
+/**
+ * @api
+ */
 final readonly class S3FileStore implements FileStore
 {
     public function __construct(
@@ -38,7 +41,7 @@ final readonly class S3FileStore implements FileStore
     }
 
     #[Override]
-    function Save(UploadedFile $file): ?string
+    public function Save(UploadedFile $file): string
     {
         $key = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)
                 |> $this->slugger->slug(...)
@@ -59,12 +62,12 @@ final readonly class S3FileStore implements FileStore
                 'error' => $e,
                 'bucket' => $this->bucket
             ]);
+            throw $e;
         }
-        return null;
     }
 
     #[Override]
-    function Delete(string $identifier): bool
+    public function Delete(string $identifier): bool
     {
         try {
             $this->s3->deleteObject([
@@ -83,19 +86,19 @@ final readonly class S3FileStore implements FileStore
     }
 
     #[Override]
-    function Resolve(string $identifier): ?string
+    public function Resolve(string $identifier): ?string
     {
         return self::GetParts($identifier)['objectUrl'] ?: null;
     }
 
     #[Override]
-    function CanResolve(string $identifier): bool
+    public function CanResolve(string $identifier): bool
     {
         return str_starts_with($identifier, 's3:');
     }
 
     #[Override]
-    function Download(string $identifier): ?string
+    public function Download(string $identifier): ?string
     {
         throw new Exception('Not implemented');
     }
