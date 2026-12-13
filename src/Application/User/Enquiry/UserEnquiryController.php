@@ -81,7 +81,7 @@ final class UserEnquiryController extends AbstractController
         }
 
         return $this->render('user/enquiry.html.twig', [
-            'form' => $form->createView(),
+            'form' => $form,
             'enquiries' => $enquiries->enquiriesFor($user),
         ]);
     }
