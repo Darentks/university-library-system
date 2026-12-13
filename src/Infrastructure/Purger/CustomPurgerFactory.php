@@ -9,6 +9,9 @@ use Doctrine\Bundle\FixturesBundle\Purger\PurgerFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 
+/**
+ * @template-extends PurgerFactory<CustomPurger>
+ */
 class CustomPurgerFactory implements PurgerFactory
 {
     #[Override]
