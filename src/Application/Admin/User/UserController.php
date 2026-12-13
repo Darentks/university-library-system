@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\User;
 
+use App\Application\User\Account\EditAccount\AccountDetailsDto;
 use App\Entity\User;
 use App\Security\Voter\UserManagementVoter;
 use Omines\DataTablesBundle\DataTableFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[Route('/admin/users')]
 final class UserController extends AbstractController
@@ -43,6 +48,51 @@ final class UserController extends AbstractController
     public function view(User $user): Response
     {
         return $this->render('admin/user.html.twig', ['user' => $user]);
+    }
+
+    #[Route('/{id<\d+>}/edit', name: 'app_admin_user_edit', methods: ['GET', 'POST'])]
+    #[IsGranted(UserManagementVoter::USER_EDIT, subject: 'user', statusCode: Response::HTTP_NOT_FOUND)]
+    public function edit(User $user, Request $request, UserAdministrationInterface $administration, Security $security): Response
+    {
+        $previousEmail = $user->email;
+        $details = new AccountDetailsDto();
+        $details->username = $user->username;
+        $form = $this->createForm(AccountDetailsDto::class, $details, ['csrf_token_id' => 'admin_user_edit_'.$user->id])
+            ->add('email', EmailType::class, [
+                'mapped' => false,
+                'data' => $previousEmail,
+                'constraints' => [new Assert\NotBlank(), new Assert\Email(), new Assert\Length(max: 254)],
+                'help' => 'Changing the email marks it as unverified. The account holder can request a verification link after signing in.',
+            ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var string $email */
+            $email = $form->get('email')->getData();
+            $errors = $administration->updateAccount($user, $details->username, $email);
+            if ($errors === []) {
+                if ($security->getUser() === $user && $previousEmail !== $user->email) {
+                    $logout = $security->logout(false);
+                    $response = $this->redirectToRoute('app_login', status: Response::HTTP_SEE_OTHER);
+                    foreach ($logout?->headers->getCookies() ?? [] as $cookie) {
+                        $response->headers->setCookie($cookie);
+                    }
+                    $this->addFlash('success', 'Email updated. Sign in with your new address.');
+
+                    return $response;
+                }
+
+                $this->addFlash('user_management', 'Account updated.');
+
+                return $this->redirectToRoute('app_admin_user_view', ['id' => $user->id], Response::HTTP_SEE_OTHER);
+            }
+
+            foreach ($errors as $field => $message) {
+                ($field === '' ? $form : $form->get($field))->addError(new FormError($message));
+            }
+        }
+
+        return $this->render('admin/user_form.html.twig', ['form' => $form, 'user' => $user]);
     }
 
     /** @return array<string, string> */

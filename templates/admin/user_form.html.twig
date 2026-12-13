@@ -1,0 +1,14 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{% block title %}Edit account · Users{% endblock %}
+
+{% block content %}
+    <div class="container px-0">
+        <a href="{{ path('app_admin_user_view', {id: user.id}) }}">Back to user details</a>
+        <h1 class="h2 mt-3">Edit account</h1>
+        {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary" type="submit">Save changes</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}
