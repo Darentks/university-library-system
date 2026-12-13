@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\File\Store;
+
+use Override;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\String\Slugger\SluggerInterface;
+
+final readonly class LocalFileStore implements FileStore
+{
+    public function __construct(
+        #[Autowire('%app.localUploadPath%')]
+        private string $localPath,
+        #[Autowire('%app.remoteUploadPath%')]
+        private string $remotePath,
+        private SluggerInterface $slugger,
+    )
+    {
+    }
+
+    private static function GetPath(string $identifier): string
+    {
+        return ltrim('local:', $identifier);
+    }
+
+    #[Override]
+    function Save(UploadedFile $file): string
+    {
+        $key = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)
+                |> $this->slugger->slug(...)
+                |> (fn($s) => uniqid() . '-' . $s . '-' . $file->guessExtension())
+                |> (fn($s) => $s[0] . '/' . $s);
+
+        $file->move($this->localPath, $key);
+
+        return 'local:' . $key;
+    }
+
+    #[Override]
+    function Delete(string $identifier): bool
+    {
+        return unlink($this->localPath . '/' . self::GetPath($identifier));
+    }
+
+    #[Override]
+    function Resolve(string $identifier): ?string
+    {
+        return $this->remotePath . '/' . self::GetPath($identifier);
+    }
+
+    #[Override]
+    function CanResolve(string $identifier): bool
+    {
+        return str_starts_with($identifier, 'local:');
+    }
+
+    #[Override]
+    function Download(string $identifier): ?string
+    {
+        return realpath($this->localPath . '/' . self::GetPath($identifier));
+    }
+}

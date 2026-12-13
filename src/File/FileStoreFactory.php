@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\File;
+
+use App\File\Store\FileStore;
+use App\File\Store\LocalFileStore;
+use App\File\Store\S3FileStore;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+
+final readonly class FileStoreFactory
+{
+    /**
+     * @param iterable<FileStore> $fileStores
+     */
+    public function __construct(
+        private iterable $fileStores,
+    )
+    {
+    }
+
+    public function getSupported(string $identifier): ?FileStore
+    {
+        return array_find($this->fileStores, fn($store) => $store->CanResolve($identifier));
+    }
+
+    public function getPreferred(UploadedFile $file): ?FileStore
+    {
+        $s3 = $local = null;
+        foreach ($this->fileStores as $store) {
+            if (is_a($store, S3FileStore::class)) $s3 = $store;
+            else if (is_a($store, LocalFileStore::class)) $local = $store;
+        }
+
+        $fileSize = $file->getSize();
+        return match (true) {
+            $fileSize >= 10_000_000 && $s3 != null => $s3,
+            $fileSize >= 0 && $local != null => $local,
+            default => null,
+        };
+    }
+
+    public function getFileStores(): iterable {
+        return $this->fileStores;
+    }
+}

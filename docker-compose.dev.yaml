@@ -30,6 +30,8 @@ services:
       XDEBUG_MODE: ${XDEBUG_MODE:-develop,debug}
       APP_ENV: ${APP_ENV:-dev}
       MAILER_DSN: "smtp://mailpit:1025"
+      LOCAL_UPLOAD_PATH: '/app/public/uploads'
+      REMOTE_UPLOAD_PATH: '/uploads'
     volumes:
       - ./:/app
       - ./frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
