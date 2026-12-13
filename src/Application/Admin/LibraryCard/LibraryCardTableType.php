@@ -16,7 +16,6 @@ use Omines\DataTablesBundle\DataTable;
 use Omines\DataTablesBundle\DataTableTypeInterface;
 use Override;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
@@ -29,7 +28,6 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
         private UrlGeneratorInterface $urlGenerator,
         private CsrfTokenManagerInterface $csrfTokenManager,
         private Security $security,
-        #[Autowire('%app.timezone%')] private string $timezone,
     ) {
     }
 
@@ -47,7 +45,7 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
         );
 
         return sprintf(
-            '<form method="post" action="%s" class="d-inline position-relative z-2" onsubmit="return confirm(\'Renew this user’s card? The new expiry will be one year from the current expiry, or from today if it has expired.\')"><input type="hidden" name="_token" value="%s"><button class="btn btn-sm btn-solid theme-primary" type="submit">Renew</button></form>',
+            '<form method="post" action="%s" class="d-inline position-relative z-2" onsubmit="return confirm(\'If expired, this card will be extended for one year from today. Continue?\')"><input type="hidden" name="_token" value="%s"><button class="btn btn-sm btn-solid theme-primary" type="submit">Renew</button></form>',
             $action,
             $token,
         );
@@ -76,12 +74,12 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
                 'field' => 'libraryCard.cardHolderName',
             ])
             ->add('latestExpiry', DateTimeColumn::class, [
-                'label' => 'Card expires at (Kuala Lumpur)',
+                'label' => 'Card expires on',
                 'propertyPath' => '[latestExpiry]',
                 'field' => null,
-                'format' => 'Y-m-d H:i:s',
+                'format' => 'd M Y',
                 'modelTimezone' => 'UTC',
-                'viewTimezone' => $this->timezone,
+                'viewTimezone' => 'Asia/Kuala_Lumpur',
                 'globalSearchable' => false,
             ])
             ->add('createdAt', DateTimeColumn::class, [
@@ -90,7 +88,7 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
                 'field' => 'libraryCard.createdAt',
                 'format' => 'Y-m-d H:i:s',
                 'modelTimezone' => 'UTC',
-                'viewTimezone' => $this->timezone,
+                'viewTimezone' => 'Asia/Kuala_Lumpur',
                 'globalSearchable' => false,
             ])
             ->add('renew', TextColumn::class, [
