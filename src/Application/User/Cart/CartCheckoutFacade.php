@@ -46,8 +46,8 @@ final readonly class CartCheckoutFacade
             ->where('overdueBorrow.user = :member')
             ->andWhere('overdueBorrow.returnedAt IS NULL')
             ->andWhere('overdueBorrow.dueAt < :now')
-            ->setParameter('member', $member)
-            ->setParameter('now', $now)
+            ->setParameter('member', $member, User::class)
+            ->setParameter('now', $now, DateTimeImmutable::class)
             ->setMaxResults(1)
             ->getQuery()->getOneOrNullResult();
 
