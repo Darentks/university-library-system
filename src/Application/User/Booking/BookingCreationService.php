@@ -12,11 +12,13 @@ use App\EventHub;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\LockMode;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class BookingCreationService
 {
     private const int MAX_DURATION_SECONDS = 2 * 3600;
+    private const int MAX_BOOKINGS_PER_DAY = 2;
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -52,6 +54,8 @@ final readonly class BookingCreationService
         }
 
         $result = $this->em->wrapInTransaction(function () use ($facility, $user, $startAt, $endAt, $attendeeEmails): Booking|string {
+            // Serialize bookings by the same user across all facilities.
+            $this->em->lock($user, LockMode::PESSIMISTIC_WRITE);
             // Lock the facility before checking bookings, even when its schedule is empty.
             $this->em->refresh($facility, LockMode::PESSIMISTIC_WRITE);
             if ($facility->isDeleted() || $facility->status !== 'ACTIVE') {
@@ -77,6 +81,23 @@ final readonly class BookingCreationService
             }
 
             $storageZone = new DateTimeZone(date_default_timezone_get());
+            $dayStart = $hours['opensAt']->setTime(0, 0);
+            $bookingCount = $this->em->createQueryBuilder()
+                ->select('COUNT(booking.id)')
+                ->from(Booking::class, 'booking')
+                ->where('booking.user = :user')
+                ->andWhere('booking.deletedAt IS NULL')
+                ->andWhere('booking.startAt >= :dayStart AND booking.startAt < :nextDayStart')
+                ->setParameter('user', $user)
+                ->setParameter('dayStart', $dayStart->setTimezone($storageZone), Types::DATETIME_IMMUTABLE)
+                ->setParameter('nextDayStart', $dayStart->modify('+1 day')->setTimezone($storageZone), Types::DATETIME_IMMUTABLE)
+                ->getQuery()
+                ->getSingleScalarResult();
+
+            if ((int) $bookingCount >= self::MAX_BOOKINGS_PER_DAY) {
+                return sprintf('You can make at most %d bookings per day.', self::MAX_BOOKINGS_PER_DAY);
+            }
+
             $booking = new Booking();
             $booking->facility = $facility;
             $booking->user = $user;
