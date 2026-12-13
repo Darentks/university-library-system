@@ -23,6 +23,7 @@ final class BorrowDataLoader extends Fixture implements DependentFixtureInterfac
     /**
      * @return list<class-string<Fixture>>
      */
+    #[Override]
     public function getDependencies(): array
     {
         return [

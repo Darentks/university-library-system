@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Security;
 
 use App\Entity\User;
+use Override;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -19,6 +20,7 @@ readonly class AccessTokenHandler implements AccessTokenHandlerInterface
     ) {
     }
 
+    #[Override]
     public function getUserBadgeFrom(string $accessToken): UserBadge
     {
         if ($accessToken != $this->apiKey) {
