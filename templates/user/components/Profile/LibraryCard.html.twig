@@ -1,89 +1,41 @@
-
 {% if user and user.libraryCard %}
+    {% set card = user.libraryCard %}
+    {% set latestRenewal = card.renewals|last %}
+    {% set holder = card.cardHolderName|trim %}
 
-    <div class="card border-0 shadow-sm rounded-4 p-3"
-         style="max-width: 420px; background: #212529; color: white;">
-
-        {# Header #}
-        <div class="d-flex justify-content-between align-items-center mb-4">
-
-            <div class="d-flex align-items-center gap-2">
-                <div class="bg-white text-dark rounded-3 p-2">
-                    <i class="bi bi-book-half fs-5"></i>
-                </div>
-
-                <div>
-                    <div class="fw-bold text-white">LIBRARY</div>
-                    <small class="text-white-50">MEMBERSHIP CARD</small>
-                </div>
+    <div class="rounded-4 bg-black bg-gradient fg-white p-4 shadow-sm">
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-4">
+            <div>
+                <p class="library-wordmark fs-2xl fw-bold lh-1 mb-1">ULibrary</p>
+                <p class="small fg-white fg-opacity-80 mb-0">TAR UMT Library</p>
             </div>
-
-            <div class="d-flex gap-1">
-                <span class="rounded-1" style="background:#4285F4;width:12px;height:8px"></span>
-                <span class="rounded-1" style="background:#EA4335;width:12px;height:8px"></span>
-                <span class="rounded-1" style="background:#FBBC05;width:12px;height:8px"></span>
-                <span class="rounded-1" style="background:#34A853;width:12px;height:8px"></span>
-            </div>
-
+            <span class="badge-subtle theme-inverse rounded-pill">Membership</span>
         </div>
 
-        {# Card Holder #}
-        <div class="mb-4">
-            <small class="text-white-50 text-uppercase">
-                Card Holder
-            </small>
+        <dl class="mb-4">
+            <dt class="small fw-normal fg-white fg-opacity-80">Card holder</dt>
+            <dd class="fs-xl fw-semibold text-break mb-0">{{ holder != '' ? holder : user.username }}</dd>
+        </dl>
 
-            <h4 class="fw-semibold text-white mb-0">
-                {{ user.libraryCard.cardHolderName }}
-            </h4>
-        </div>
-
-        {# Card Information #}
-        <div class="row">
-
+        <dl class="row g-3 pt-3 border-top border-subtle-secondary mb-0">
             <div class="col-6">
-                <small class="text-white-50 text-uppercase">
-                    Member ID
-                </small>
-
-                <div class="fw-semibold text-white">
-                    #{{ user.id }}
-                </div>
+                <dt class="small fw-normal fg-white fg-opacity-80">Member ID</dt>
+                <dd class="fw-semibold mb-0">#{{ user.id }}</dd>
             </div>
-
             <div class="col-6">
-                <small class="text-white-50 text-uppercase">
-                    Valid Until
-                </small>
-
-                <div class="fw-semibold text-white">
-                    {% set latestRenewal = user.libraryCard.renewals|last %}
-
+                <dt class="small fw-normal fg-white fg-opacity-80">Valid until</dt>
+                <dd class="fw-semibold mb-0">
                     {% if latestRenewal %}
-                        {{ latestRenewal.expiresAt|date('d M Y') }}
+                        <time datetime="{{ latestRenewal.expiresAt|date('Y-m-d') }}">{{ latestRenewal.expiresAt|date('d M Y') }}</time>
                     {% else %}
                         No renewal record
                     {% endif %}
-                </div>
+                </dd>
             </div>
-
-        </div>
-
-        {# Footer #}
-        <div class="border-top border-secondary mt-3 pt-2 d-flex justify-content-between align-items-center">
-            <small class="text-white-50 fw-semibold">
-                HORIZON LIBRARY
-            </small>
-
-            <i class="bi bi-person-vcard fs-4 text-white"></i>
-        </div>
-
+        </dl>
     </div>
-
 {% else %}
-
-    <div class="alert alert-warning">
-        You don't have a library card yet.
+    <div class="rounded-4 border bg-1 p-4">
+        <p class="fw-semibold mb-0">You don't have a library card yet.</p>
     </div>
-
 {% endif %}

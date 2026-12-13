@@ -7,20 +7,20 @@
     <div class="container py-4 lg:py-5">
         <div class="row g-4 align-items-start">
             <aside class="col-12 md:col-3 lg:col-2 order-2 md:order-1">
-                <nav class="rounded-4 border bg-1 overflow-hidden" aria-label="Library services">
-                    <h2 class="m-0 px-3 py-3 fs-md fw-bold bg-subtle-success fg-emphasis-success">Library services</h2>
-                    <a class="d-flex justify-content-between gap-2 px-3 py-3 border-bottom fg-body text-decoration-none" href="{{ path('app_catalogue') }}">
+                <nav aria-label="Library services">
+                    <twig:User:PanelHeading>Library services</twig:User:PanelHeading>
+                    <a class="d-flex justify-content-between gap-2 px-2 py-3 border-bottom fg-body text-decoration-none" href="{{ path('app_catalogue') }}">
                         Catalogue <span aria-hidden="true">→</span>
                     </a>
-                    <a class="d-flex justify-content-between gap-2 px-3 py-3 border-bottom fg-body text-decoration-none" href="{{ path('app_facilities') }}">
+                    <a class="d-flex justify-content-between gap-2 px-2 py-3 border-bottom fg-body text-decoration-none" href="{{ path('app_facilities') }}">
                         Facilities <span aria-hidden="true">→</span>
                     </a>
                     {% if app.user %}
-                        <a class="d-flex justify-content-between gap-2 px-3 py-3 fg-body text-decoration-none" href="{{ path('app_booking_history') }}">
+                        <a class="d-flex justify-content-between gap-2 px-2 py-3 fg-body text-decoration-none" href="{{ path('app_booking_history') }}">
                             My bookings <span aria-hidden="true">→</span>
                         </a>
                     {% else %}
-                        <a class="d-flex justify-content-between gap-2 px-3 py-3 fg-body text-decoration-none" href="{{ path('app_login') }}">
+                        <a class="d-flex justify-content-between gap-2 px-2 py-3 fg-body text-decoration-none" href="{{ path('app_login') }}">
                             Sign in <span aria-hidden="true">→</span>
                         </a>
                     {% endif %}
@@ -146,13 +146,13 @@
             <aside class="col-12 lg:col-3 order-3">
                 <div class="row g-3">
                     <div class="col-12 md:col-6 lg:col-12">
-                        <section class="rounded-4 border border-subtle-success bg-subtle-success overflow-hidden h-100" aria-labelledby="booking-heading">
+                        <section class="rounded-4 border bg-white overflow-hidden h-100" aria-labelledby="booking-heading">
                             <div class="ratio ratio-16x9">
                                 <img class="w-100 h-100 object-fit-cover" src="{{ asset('images/library-study-room.webp') }}"
                                      width="720" height="480" alt="A group study table with notebooks and chairs">
                             </div>
+                            <twig:User:PanelHeading id="booking-heading">Book a study space</twig:User:PanelHeading>
                             <div class="p-3">
-                                <h2 class="fs-xl fg-emphasis-success mb-2" id="booking-heading">Book a study space</h2>
                                 <p class="small fg-2 mb-3">Check room capacity, opening hours and available time slots.</p>
                                 <a class="btn-outline btn-sm theme-success" href="{{ path('app_facilities') }}">Check availability <span aria-hidden="true">→</span></a>
                             </div>
@@ -160,17 +160,19 @@
                     </div>
 
                     <div class="col-12 md:col-6 lg:col-12">
-                        <section class="rounded-4 border bg-1 p-3 h-100" aria-labelledby="account-heading">
-                            <h2 class="fs-xl mb-2 fg-emphasis-success" id="account-heading">Your library account</h2>
-                            <p class="small fg-2 mb-3">{{ app.user ? 'View your account details or manage your bookings.' : 'Sign in to reserve a room and manage your bookings.' }}</p>
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                {% if app.user %}
-                                    <a class="btn-outline btn-sm theme-success" href="{{ path('app_profile') }}">My account</a>
-                                    <a class="small fg-emphasis-success" href="{{ path('app_booking_history') }}">My bookings</a>
-                                {% else %}
-                                    <a class="btn-outline btn-sm theme-success" href="{{ path('app_login') }}">Sign in</a>
-                                    <a class="small fg-emphasis-success" href="{{ path('app_register') }}">Create an account</a>
-                                {% endif %}
+                        <section class="rounded-4 border bg-white overflow-hidden h-100" aria-labelledby="account-heading">
+                            <twig:User:PanelHeading id="account-heading">Your library account</twig:User:PanelHeading>
+                            <div class="p-3">
+                                <p class="small fg-2 mb-3">{{ app.user ? 'View your account details or manage your bookings.' : 'Sign in to reserve a room and manage your bookings.' }}</p>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    {% if app.user %}
+                                        <a class="btn-outline btn-sm theme-success" href="{{ path('app_profile') }}">My account</a>
+                                        <a class="small fg-emphasis-success" href="{{ path('app_booking_history') }}">My bookings</a>
+                                    {% else %}
+                                        <a class="btn-outline btn-sm theme-success" href="{{ path('app_login') }}">Sign in</a>
+                                        <a class="small fg-emphasis-success" href="{{ path('app_register') }}">Create an account</a>
+                                    {% endif %}
+                                </div>
                             </div>
                         </section>
                     </div>
