@@ -24,9 +24,9 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ImageController extends AbstractController
 {
     public function __construct(
-        private ImageLoader $imageLoader,
-        private FileStoreFactory $filestores,
-        private Filesystem $filesystem
+        private readonly ImageLoader      $imageLoader,
+        private readonly FileStoreFactory $filestores,
+        private readonly Filesystem       $filesystem
     )
     {
     }
@@ -69,9 +69,8 @@ final class ImageController extends AbstractController
         $tmpPath = $this->filesystem->tempnam('/tmp', 'prefix_');
         $this->imageLoader->Save($image, $tmpPath, $query->format ?? $format);
 
-        return new BinaryFileResponse($tmpPath, 200, [
-            'Content-Disposition' => "inline; filename=\"$file->filename\""
-        ]);
+        $response = new BinaryFileResponse($tmpPath, 200);
+        $response->headers->set('Content-Disposition', "inline; filename=\"$file->filename\"");
     }
 
 }
