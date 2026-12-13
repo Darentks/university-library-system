@@ -18,7 +18,7 @@ final readonly class ImageScaler implements ImageProcessor
     public function __construct(
         private float $targetScale,
         private int $mode = IMG_BILINEAR_FIXED,
-        private ?ImageProcessor $inner
+        private ?ImageProcessor $inner = null
     )
     {
     }
