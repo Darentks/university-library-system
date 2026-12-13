@@ -1,7 +1,181 @@
 {% extends '@User/layout.html.twig' %}
 
-{% block title %}Home{% endblock %}
+{% set isCatalogue = app.current_route == 'app_catalogue' %}
+{% block title %}{{ isCatalogue ? 'Library catalogue' : 'TAR UMT Library' }} · ULibrary{% endblock %}
 
 {% block content %}
+    <div class="container py-4 lg:py-5">
+        <div class="row g-4 align-items-start">
+            <aside class="col-12 md:col-3 lg:col-2 order-2 md:order-1">
+                <nav class="rounded-4 border bg-1 overflow-hidden" aria-label="Library services">
+                    <h2 class="m-0 px-3 py-3 fs-md fw-bold bg-subtle-success fg-emphasis-success">Library services</h2>
+                    <a class="d-flex justify-content-between gap-2 px-3 py-3 border-bottom fg-body text-decoration-none" href="{{ path('app_catalogue') }}">
+                        Catalogue <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="d-flex justify-content-between gap-2 px-3 py-3 border-bottom fg-body text-decoration-none" href="{{ path('app_facilities') }}">
+                        Facilities <span aria-hidden="true">→</span>
+                    </a>
+                    {% if app.user %}
+                        <a class="d-flex justify-content-between gap-2 px-3 py-3 fg-body text-decoration-none" href="{{ path('app_booking_history') }}">
+                            My bookings <span aria-hidden="true">→</span>
+                        </a>
+                    {% else %}
+                        <a class="d-flex justify-content-between gap-2 px-3 py-3 fg-body text-decoration-none" href="{{ path('app_login') }}">
+                            Sign in <span aria-hidden="true">→</span>
+                        </a>
+                    {% endif %}
+                </nav>
+            </aside>
 
+            <div class="col-12 md:col-9 lg:col-7 order-1 md:order-2">
+                {% if not isCatalogue %}
+                    <section class="rounded-4 border border-subtle-warning overflow-hidden bg-subtle-warning" aria-labelledby="library-heading">
+                        <div class="row g-0">
+                            <div class="col-12 xl:col-6 d-flex align-items-center">
+                                <div class="p-4 xl:p-5">
+                                    <h1 class="fs-4xl lh-1 fw-bold mb-3 text-balance fg-emphasis-success" id="library-heading">Explore the library</h1>
+                                    <p class="fg-2 mb-4">Find a book for your next assignment or reserve a space to study.</p>
+                                    <a class="btn-solid theme-success" href="{{ path('app_catalogue') }}">Browse books <span aria-hidden="true">→</span></a>
+                                </div>
+                            </div>
+                            <div class="col-12 xl:col-6 d-flex">
+                                <div class="ratio ratio-16x9 flex-grow-1">
+                                    <img class="w-100 h-100 object-fit-cover" src="{{ asset('images/library-reading-room.webp') }}"
+                                         width="1200" height="800" alt="Sunlit library reading room with bookshelves and study tables"
+                                         fetchpriority="high">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                {% endif %}
+
+                <section id="catalogue" class="{{ isCatalogue ? '' : 'mt-4' }}" aria-labelledby="catalogue-heading">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom border-subtle-success pb-2 mb-3">
+                        {% if isCatalogue %}
+                            <h1 class="fs-3xl fg-emphasis-success mb-0" id="catalogue-heading">Library catalogue</h1>
+                        {% else %}
+                            <h2 class="fs-2xl fg-emphasis-success mb-0" id="catalogue-heading">From the catalogue</h2>
+                        {% endif %}
+                        {% if search != '' %}
+                            <a class="small fg-emphasis-success" href="{{ path('app_catalogue') }}">Clear search</a>
+                        {% elseif not isCatalogue and books is not empty %}
+                            <a class="small fg-emphasis-success" href="{{ path('app_catalogue') }}">See all books <span aria-hidden="true">→</span></a>
+                        {% endif %}
+                    </div>
+
+                    {% if search != '' %}
+                        <p class="small fg-2">{{ total }} {{ total == 1 ? 'result' : 'results' }} for <strong>“{{ search }}”</strong></p>
+                    {% endif %}
+
+                    {% if books is empty %}
+                        <div class="rounded-4 border bg-1 p-4">
+                            <p class="fw-semibold mb-1">{{ search != '' ? 'No matching titles' : 'The catalogue is empty' }}</p>
+                            <p class="small fg-2 mb-0">{{ search != '' ? 'Try searching with a different book title.' : 'Books will appear here when they are added to the library catalogue.' }}</p>
+                        </div>
+                    {% else %}
+                        {% set bookHeading = isCatalogue ? 'h2' : 'h3' %}
+                        <div class="row g-3">
+                            {% for book in books %}
+                                {% set cover = covers[book.id] ?? null %}
+                                <div class="col-6 sm:col-4">
+                                    <article class="h-100 rounded-4 border bg-1 overflow-hidden">
+                                        <div class="ratio border-bottom bg-2" style="--bs-aspect-ratio: 135%">
+                                            <div class="d-flex align-items-center justify-content-center p-2">
+                                                <span class="small fg-2 text-center" aria-hidden="true">No cover available</span>
+                                            </div>
+                                            {% if cover %}
+                                                <img class="object-fit-contain p-2 sm:p-3 bg-2" src="{{ cover }}" alt=""
+                                                     loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">
+                                            {% endif %}
+                                        </div>
+                                        <div class="p-2 sm:p-3">
+                                            <{{ bookHeading }} class="fs-md fg-body mb-0 text-break">{{ book.title }}</{{ bookHeading }}>
+                                            {% if book.format or book.pages %}
+                                                <p class="small fg-2 mb-0 mt-1">
+                                                    {{ book.format }}{{ book.format and book.pages ? ' · ' : '' }}{{ book.pages ? book.pages ~ ' pages' : '' }}
+                                                </p>
+                                            {% endif %}
+                                            <twig:PostLink href="{{ path('app_cart_update', {id: book.id, action: 'add'}) }}"
+                                                           csrfTokenId="cart_update" class="btn-outline btn-sm theme-success mt-2"
+                                                           aria-label="Add {{ book.title }} to cart">Add to cart</twig:PostLink>
+                                        </div>
+                                    </article>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if covers|filter(url => url starts with 'https://covers.openlibrary.org/') is not empty %}
+                            <p class="small fg-2 mb-0 mt-2">Additional cover images from <a class="fg-emphasis-success" href="https://openlibrary.org/" rel="noreferrer">Open Library</a>.</p>
+                        {% endif %}
+                        {% if isCatalogue and lastPage > 1 %}
+                            <nav class="d-flex justify-content-between align-items-center gap-2 mt-3" aria-label="Catalogue pages">
+                                {% if page > 1 %}
+                                    <a class="btn-outline btn-sm theme-success" href="{{ path('app_catalogue', {q: search, page: page - 1}) }}">Previous</a>
+                                {% endif %}
+                                <span class="small fg-2">Page {{ page }} of {{ lastPage }}</span>
+                                {% if page < lastPage %}
+                                    <a class="btn-outline btn-sm theme-success" href="{{ path('app_catalogue', {q: search, page: page + 1}) }}">Next</a>
+                                {% endif %}
+                            </nav>
+                        {% endif %}
+                    {% endif %}
+                </section>
+
+                {% if not isCatalogue and spaces is not empty %}
+                    <section class="mt-4" aria-labelledby="study-spaces-heading">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-bottom border-subtle-success pb-2 mb-3">
+                            <h2 class="fs-2xl fg-emphasis-success mb-0" id="study-spaces-heading">Study spaces</h2>
+                            <a class="small fg-emphasis-success" href="{{ path('app_facilities') }}">See all facilities <span aria-hidden="true">→</span></a>
+                        </div>
+                        <div class="row g-3">
+                            {% for space in spaces %}
+                                <div class="col-12 sm:col-6 xl:col-4">
+                                    <article class="position-relative h-100 rounded-4 border bg-1 p-3">
+                                        <p class="small mb-1 fg-2">{{ space.type }}</p>
+                                        <h3 class="fs-md mb-2">
+                                            <a class="stretched-link fg-emphasis-success" href="{{ path('app_facility_view', {id: space.id}) }}">{{ space.name }}</a>
+                                        </h3>
+                                        <p class="small mb-0 fg-2">{{ space.capacity }} {{ space.capacity == 1 ? 'person' : 'people' }}</p>
+                                    </article>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+            </div>
+
+            <aside class="col-12 lg:col-3 order-3">
+                <div class="row g-3">
+                    <div class="col-12 md:col-6 lg:col-12">
+                        <section class="rounded-4 border border-subtle-success bg-subtle-success overflow-hidden h-100" aria-labelledby="booking-heading">
+                            <div class="ratio ratio-16x9">
+                                <img class="w-100 h-100 object-fit-cover" src="{{ asset('images/library-study-room.webp') }}"
+                                     width="720" height="480" alt="A group study table with notebooks and chairs">
+                            </div>
+                            <div class="p-3">
+                                <h2 class="fs-xl fg-emphasis-success mb-2" id="booking-heading">Book a study space</h2>
+                                <p class="small fg-2 mb-3">Check room capacity, opening hours and available time slots.</p>
+                                <a class="btn-outline btn-sm theme-success" href="{{ path('app_facilities') }}">Check availability <span aria-hidden="true">→</span></a>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-12 md:col-6 lg:col-12">
+                        <section class="rounded-4 border bg-1 p-3 h-100" aria-labelledby="account-heading">
+                            <h2 class="fs-xl mb-2 fg-emphasis-success" id="account-heading">Your library account</h2>
+                            <p class="small fg-2 mb-3">{{ app.user ? 'View your account details or manage your bookings.' : 'Sign in to reserve a room and manage your bookings.' }}</p>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                {% if app.user %}
+                                    <a class="btn-outline btn-sm theme-success" href="{{ path('app_profile') }}">My account</a>
+                                    <a class="small fg-emphasis-success" href="{{ path('app_booking_history') }}">My bookings</a>
+                                {% else %}
+                                    <a class="btn-outline btn-sm theme-success" href="{{ path('app_login') }}">Sign in</a>
+                                    <a class="small fg-emphasis-success" href="{{ path('app_register') }}">Create an account</a>
+                                {% endif %}
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
 {% endblock %}

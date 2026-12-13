@@ -1,17 +1,20 @@
-{% extends '@Login/layout.html.twig' %}
+{% extends '@Login/account_form_layout.html.twig' %}
 
-{% block title %}Create an account{% endblock %}
+{% block title %}Create an account · ULibrary{% endblock %}
+{% block form_heading %}Create an account{% endblock %}
 
-{% block content %}
-    <h1>Create an account</h1>
-
+{% block account_form %}
     {{ form_start(form) }}
-        {{ form_errors(form) }}
-        {{ form_row(form.username) }}
-        {{ form_row(form.email) }}
+        {% if form.vars.errors|length %}
+            <div class="alert theme-danger mb-3" role="alert">{{ form_errors(form) }}</div>
+        {% endif %}
+        {{ form_row(form.username, {label_attr: {class: 'fw-semibold'}}) }}
+        {{ form_row(form.email, {label_attr: {class: 'fw-semibold'}}) }}
         {{ form_row(form.plainPassword) }}
-        <button type="submit">Create account</button>
+        <button class="btn-solid theme-success w-100 py-2 fw-semibold mt-2" type="submit">Create account</button>
     {{ form_end(form) }}
 
-    <a href="{{ path('app_login') }}">Sign in</a>
+    <div class="border-top pt-3 mt-4">
+        <p class="small fg-2 mb-0">Already have an account? <a class="fg-emphasis-success fw-semibold" href="{{ path('app_login') }}">Sign in</a></p>
+    </div>
 {% endblock %}

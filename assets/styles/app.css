@@ -1,0 +1,30 @@
+@font-face {
+    font-family: "DM Sans";
+    src: url("../fonts/dm-sans.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Lora";
+    src: url("../fonts/lora.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 500 700;
+    font-display: swap;
+}
+
+.library-ui {
+    --library-ink: #171717;
+    --bs-fg-body: var(--library-ink);
+    color: var(--library-ink);
+    font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.library-ui :is(h1, h2, .library-wordmark) {
+    font-family: "Lora", Georgia, serif;
+}
+
+.library-ui .fg-emphasis-success {
+    --bs-success-fg-emphasis: var(--library-ink);
+}

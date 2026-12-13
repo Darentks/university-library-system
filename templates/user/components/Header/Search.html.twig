@@ -1,6 +1,8 @@
-<form class="d-flex gap-2" role="search">
-    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-    <button class="btn-solid btn-icon theme-secondary" type="submit">
-        <i class="fa-solid fa-magnifying-glass"></i>
-    </button>
+{% props search = '' %}
+
+<form class="input-group" method="get" action="{{ path('app_catalogue') }}" role="search" aria-label="Search the catalogue">
+    <label for="catalogue-search" class="visually-hidden">Book title</label>
+    <input id="catalogue-search" name="q" class="form-control" type="search" maxlength="120"
+           value="{{ search }}" placeholder="Search by book title">
+    <button class="btn-solid theme-success" type="submit">Search</button>
 </form>
