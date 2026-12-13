@@ -11,9 +11,6 @@ use Gedmo\Timestampable\Traits\TimestampableEntity;
 use Gedmo\Uploadable\Mapping\Validator;
 
 #[ORM\Entity]
-#[Gedmo\Uploadable(
-    filenameGenerator: Validator::FILENAME_GENERATOR_SHA1
-)]
 class File
 {
     use TimestampableEntity;
@@ -26,17 +23,14 @@ class File
     #[ORM\Column]
     public string $filename;
 
-    #[ORM\Column]
-    #[Gedmo\UploadableFilePath]
+    #[ORM\Column(type: Types::TEXT)]
     public string $path;
 
     #[ORM\Column]
-    #[Gedmo\UploadableFileMimeType]
     public string $mimetype;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 10)]
-    #[Gedmo\UploadableFileSize]
-    public string $bytes;
+    #[ORM\Column]
+    public int $bytesSize;
 
     #[ORM\ManyToOne(targetEntity: FileSet::class, inversedBy: 'files')]
     #[ORM\JoinColumn(name: 'set_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
