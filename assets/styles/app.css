@@ -122,3 +122,171 @@
 details[open] > .catalogue-category-toggle > .catalogue-category-arrow {
     transform: rotate(90deg);
 }
+
+.facility-booking-header {
+    background: #f0f5ee;
+}
+
+.facility-booking-intro {
+    width: min(100%, 41rem);
+    padding: clamp(1.35rem, 4vw, 3rem);
+}
+
+.facility-booking-intro p {
+    max-width: 29rem;
+}
+
+.facility-booking-photo {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 46%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+    mask-image: linear-gradient(to right, transparent, black 38%);
+}
+
+.facility-booking-tab {
+    padding: .65rem .8rem;
+    color: #46554a;
+    border-bottom: 3px solid transparent;
+}
+
+.facility-booking-tab:is(:hover, :focus-visible, [aria-current="page"]) {
+    color: #135739;
+    border-bottom-color: #268055;
+}
+
+.facility-booking-tab[aria-current="page"] {
+    font-weight: 700;
+}
+
+.facility-chart-scroll {
+    overflow-x: auto;
+}
+
+.facility-chart {
+    width: 100%;
+    min-width: 63rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+}
+
+.facility-chart th,
+.facility-chart td {
+    padding: 0;
+    border-top: 1px solid #e0e8e2;
+}
+
+.facility-chart thead th {
+    background: #f2f6f2;
+    color: #294237;
+}
+
+.facility-chart .facility-chart-room {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 13rem;
+    padding: .65rem .85rem;
+    border-right: 1px solid #dbe4de;
+    background: #f8faf8;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.facility-room-link {
+    color: #135739;
+    text-underline-offset: .22em;
+}
+
+.facility-chart-hours {
+    display: flex;
+}
+
+.facility-chart-hours span {
+    flex: 1 1 0;
+    padding: .7rem 0;
+    border-inline-start: 1px solid #e0e8e2;
+    text-align: center;
+    font: 600 .75rem var(--bs-font-monospace, monospace);
+}
+
+.facility-chart-track {
+    position: relative;
+    display: flex;
+    min-height: 2.15rem;
+    background: #f2f5f3;
+}
+
+.facility-chart-track::after {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(to right, #19392a16 1px, transparent 1px);
+    background-size: calc(100% / var(--facility-hours)) 100%;
+    content: "";
+    pointer-events: none;
+}
+
+.facility-chart-band {
+    display: grid;
+    flex: var(--facility-minutes) 0 0;
+    min-width: 0;
+    place-items: center;
+    overflow: hidden;
+    border-inline-end: 1px solid #fff8;
+    font-size: .72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.facility-chart-band:is(:hover, :focus-visible) {
+    text-decoration: none;
+}
+
+.facility-chart-band:focus-visible {
+    outline: 2px solid #12452f;
+    outline-offset: -2px;
+}
+
+a.facility-slot-available:hover {
+    background-color: #a9d7ba;
+    color: #123b28;
+}
+
+.facility-slot-key {
+    flex: 0 0 .8rem;
+    height: .8rem;
+    border: 1px solid #19392a22;
+    border-radius: .2rem;
+}
+
+.facility-slot-available {
+    background-color: #d4eddb;
+    color: #185735;
+}
+
+.facility-slot-booked {
+    background-color: #d8e9f7;
+    color: #1a507a;
+}
+
+.facility-slot-closed {
+    background-color: #f0f2f2;
+}
+
+.facility-slot-elapsed {
+    background: repeating-linear-gradient(135deg, #dae0de 0 3px, #edf0ee 3px 6px);
+}
+
+@media (max-width: 767px) {
+    .facility-booking-photo {
+        opacity: .18;
+    }
+
+    .facility-chart .facility-chart-room {
+        width: 9rem;
+    }
+}
