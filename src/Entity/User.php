@@ -64,6 +64,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\OneToOne(targetEntity: LibraryCard::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: true)]
     public ?LibraryCard $libraryCard = null;
 
+    #[ORM\OneToOne(targetEntity: Cart::class, mappedBy: 'member', cascade: ['persist'], orphanRemoval: true)]
+    public ?Cart $cart = null;
+
+    #[ORM\OneToOne(targetEntity: Wishlist::class, mappedBy: 'member', cascade: ['persist'], orphanRemoval: true)]
+    public ?Wishlist $wishlist = null;
+
     /** @var Collection<int, Enquiry> */
     #[ORM\OneToMany(targetEntity: Enquiry::class, mappedBy: 'user', cascade: ['persist'], fetch: 'EXTRA_LAZY', orphanRemoval: true)]
     public Collection $enquiries;

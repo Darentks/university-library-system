@@ -31,16 +31,6 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
     ) {
     }
 
-    public function generateLink(int $value): string
-    {
-        $href = $this->urlGenerator->generate(
-            'app_admin_librarycard',
-            ['id' => $value],
-        );
-
-        return "<a class='stretched-link theme-inverse underline-opacity-20 hover:underline-opacity-100' href='$href'>#$value</a>";
-    }
-
     public function generateRenewForm(int $userId): string
     {
         $action = htmlspecialchars(
@@ -69,7 +59,6 @@ final readonly class LibraryCardTableType implements DataTableTypeInterface
                 'label' => 'User ID',
                 'propertyPath' => '[0].id',
                 'className' => 'text-start',
-                'render' => [$this, 'generateLink'],
             ])
             ->add('username', TextColumn::class, [
                 'label' => 'Username',
