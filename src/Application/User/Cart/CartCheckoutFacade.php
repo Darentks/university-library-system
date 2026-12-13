@@ -10,6 +10,7 @@ use App\Entity\Book;
 use App\Entity\Borrow;
 use App\Entity\User;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use DomainException;
@@ -46,8 +47,8 @@ final readonly class CartCheckoutFacade
             ->where('overdueBorrow.user = :member')
             ->andWhere('overdueBorrow.returnedAt IS NULL')
             ->andWhere('overdueBorrow.dueAt < :now')
-            ->setParameter('member', $member, User::class)
-            ->setParameter('now', $now, DateTimeImmutable::class)
+            ->setParameter('member', $member->id, Types::INTEGER)
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
             ->setMaxResults(1)
             ->getQuery()->getOneOrNullResult();
 
