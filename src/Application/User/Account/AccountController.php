@@ -8,8 +8,10 @@ use App\Application\Login\Auth\EmailAuth\AccountEmailType;
 use App\Application\User\Account\EditAccount\AccountDetailsDto;
 use App\Application\User\Account\EditAccount\AccountDetailsUpdater;
 use App\Application\User\Account\EditAccount\AccountPasswordDto;
+use App\Application\User\Account\EditAccount\EmailTwoFactorPreferenceDto;
 use App\Entity\User;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
@@ -84,6 +86,25 @@ final class AccountController extends AbstractController implements UserCheckerI
         return $this->renderEditor($user, password: $form);
     }
 
+    #[Route('/account/email-two-factor', name: 'app_account_email_two_factor', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function emailTwoFactor(Request $request, #[CurrentUser] User $user, AccountDetailsUpdater $updater, Security $security): Response
+    {
+        $details = new EmailTwoFactorPreferenceDto($user->emailTwoFactorEnabled);
+        $form = $this->emailTwoFactorForm($details)->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $error = $updater->updateEmailTwoFactor($user, $details);
+            if ($error === null) {
+                return $this->signOutAfterChange($security, 'Email sign-in preference saved. Please sign in again.');
+            }
+
+            $form->addError(new FormError($error));
+        }
+
+        return $this->renderEditor($user, emailTwoFactor: $form);
+    }
+
     #[\Override]
     public function checkPreAuth(UserInterface $user): void
     {
@@ -129,11 +150,12 @@ final class AccountController extends AbstractController implements UserCheckerI
         return hash('sha256', $user->password);
     }
 
-    private function renderEditor(User $user, ?FormInterface $username = null, ?FormInterface $password = null): Response
+    private function renderEditor(User $user, ?FormInterface $username = null, ?FormInterface $password = null, ?FormInterface $emailTwoFactor = null): Response
     {
         return $this->render('user/account_edit.html.twig', [
             'form' => $username ?? $this->usernameForm($user),
             'passwordForm' => $password ?? $this->passwordForm(new AccountPasswordDto()),
+            'emailTwoFactorForm' => $emailTwoFactor ?? $this->emailTwoFactorForm(new EmailTwoFactorPreferenceDto($user->emailTwoFactorEnabled)),
         ]);
     }
 
@@ -145,6 +167,15 @@ final class AccountController extends AbstractController implements UserCheckerI
         return $this->createForm(AccountDetailsDto::class, $details, [
             'action' => $this->generateUrl('app_account_edit'),
             'csrf_token_id' => 'account_details',
+        ]);
+    }
+
+    /** @psalm-suppress InvalidArgument AsFormType classes are valid form types. */
+    private function emailTwoFactorForm(EmailTwoFactorPreferenceDto $details): FormInterface
+    {
+        return $this->createForm(EmailTwoFactorPreferenceDto::class, $details, [
+            'action' => $this->generateUrl('app_account_email_two_factor'),
+            'csrf_token_id' => 'account_email_two_factor',
         ]);
     }
 
@@ -166,5 +197,18 @@ final class AccountController extends AbstractController implements UserCheckerI
         $request->getSession()->migrate(true);
 
         return $this->redirectToRoute('app_account_edit', status: Response::HTTP_SEE_OTHER);
+    }
+
+    private function signOutAfterChange(Security $security, string $message): Response
+    {
+        $logout = $security->logout(false);
+        $this->addFlash('success', $message);
+        $response = $this->redirectToRoute('app_login', status: Response::HTTP_SEE_OTHER);
+
+        foreach ($logout?->headers->getCookies() ?? [] as $cookie) {
+            $response->headers->setCookie($cookie);
+        }
+
+        return $response;
     }
 }

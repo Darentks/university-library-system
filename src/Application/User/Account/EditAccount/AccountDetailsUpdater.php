@@ -109,4 +109,23 @@ final readonly class AccountDetailsUpdater
             return true;
         });
     }
+
+    public function updateEmailTwoFactor(User $user, EmailTwoFactorPreferenceDto $preference): ?string
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($user, $preference): ?string {
+            $this->entityManager->refresh($user, LockMode::PESSIMISTIC_WRITE);
+            if (!$preference->enabled && !$this->hasher->isPasswordValid($user, $preference->currentPassword)) {
+                return 'Your password changed. Sign in and try again with your new password.';
+            }
+
+            if ($preference->enabled && !$user->emailVerified) {
+                return 'Verify your email before enabling 2FA.';
+            }
+
+            $user->emailTwoFactorEnabled = $preference->enabled;
+            $user->authCode = null;
+
+            return null;
+        });
+    }
 }
