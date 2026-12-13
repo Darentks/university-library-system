@@ -36,15 +36,20 @@ class LibraryCard
 
     public function isValidAt(?DateTimeImmutable $asOf = null): bool
     {
-        $asOf ??= new DateTimeImmutable('now', new DateTimeZone('UTC'));
-        $latestExpiry = null;
+        $kualaLumpur = new DateTimeZone('Asia/Kuala_Lumpur');
+        $today = ($asOf ?? new DateTimeImmutable('now', new DateTimeZone('UTC')))
+            ->setTimezone($kualaLumpur)
+            ->format('Y-m-d');
+        $latestExpiryDay = null;
 
         foreach ($this->renewals as $renewal) {
-            if ($latestExpiry === null || $renewal->expiresAt > $latestExpiry) {
-                $latestExpiry = $renewal->expiresAt;
+            $expiryDay = $renewal->expiresAt->setTimezone($kualaLumpur)->format('Y-m-d');
+            if ($latestExpiryDay === null || $expiryDay > $latestExpiryDay) {
+                $latestExpiryDay = $expiryDay;
             }
         }
 
-        return $latestExpiry !== null && $latestExpiry > $asOf;
+        // The card remains valid for the whole displayed expiry date in Kuala Lumpur.
+        return $latestExpiryDay !== null && $latestExpiryDay >= $today;
     }
 }

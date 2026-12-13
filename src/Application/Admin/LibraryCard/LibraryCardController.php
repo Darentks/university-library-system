@@ -78,7 +78,11 @@ final class LibraryCardController  extends AbstractController
 
             $initialExpiry = new CardRenewal();
             $initialExpiry->libraryCard = $card;
-            $initialExpiry->expiresAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+1 month');
+            $kualaLumpur = new DateTimeZone('Asia/Kuala_Lumpur');
+            $initialExpiry->expiresAt = (new DateTimeImmutable('now', $kualaLumpur))
+                ->setTime(0, 0)
+                ->modify('+1 month')
+                ->setTimezone(new DateTimeZone('UTC'));
             $card->renewals->add($initialExpiry);
 
             $entityManager->persist($card);
@@ -108,14 +112,7 @@ final class LibraryCardController  extends AbstractController
         }
 
         $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-        $latestExpiry = null;
-        foreach ($user->libraryCard->renewals as $existingRenewal) {
-            if ($latestExpiry === null || $existingRenewal->expiresAt > $latestExpiry) {
-                $latestExpiry = $existingRenewal->expiresAt;
-            }
-        }
-
-        if ($latestExpiry !== null && $latestExpiry > $now) {
+        if ($user->libraryCard->isValidAt($now)) {
             $this->addFlash('warning', 'This library card is still valid. It cannot be renewed yet.');
 
             return $this->redirectToRoute('app_admin_librarycards', status: Response::HTTP_SEE_OTHER);
@@ -123,7 +120,11 @@ final class LibraryCardController  extends AbstractController
 
         $renewal = new CardRenewal();
         $renewal->libraryCard = $user->libraryCard;
-        $renewal->expiresAt = $now->modify('+1 year');
+        $kualaLumpur = new DateTimeZone('Asia/Kuala_Lumpur');
+        $renewal->expiresAt = (new DateTimeImmutable('now', $kualaLumpur))
+            ->setTime(0, 0)
+            ->modify('+1 year')
+            ->setTimezone(new DateTimeZone('UTC'));
 
         $entityManager->persist($renewal);
         $entityManager->flush();
