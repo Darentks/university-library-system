@@ -10,6 +10,7 @@ use App\Security\Voter\UserManagementVoter;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -78,5 +79,65 @@ final readonly class UserAdministrationProxy implements UserAdministrationInterf
         } catch (UniqueConstraintViolationException) {
             return ['' => 'That username or email address was just taken. Choose another and try again.'];
         }
+    }
+
+    #[\Override]
+    public function changeRole(User $user, string $role): void
+    {
+        $this->authorized(UserManagementVoter::USER_CHANGE_ROLE, $user, function () use ($user, $role): void {
+            $isAdmin = $this->security->isGranted(UserManagementVoter::USER_ADMIN);
+            if (!in_array($role, UserManagementVoter::visibleRoleChoices($isAdmin), true)) {
+                throw new AccessDeniedException();
+            }
+
+            $this->administration->changeRole($user, $role);
+        });
+    }
+
+    #[\Override]
+    public function block(User $user): void
+    {
+        $this->authorized(UserManagementVoter::USER_BLOCK, $user, fn () => $this->administration->block($user));
+    }
+
+    #[\Override]
+    public function restore(User $user): void
+    {
+        $this->authorized(UserManagementVoter::USER_RESTORE, $user, fn () => $this->administration->restore($user));
+    }
+
+    #[\Override]
+    public function deletePermanently(User $user): void
+    {
+        $this->authorized(UserManagementVoter::USER_DELETE, $user, fn () => $this->administration->deletePermanently($user));
+    }
+
+    /** @param callable(): void $operation */
+    private function authorized(string $attribute, User $target, callable $operation): void
+    {
+        $actor = $this->security->getUser();
+        if (!$actor instanceof User || !$this->security->isGranted('IS_AUTHENTICATED_FULLY')) {
+            throw new AccessDeniedException();
+        }
+
+        $connection = $this->entityManager->getConnection();
+        $connection->transactional(function () use ($connection, $actor, $target, $attribute, $operation): void {
+            // These operations can change which accounts are active Admins, so run them one at a time.
+            $connection->fetchOne('SELECT id FROM user ORDER BY id LIMIT 1 FOR UPDATE');
+
+            $ids = array_values(array_unique([$actor->id, $target->id]));
+            $accounts = $this->entityManager
+                ->createQuery('SELECT account FROM '.User::class.' account WHERE account.id IN (:ids) ORDER BY account.id')
+                ->setParameter('ids', $ids)
+                ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+                ->setHint(Query::HINT_REFRESH, true)
+                ->getResult();
+
+            if (count($accounts) !== count($ids) || !$this->security->isGranted($attribute, $target)) {
+                throw new AccessDeniedException();
+            }
+
+            $operation();
+        });
     }
 }
