@@ -61,7 +61,9 @@
                             {% if canBorrowBooks %}
                             <p class="fs-lg fw-semibold mb-1">You can borrow {{ availableBorrowSlots }} {{ availableBorrowSlots == 1 ? 'more book' : 'more books' }} now.</p>
                             <p class="small fg-2 mb-3">{{ activeBorrowCount }} of {{ borrowLimit }} allowed borrows are currently active.</p>
-                            {% if not hasValidLibraryCard %}
+                            {% if borrowServiceUnavailable %}
+                                <p class="small fg-danger" role="alert">Borrowing information is temporarily unavailable, so checkout is paused. Please try again shortly.</p>
+                            {% elseif not hasValidLibraryCard %}
                                 <p class="small fg-danger" role="alert">A valid library card is required to borrow. <a class="fg-body" href="{{ path('app_profile') }}">Check your account details</a>.</p>
                             {% elseif hasActiveOverdue %}
                                 <p class="small fg-danger" role="alert">You have an overdue book. Return it before borrowing again.</p>
@@ -84,7 +86,7 @@
                             {% else %}
                                 <button class="btn-solid theme-inverse w-100 d-flex justify-content-center" type="button" disabled>Checkout unavailable</button>
                             {% endif %}
-                            <p class="small fg-2 mb-0 mt-3">Availability is checked again when you submit checkout.</p>
+                            <p class="small fg-2 mb-0 mt-3">Borrowing eligibility and copy availability are checked again when you submit checkout.</p>
                         {% else %}
                             <a class="btn-solid theme-success w-100 d-flex justify-content-center" href="{{ path('app_login') }}">Sign in to checkout</a>
                         {% endif %}
