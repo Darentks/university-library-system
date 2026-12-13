@@ -1,0 +1,21 @@
+<div {{ attributes }}>
+    {% if app.user %}
+        {% set action = saved ? 'remove' : 'add' %}
+        <twig:PostLink href="{{ path('app_wishlist_update', returnParameters|merge({id: editionId, action: action})) }}"
+                       csrfTokenId="wishlist_update" class="btn-outline btn-sm {{ saved ? 'theme-success' : 'theme-inverse' }}"
+                       form:data-action="submit->live#action:prevent" form:data-live-action-param="toggle" form:data-turbo="false"
+                       data-loading="addAttribute(disabled)"
+                       aria-pressed="{{ saved ? 'true' : 'false' }}" aria-label="Wishlist: {{ title }}"
+                       title="{{ saved ? 'Remove from wishlist' : 'Save to wishlist' }}">
+            <span aria-hidden="true">{{ saved ? '★' : '☆' }}</span>
+        </twig:PostLink>
+        {% if unavailable %}
+            <p class="small fg-danger mb-0" role="alert">This book is no longer available to save.</p>
+        {% endif %}
+    {% else %}
+        <a href="{{ path('app_login') }}" class="btn-outline btn-sm theme-inverse"
+           aria-label="Sign in to save {{ title }} to your wishlist" title="Sign in to save to your wishlist">
+            <span aria-hidden="true">☆</span>
+        </a>
+    {% endif %}
+</div>

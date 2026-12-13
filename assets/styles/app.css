@@ -47,3 +47,78 @@
 .library-nav .nav-link[aria-current="page"] {
     font-weight: 600;
 }
+
+.catalogue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(7.25rem, 17%), 1fr));
+    gap: 1.25rem 0.85rem;
+}
+
+.catalogue-cover {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--bs-border-color);
+}
+
+.catalogue-cover-placeholder {
+    display: grid;
+    place-items: center;
+    width: 69%;
+    aspect-ratio: 2 / 3;
+    padding: 0.5rem;
+    border: 1px solid #c6cdc2;
+    border-radius: 2px 5px 5px 2px;
+    background: #edf0eb;
+    box-shadow: inset 4px 0 #c4cfc0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #3c4d41;
+}
+
+.catalogue-cover-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0.25rem;
+    object-fit: contain;
+    visibility: hidden;
+}
+
+.catalogue-cover.has-image .catalogue-cover-image {
+    visibility: visible;
+}
+
+.catalogue-cover.has-image .catalogue-cover-placeholder {
+    display: none;
+}
+
+.library-ui .catalogue-book-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.35;
+    min-block-size: 2.7em;
+}
+
+.catalogue-category-toggle {
+    cursor: pointer;
+    list-style: none;
+}
+
+.catalogue-category-toggle::-webkit-details-marker {
+    display: none;
+}
+
+details[open] > .catalogue-category-toggle > .catalogue-category-arrow {
+    transform: rotate(90deg);
+}

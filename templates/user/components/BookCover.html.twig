@@ -1,0 +1,11 @@
+{% props image = null %}
+
+<div class="catalogue-cover">
+    <div class="catalogue-cover-placeholder" aria-hidden="true">
+        <span>No cover</span>
+    </div>
+    {% if image %}
+        <img class="catalogue-cover-image" src="{{ image }}" alt="" loading="lazy" decoding="async"
+             referrerpolicy="no-referrer" onload="this.parentElement.classList.add('has-image')" onerror="this.remove()">
+    {% endif %}
+</div>

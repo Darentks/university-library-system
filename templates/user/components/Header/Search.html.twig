@@ -1,8 +1,11 @@
-{% props search = '' %}
+{% props search = '', categoryId = null %}
 
 <form class="input-group" method="get" action="{{ path('app_catalogue') }}" role="search" aria-label="Search the catalogue">
     <label for="catalogue-search" class="visually-hidden">Book title</label>
     <input id="catalogue-search" name="q" class="form-control" type="search" maxlength="120"
            value="{{ search }}" placeholder="Search by book title">
+    {% if categoryId %}
+        <input type="hidden" name="category" value="{{ categoryId }}">
+    {% endif %}
     <button class="btn-solid theme-success" type="submit">Search</button>
 </form>

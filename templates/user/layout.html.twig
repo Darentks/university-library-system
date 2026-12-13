@@ -8,7 +8,11 @@
                     <div class="col-5 md:col-3">
                         <twig:User:Header:Logo/>
                     </div>
-                    <div class="col-7 md:col-3 md:order-3 d-flex align-items-center justify-content-end gap-2">
+                    <div class="col-7 md:col-4 lg:col-3 md:order-3 d-flex flex-wrap align-items-center justify-content-end gap-2">
+                        <a class="btn-outline btn-sm theme-inverse text-nowrap"
+                           href="{{ path('app_wishlist') }}"{% if app.current_route == 'app_wishlist' %} aria-current="page"{% endif %}>
+                            Wishlist
+                        </a>
                         <a class="btn-outline btn-sm theme-inverse d-inline-flex align-items-center gap-1 text-nowrap"
                            href="{{ path('app_cart') }}"{% if app.current_route == 'app_cart' %} aria-current="page"{% endif %}>
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -19,8 +23,8 @@
                         </a>
                         <twig:User:Header:Account/>
                     </div>
-                    <div class="col-12 md:col-6 md:order-2">
-                        <twig:User:Header:Search search="{{ search|default('') }}" />
+                    <div class="col-12 md:col-5 lg:col-6 md:order-2">
+                        <twig:User:Header:Search search="{{ search|default('') }}" categoryId="{{ selectedCategory.id ?? null }}" />
                     </div>
                 </div>
             </div>

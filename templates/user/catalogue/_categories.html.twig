@@ -1,0 +1,42 @@
+{% macro category_link(category, search, selected, browseAll = false) %}
+    <a class="d-block py-2 px-2 border-bottom text-decoration-none {{ selected ? 'fg-success fw-semibold' : 'fg-body' }}"
+       href="{{ path('app_catalogue', {category: category.id, q: search ?: null}) }}"
+       {% if browseAll %}aria-label="All books in {{ category.label }}"{% endif %}
+       {% if selected %}aria-current="true"{% endif %}>
+        {{ browseAll ? 'Browse all' : category.label }}
+    </a>
+{% endmacro %}
+
+{% macro branches(categories, parent, selectedCategory, search) %}
+    {% for category in categories[parent]|default([]) %}
+        {% set selected = selectedCategory and selectedCategory.id == category.id %}
+        {% set expanded = selectedCategory and selectedCategory.lft >= category.lft and selectedCategory.rgt <= category.rgt %}
+        <li>
+            {% if parent == 0 or categories[category.id] is defined %}
+                <details{% if expanded %} open{% endif %}>
+                    <summary class="catalogue-category-toggle d-flex align-items-center gap-2 py-2 px-2 border-bottom fw-semibold {{ expanded ? 'fg-success' : 'fg-body' }}">
+                        <span class="catalogue-category-arrow fg-success" aria-hidden="true">›</span>
+                        {{ category.label }}
+                    </summary>
+                    <ul class="list-unstyled ms-3 mb-0 border-start">
+                        <li>{{ _self.category_link(category, search, selected, true) }}</li>
+                        {{ _self.branches(categories, category.id, selectedCategory, search) }}
+                    </ul>
+                </details>
+            {% else %}
+                {{ _self.category_link(category, search, selected) }}
+            {% endif %}
+        </li>
+    {% endfor %}
+{% endmacro %}
+
+<nav aria-labelledby="catalogue-categories-heading">
+    <twig:User:PanelHeading id="catalogue-categories-heading">Categories</twig:User:PanelHeading>
+    <ul class="list-unstyled mb-0">
+        <li>
+            <a class="d-block py-2 px-2 border-bottom text-decoration-none {{ selectedCategory ? 'fg-body' : 'fg-success fw-semibold' }}"
+               href="{{ path('app_catalogue', {q: search ?: null}) }}"{% if not selectedCategory %} aria-current="true"{% endif %}>All books</a>
+        </li>
+        {{ _self.branches(categories, 0, selectedCategory, search) }}
+    </ul>
+</nav>
