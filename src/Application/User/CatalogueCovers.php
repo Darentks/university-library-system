@@ -19,7 +19,7 @@ final readonly class CatalogueCovers
 
     /**
      * @param list<int> $editionIds
-     * @return array<int, string>
+     * @return array<int, ?string>
      */
     public function forEditions(array $editionIds): array
     {
