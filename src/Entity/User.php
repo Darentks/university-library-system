@@ -45,27 +45,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\Column]
     public bool $emailVerified = false;
 
-    #[ORM\Column(length: 32, nullable: true)]
-    public ?string $emailVerificationNonce = null;
-
     #[ORM\Column(options: ['default' => false])]
     public bool $emailTwoFactorEnabled = false;
-
-    #[ORM\Column(length: 254, nullable: true)]
-    public ?string $pendingEmail = null;
-
-    #[ORM\Column(length: 64, nullable: true)]
-    public ?string $pendingEmailToken = null;
-
-    #[ORM\Column(nullable: true)]
-    public ?\DateTimeImmutable $pendingEmailExpiresAt = null;
-
-    public function clearPendingEmail(): void
-    {
-        $this->pendingEmail = null;
-        $this->pendingEmailToken = null;
-        $this->pendingEmailExpiresAt = null;
-    }
 
     #[ORM\Column(length: 255)]
     public string $password;
@@ -81,7 +62,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     public ?string $authCode = null;
 
     #[ORM\OneToOne(targetEntity: LibraryCard::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: true)]
-    public ?LibraryCard $libraryCard;
+    public ?LibraryCard $libraryCard = null;
 
     /** @var Collection<int, Enquiry> */
     #[ORM\OneToMany(targetEntity: Enquiry::class, mappedBy: 'user', cascade: ['persist'], fetch: 'EXTRA_LAZY', orphanRemoval: true)]

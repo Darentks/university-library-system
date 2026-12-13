@@ -9,6 +9,30 @@
 
     <p>{{ user.username }}</p>
 
+    {% for message in app.flashes('account_email') %}
+        <p class="alert alert-success" role="status">{{ message }}</p>
+    {% endfor %}
+    {% for message in app.flashes('account_email_error') %}
+        <p class="alert alert-warning" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <p id="profile-email">
+        {{ user.email }}
+        <span class="badge border text-body">{{ user.emailVerified ? 'Verified' : 'Unverified' }}</span>
+    </p>
+    {% if not user.emailVerified %}
+        <form method="post" action="{{ path('app_resend_verification') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('resend_verification') }}">
+            <button class="btn btn-outline-primary" type="submit">Send verification link</button>
+        </form>
+    {% endif %}
+
+    <h3>Change email address</h3>
+    {{ form_start(emailForm, {action: path('app_change_email')}) }}
+        {{ form_widget(emailForm) }}
+        <button class="btn btn-primary" type="submit">Update email address</button>
+    {{ form_end(emailForm) }}
+
     {# Display Library Card Component #}
     <twig:User:Profile:LibraryCard user="{{ user }}" />
 
