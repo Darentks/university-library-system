@@ -1,0 +1,37 @@
+{% extends '@User/layout.html.twig' %}
+
+{% block title %}Cart · ULibrary{% endblock %}
+
+{% block content %}
+    <div class="container py-4 lg:py-5">
+        <div class="row justify-content-center">
+            <section class="col-12 lg:col-8" aria-labelledby="cart-heading">
+                <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 border-bottom border-subtle-success pb-2 mb-3">
+                    <h1 id="cart-heading" class="fs-3xl mb-0">Your cart</h1>
+                    <a class="small fg-body" href="{{ path('app_catalogue') }}">Browse books <span aria-hidden="true">→</span></a>
+                </div>
+
+                {% if books is empty %}
+                    <div class="rounded-4 border bg-1 p-4">
+                        <p class="fw-semibold mb-1">Your cart is empty</p>
+                        <p class="small fg-2 mb-0">Add a title from the catalogue to keep it here.</p>
+                    </div>
+                {% else %}
+                    <ul class="list-unstyled mb-0 rounded-4 border bg-1 overflow-hidden">
+                        {% for book in books %}
+                            <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3{% if not loop.last %} border-bottom{% endif %}">
+                                <div>
+                                    <h2 class="fs-lg mb-0 text-break">{{ book.title }}</h2>
+                                    {% if book.format %}<p class="small fg-2 mb-0">{{ book.format }}</p>{% endif %}
+                                </div>
+                                <twig:PostLink href="{{ path('app_cart_update', {id: book.id, action: 'remove'}) }}"
+                                               csrfTokenId="cart_update" class="btn-outline btn-sm theme-inverse"
+                                               aria-label="Remove {{ book.title }}">Remove</twig:PostLink>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+{% endblock %}
