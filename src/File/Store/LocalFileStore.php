@@ -64,6 +64,10 @@ final readonly class LocalFileStore implements FileStore
     #[Override]
     public function Download(string $identifier): ?string
     {
-        return self::GetPath($identifier) != '' ? realpath($this->localPath . '/' . self::GetPath($identifier)) : null;
+        if (self::GetPath($identifier) == '') {
+            return null;
+        }
+
+        return realpath($this->localPath . '/' . self::GetPath($identifier)) ?: null;
     }
 }

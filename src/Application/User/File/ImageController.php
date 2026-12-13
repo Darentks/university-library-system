@@ -35,12 +35,17 @@ final class ImageController extends AbstractController
     {
         $filestore = $this->filestores->getSupported($file->path);
         if ($filestore == null) {
-            $this->createNotFoundException();
+            throw $this->createNotFoundException();
         }
 
         $format = ImageFormat::tryFrom($file->mimetype);
         if ($format == null) {
-            $this->createNotFoundException();
+            throw $this->createNotFoundException();
+        }
+
+        $imagePath = $filestore->Download($file->path);
+        if ($imagePath == null) {
+            throw $this->createNotFoundException();
         }
 
         $processor = new NoOpImageProcessor();
@@ -57,7 +62,6 @@ final class ImageController extends AbstractController
             $processor = new ImageFormatConverter($query->format, $query->quality, inner: $processor);
         }
 
-        $imagePath = $filestore->Download($file->path);
         $image = $this->imageLoader->Load($imagePath, $format);
         $image = $processor->Apply($image);
 
