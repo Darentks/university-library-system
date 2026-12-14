@@ -1,8 +1,6 @@
-{% extends '@Admin/layout.html.twig' %}
-
-{% block title %}Publisher{% endblock %}
-
-{% block content %}
-    <div>
-    </div>
-{% endblock %}
+{% extends '@Admin/book/_catalogue_details.html.twig' %}
+{% set recordLabel = 'Publisher' %}
+{% set listLabel = 'Publishers' %}
+{% set listRoute = 'app_admin_publishers' %}
+{% set editLabel = 'Edit publisher' %}
+{% set editRoute = 'app_admin_publisher_edit' %}

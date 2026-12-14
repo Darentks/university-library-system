@@ -516,7 +516,7 @@ main:has(> .admin-facilities) {
     }
 }
 
-#editions-table tbody td:is(:nth-child(4), :nth-child(8), :nth-child(9)) {
+.catalogue-table tbody td:is(:nth-child(4), :nth-child(8), :nth-child(9)) {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
@@ -603,17 +603,17 @@ main:has(> .admin-facilities) {
     border-color: var(--facility-admin-border) !important;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #editions-table, #users-table) {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, .catalogue-table, #users-table) {
     padding: 0 1rem;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #editions-table, #users-table) > .dt-container > .dt-layout-row:not(.dt-layout-table) {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, .catalogue-table, #users-table) > .dt-container > .dt-layout-row:not(.dt-layout-table) {
     flex-wrap: wrap;
     gap: .65rem 1rem;
     margin-block: .9rem;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #editions-table, #users-table) .dt-layout-end {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, .catalogue-table, #users-table) .dt-layout-end {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -621,44 +621,44 @@ main:has(> .admin-facilities) {
     gap: .6rem;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #editions-table, #users-table) .dt-layout-table > .dt-layout-cell {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, .catalogue-table, #users-table) .dt-layout-table > .dt-layout-cell {
     width: 100%;
     min-width: 0;
     overflow-x: auto;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #editions-table, #users-table) :is(.dt-search input, .dt-length select) {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, .catalogue-table, #users-table) :is(.dt-search input, .dt-length select) {
     border: 1px solid #c8d4ce;
     border-radius: .45rem;
     padding: .36rem .58rem;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #editions-table, #users-table) thead {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, .catalogue-table, #users-table) thead {
     background: #f0f5f2;
     color: #294439;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #editions-table, #users-table) :is(th, td) {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, .catalogue-table, #users-table) :is(th, td) {
     padding: .67rem .75rem;
 }
 
-.admin-facilities :is(#facilities-table, #bookings-table, #books-table, #editions-table, #users-table) tbody tr {
+.admin-facilities :is(#facilities-table, #bookings-table, #books-table, .catalogue-table, #users-table) tbody tr {
     cursor: pointer;
 }
 
-.admin-facilities :is(#facilities-table, #bookings-table, #books-table, #editions-table, #users-table) tbody tr:is(:hover, :focus-within) > * {
+.admin-facilities :is(#facilities-table, #bookings-table, #books-table, .catalogue-table, #users-table) tbody tr:is(:hover, :focus-within) > * {
     box-shadow: inset 0 0 0 9999px #30734a0e;
 }
 
-:is(#books-table, #editions-table) table {
+:is(#books-table, .catalogue-table) table {
     font-size: .875rem;
 }
 
-:is(#books-table, #editions-table) :is(th, td) {
+:is(#books-table, .catalogue-table) :is(th, td) {
     vertical-align: middle;
 }
 
-:is(#books-table, #editions-table) tbody td:nth-child(2) {
+:is(#books-table, .catalogue-table) tbody td:nth-child(2) {
     min-width: 15rem;
     max-width: 30rem;
     font-weight: 600;

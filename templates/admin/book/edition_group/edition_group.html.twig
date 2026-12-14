@@ -1,8 +1,6 @@
-{% extends '@Admin/layout.html.twig' %}
-
-{% block title %}Edition Group{% endblock %}
-
-{% block content %}
-    <div>
-    </div>
-{% endblock %}
+{% extends '@Admin/book/_catalogue_details.html.twig' %}
+{% set recordLabel = 'Edition group' %}
+{% set listLabel = 'Edition Groups' %}
+{% set listRoute = 'app_admin_edition_groups' %}
+{% set editLabel = 'Edit edition group' %}
+{% set editRoute = 'app_admin_edition_group_edit' %}

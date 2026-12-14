@@ -1,11 +1,9 @@
-{% extends '@Admin/layout.html.twig' %}
-
-{% block title %}Authors{% endblock %}
-
-{% block content %}
-    <div class="vstack">
-        <h2>Authors</h2>
-
-        <twig:Admin:RecordsDataTable id="authors-table" datatable="{{ datatable }}" onClickRecordRoute="app_admin_author" />
-    </div>
-{% endblock %}
+{% extends '@Admin/book/_catalogue_index.html.twig' %}
+{% set pageTitle = 'Authors' %}
+{% set description = 'Find authors and contributors in the catalogue.' %}
+{% set pageSubtitle = 'Search by author name. Select a row to view the author.' %}
+{% set icon = 'fa-user-pen' %}
+{% set addLabel = 'Add author' %}
+{% set newRoute = 'app_admin_author_new' %}
+{% set detailsRoute = 'app_admin_author' %}
+{% set tableId = 'authors-table' %}

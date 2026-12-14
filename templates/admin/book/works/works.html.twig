@@ -1,11 +1,9 @@
-{% extends '@Admin/layout.html.twig' %}
-
-{% block title %}Works{% endblock %}
-
-{% block content %}
-    <div class="vstack">
-        <h2>Works</h2>
-
-        <twig:Admin:RecordsDataTable id="works-table" datatable="{{ datatable }}" onClickRecordRoute="app_admin_work" />
-    </div>
-{% endblock %}
+{% extends '@Admin/book/_catalogue_index.html.twig' %}
+{% set pageTitle = 'Works' %}
+{% set description = 'Browse the works represented in the library catalogue.' %}
+{% set pageSubtitle = 'Search by work name. Select a row to view the work.' %}
+{% set icon = 'fa-file-pen' %}
+{% set addLabel = 'Add work' %}
+{% set newRoute = 'app_admin_work_new' %}
+{% set detailsRoute = 'app_admin_work' %}
+{% set tableId = 'works-table' %}
