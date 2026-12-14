@@ -28,13 +28,13 @@ final class EditionController extends AbstractController
             return $table->getResponse();
         }
 
-        return $this->render('admin/editions.html.twig', ['datatable' => $table]);
+        return $this->render('admin/book/edition/editions.html.twig', ['datatable' => $table]);
     }
 
     #[Route('/new', name: 'app_admin_edition_new', methods: ['GET'])]
     public function draft(CatalogueDraft $draft, EntityManagerInterface $em): Response
     {
-        return $this->render('admin/edition_new.html.twig', [
+        return $this->render('admin/book/edition/edition_new.html.twig', [
             'entryForm' => $draft->entryForm(),
             'choices' => $draft->choices(),
             'roles' => $em->getRepository(EditionAuthorType::class)->findBy([], ['label' => 'ASC']),
@@ -48,7 +48,7 @@ final class EditionController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        return $this->render('admin/edition.html.twig', [
+        return $this->render('admin/book/edition/edition.html.twig', [
             'edition' => $edition,
             'cover' => $covers->forEditions([$edition->id])[$edition->id] ?? null,
         ]);

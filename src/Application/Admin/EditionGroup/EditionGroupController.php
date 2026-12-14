@@ -23,12 +23,12 @@ final class EditionGroupController  extends AbstractController
             return $table->getResponse();
         }
 
-        return $this->render('admin/edition_groups.html.twig', ['datatable' => $table]);
+        return $this->render('admin/book/edition_group/edition_groups.html.twig', ['datatable' => $table]);
     }
 
     #[Route('/{id}', name: 'app_admin_edition_group')]
     public function details(): Response
     {
-        return $this->render('admin/edition_group.html.twig');
+        return $this->render('admin/book/edition_group/edition_group.html.twig');
     }
 }

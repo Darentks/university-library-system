@@ -58,7 +58,7 @@ final class BookController extends AbstractController
             return $table->getResponse();
         }
 
-        return $this->render('admin/books.html.twig', [
+        return $this->render('admin/book/books.html.twig', [
             'datatable' => $table,
             'entryForm' => $draft->entryForm(),
             'draftChoices' => $draft->choices() + [
@@ -155,7 +155,7 @@ final class BookController extends AbstractController
     {
         $this->checkNotDeleted($book);
 
-        return $this->render('admin/book.html.twig', [
+        return $this->render('admin/book/book.html.twig', [
             'book' => $book,
             'onLoan' => $borrows->findActiveByBook($book) !== null,
         ]);
@@ -198,7 +198,7 @@ final class BookController extends AbstractController
             $form->addError(new FormError('Return this copy before removing it.'));
         }
 
-        return $this->render('admin/book_copy_delete.html.twig', ['book' => $book, 'form' => $form]);
+        return $this->render('admin/book/book_copy_delete.html.twig', ['book' => $book, 'form' => $form]);
     }
 
     private function saveCopy(Request $request, EntityManagerInterface $em, ?Book $book = null): Response
@@ -244,7 +244,7 @@ final class BookController extends AbstractController
             }
         }
 
-        return $this->render('admin/book_copy_form.html.twig', ['book' => $book, 'form' => $form]);
+        return $this->render('admin/book/book_copy_form.html.twig', ['book' => $book, 'form' => $form]);
     }
 
     private function checkNotDeleted(Book $book): void

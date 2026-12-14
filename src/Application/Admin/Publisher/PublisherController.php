@@ -23,12 +23,12 @@ final class PublisherController  extends AbstractController
             return $table->getResponse();
         }
 
-        return $this->render('admin/publishers.html.twig', ['datatable' => $table]);
+        return $this->render('admin/book/publisher/publishers.html.twig', ['datatable' => $table]);
     }
 
     #[Route('/{id}', name: 'app_admin_publisher')]
     public function details(): Response
     {
-        return $this->render('admin/publisher.html.twig');
+        return $this->render('admin/book/publisher/publisher.html.twig');
     }
 }

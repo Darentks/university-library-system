@@ -23,12 +23,12 @@ final class WorkController  extends AbstractController
             return $table->getResponse();
         }
 
-        return $this->render('admin/works.html.twig', ['datatable' => $table]);
+        return $this->render('admin/book/works/works.html.twig', ['datatable' => $table]);
     }
 
     #[Route('/{id}', name: 'app_admin_work')]
     public function details(): Response
     {
-        return $this->render('admin/work.html.twig');
+        return $this->render('admin/book/works/work.html.twig');
     }
 }

@@ -24,12 +24,12 @@ final class AuthorController  extends AbstractController
             return $table->getResponse();
         }
 
-        return $this->render('admin/authors.html.twig', ['datatable' => $table]);
+        return $this->render('admin/book/author/authors.html.twig', ['datatable' => $table]);
     }
 
     #[Route('/{id}', name: 'app_admin_author')]
     public function details(): Response
     {
-        return $this->render('admin/author.html.twig');
+        return $this->render('admin/book/author/author.html.twig');
     }
 }
