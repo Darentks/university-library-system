@@ -67,6 +67,9 @@
                     <section class="col-12 lg:col-5" aria-labelledby="library-card-heading">
                         <h2 class="fs-2xl mb-3" id="library-card-heading">Library card</h2>
                         <twig:User:Profile:LibraryCard user="{{ user }}" />
+                        {% if is_granted('BORROWING_HISTORY_VIEW', user) %}
+                            <twig:User:Profile:BorrowingHistory class="mt-3" user="{{ user }}" />
+                        {% endif %}
                     </section>
                     {% endif %}
                 </div>
