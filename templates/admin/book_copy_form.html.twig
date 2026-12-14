@@ -11,6 +11,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 {% endblock %}
 
+{% block javascripts %}
+    {{ parent() }}
+    <script type="module" src="{{ asset('admin-book-creation.js') }}"></script>
+{% endblock %}
+
 {% block content %}
     <div class="admin-facilities">
         <a href="{{ backUrl }}" class="facility-admin-id d-inline-block small mb-3">← {{ book ? 'Back to copy' : 'Back to books' }}</a>
@@ -25,13 +30,23 @@
             <div class="col-12 lg:col-8">
                 <section class="facility-admin-panel bg-white border rounded-4" aria-labelledby="book-copy-form-title">
                     {{ heading.section('book-copy-form-title', 'Library copy', 'fa-clipboard-list', 'green') }}
-                    {{ form_start(form, {attr: {class: 'p-3 lg:p-4'}}) }}
+                    {{ form_start(form, {attr: {class: 'book-picker-form p-3 lg:p-4', 'data-copy-form': ''}}) }}
                     {{ form_errors(form) }}
                     <div class="row g-3">
                         <div class="col-12 sm:col-6">
-                            {{ form_row(form.editionId, {help: 'Use the edition number shown in the catalogue.'}) }}
+                            {{ form_row(form.editionId, {
+                                row_attr: {class: 'position-relative mb-3'},
+                                attr: {'data-book-picker': '', 'data-placeholder': 'Select an edition',
+                                    'data-book-lookup': path('app_admin_book_draft_options', {type: 'editions'}),
+                                    'data-show-id': ''}
+                            }) }}
                         </div>
-                        <div class="col-12 sm:col-6">{{ form_row(form.condition) }}</div>
+                        <div class="col-12 sm:col-6">
+                            {{ form_row(form.condition, {
+                                row_attr: {class: 'position-relative mb-3'},
+                                attr: {'data-book-picker': '', 'data-placeholder': 'Select a condition'}
+                            }) }}
+                        </div>
                         <div class="col-12">{{ form_row(form.shelfLocation) }}</div>
                         <div class="col-12">{{ form_row(form.comment) }}</div>
                     </div>
@@ -46,7 +61,7 @@
                 <div class="facility-admin-panel bg-white border rounded-4">
                     {{ heading.section('find-book-edition', 'Find an edition', 'fa-magnifying-glass', 'blue') }}
                     <div class="p-3 lg:p-4">
-                        <p>Search by title in Editions and copy the number from its ID column.</p>
+                        <p>Search by title or edition ID in the Edition dropdown. Use the ID to distinguish editions with the same title.</p>
                         <a href="{{ path('app_admin_editions') }}" class="btn btn-outline theme-success" target="_blank" rel="noopener">Browse editions (new tab)</a>
                     </div>
                 </div>

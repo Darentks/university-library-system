@@ -1,40 +1,6 @@
 {% import '@Admin/facility/_heading.html.twig' as heading %}
 
-{% macro field(name, label, type = 'text', required = false) %}
-    <label for="book-{{ name }}" class="form-label">{{ label }}{% if required %} <span class="small fg-2">(required)</span>{% endif %}</label>
-    <input id="book-{{ name }}" name="{{ name }}" type="{{ type }}" class="form-control"
-           {% if type == 'text' %}maxlength="255"{% endif %} {% if required %}required{% endif %}>
-{% endmacro %}
-
-{% macro choices(name, label, options, required = false) %}
-    <label for="book-{{ name }}" class="form-label">{{ label }}{% if required %} <span class="small fg-2">(required)</span>{% endif %}</label>
-    <div class="position-relative">
-        <select id="book-{{ name }}" name="{{ name }}" class="form-control" data-book-picker
-                data-placeholder="Select {{ label|lower }}" {% if required %}required{% endif %}>
-            <option value="">Select {{ label|lower }}</option>
-            {% for option in options %}<option value="{{ option.id }}">{{ option.label }}</option>{% endfor %}
-        </select>
-    </div>
-    {% if options is empty %}<div class="form-text">No {{ label|lower }} options have been added to the catalogue.</div>{% endif %}
-{% endmacro %}
-
-{% macro lookup(name, label, type) %}
-    <label for="book-{{ name }}" class="form-label">{{ label }}</label>
-    <div class="position-relative">
-        <select id="book-{{ name }}" name="{{ name == 'work' ? 'works' : name }}" class="form-control" data-book-picker
-                data-placeholder="Select {{ label|lower }}" data-book-lookup="{{ path('app_admin_book_draft_options', {type: type}) }}">
-            <option value=""></option>
-        </select>
-    </div>
-{% endmacro %}
-
-{% macro number(name, label, unit, step = 1) %}
-    <label for="book-{{ name }}" class="form-label">{{ label }}</label>
-    <div class="input-group">
-        <input id="book-{{ name }}" name="{{ name }}" type="number" min="{{ step }}" step="{{ step }}" class="form-control">
-        <span class="input-group-text">{{ unit }}</span>
-    </div>
-{% endmacro %}
+{% import '@Admin/_catalogue_fields.html.twig' as fields %}
 
 {% set steps = {'cover': 'Cover', 'details': 'Details', 'contents': 'Contents', 'review': 'Review'} %}
 
@@ -47,7 +13,7 @@
             <i class="fa-solid fa-book"></i>
         </span>
         <div class="facility-admin-intro">
-            <h1 id="add-book-title" class="facility-admin-title mb-2" tabindex="-1">Add book</h1>
+            <h1 id="add-book-title" class="facility-admin-title mb-2" tabindex="-1">Edition draft</h1>
             <p class="mb-0">Set up the edition, link its works and review the library copy.</p>
         </div>
     </header>
@@ -68,30 +34,16 @@
 
     <div class="row g-4 align-items-start">
         <div class="col-12 lg:col-8">
-            <form id="book-draft-form" novalidate>
+            <form id="book-draft-form" class="book-picker-form" novalidate>
                 <section id="book-step-cover" data-book-panel class="facility-admin-panel border rounded-4 bg-white" aria-labelledby="book-cover-title">
                     {{ heading.section('book-cover-title', 'Cover and identification', 'fa-book-open', 'green') }}
                     <div class="row g-3 p-3 lg:p-4">
-                        <div class="col-12">{{ _self.field('title', 'Book title', 'text', true) }}</div>
-                        <div class="col-12">
-                            <label for="book-sortTitle" class="form-label">Sort title</label>
-                            <div class="input-group">
-                                <input id="book-sortTitle" name="sortTitle" class="form-control" maxlength="255">
-                                <button type="button" class="btn btn-outline theme-inverse" data-sort-title="suggest">Suggest</button>
-                                <button type="button" class="btn btn-outline theme-inverse" data-sort-title="copy">Copy title</button>
-                            </div>
-                        </div>
-                        <div class="col-12 sm:col-6">{{ _self.lookup('titleLanguage', 'Title language', 'languages') }}</div>
-                        <div class="col-12 sm:col-6">{{ _self.field('disambiguation', 'Disambiguation') }}</div>
-                        <div class="col-12 sm:col-6">
-                            {{ _self.lookup('author', 'Author credit', 'authors') }}
-                            <div class="form-check mt-2">
-                                <input class="form-check-input" type="checkbox" name="noAuthor" id="book-no-author">
-                                <label class="form-check-label" for="book-no-author">No credited author</label>
-                            </div>
-                        </div>
-                        <div class="col-12 sm:col-6">{{ _self.lookup('publisher', 'Publisher', 'publishers') }}</div>
-                        <div class="col-12 sm:col-6">{{ _self.field('isbn', 'ISBN') }}</div>
+                        <div class="col-12">{{ fields.field('title', 'Book title', 'text', true) }}</div>
+                        <div class="col-12 sm:col-6">{{ fields.lookup('titleLanguage', 'Title language', 'languages') }}</div>
+                        <div class="col-12 sm:col-6">{{ fields.field('disambiguation', 'Disambiguation') }}</div>
+                        <div class="col-12 sm:col-6">{{ fields.lookup('author', 'Author credit', 'authors', 'author') }}</div>
+                        <div class="col-12 sm:col-6">{{ fields.lookup('publisher', 'Publisher', 'publishers', 'publisher') }}</div>
+                        <div class="col-12 sm:col-6">{{ fields.field('isbn', 'ISBN') }}</div>
                         <div class="col-12 sm:col-6">
                             <label for="book-cover" class="form-label">Cover image</label>
                             <input type="file" id="book-cover" name="cover" class="form-control" accept="image/jpeg,image/png,image/webp,image/avif">
@@ -123,26 +75,26 @@
                                 </label>
                             </div>
                             <div data-book-field-group="new">
-                                {{ _self.field('newGroup', 'New group name') }}
+                                {{ fields.field('newGroup', 'New group name') }}
                                 <div class="form-text">Leave blank to use the book title.</div>
                             </div>
                             <div data-book-field-group="existing" hidden>
-                                {{ _self.lookup('existingGroup', 'Existing group', 'groups') }}
+                                {{ fields.lookup('existingGroup', 'Existing group', 'groups') }}
                             </div>
                         </fieldset>
                         <div class="row g-3">
-                            <div class="col-12 sm:col-6">{{ _self.field('releaseDate', 'Release date', 'date') }}</div>
-                            <div class="col-12 sm:col-6">{{ _self.lookup('language', 'Edition language', 'languages') }}</div>
-                            <div class="col-12 sm:col-6">{{ _self.choices('format', 'Format', draftChoices.formats) }}</div>
-                            <div class="col-12 sm:col-6">{{ _self.choices('status', 'Publication status', draftChoices.statuses) }}</div>
-                            <div class="col-6 sm:col-4">{{ _self.number('pages', 'Page count', 'pages') }}</div>
-                            <div class="col-6 sm:col-4">{{ _self.number('weight', 'Weight', 'g') }}</div>
-                            <div class="col-6 sm:col-4">{{ _self.number('width', 'Width', 'mm', 0.01) }}</div>
-                            <div class="col-6 sm:col-4">{{ _self.number('height', 'Height', 'mm', 0.01) }}</div>
-                            <div class="col-6 sm:col-4">{{ _self.number('depth', 'Depth', 'mm', 0.01) }}</div>
+                            <div class="col-12 sm:col-6">{{ fields.field('releaseDate', 'Release date', 'date') }}</div>
+                            <div class="col-12 sm:col-6">{{ fields.lookup('language', 'Edition language', 'languages') }}</div>
+                            <div class="col-12 sm:col-6">{{ fields.choices('format', 'Format', draftChoices.formats) }}</div>
+                            <div class="col-12 sm:col-6">{{ fields.choices('status', 'Publication status', draftChoices.statuses) }}</div>
+                            <div class="col-6 sm:col-4">{{ fields.number('pages', 'Page count', 'pages') }}</div>
+                            <div class="col-6 sm:col-4">{{ fields.number('weight', 'Weight', 'g') }}</div>
+                            <div class="col-6 sm:col-4">{{ fields.number('width', 'Width', 'mm', 0.01) }}</div>
+                            <div class="col-6 sm:col-4">{{ fields.number('height', 'Height', 'mm', 0.01) }}</div>
+                            <div class="col-6 sm:col-4">{{ fields.number('depth', 'Depth', 'mm', 0.01) }}</div>
                             <div class="col-12">
-                                <label for="book-annotation" class="form-label">Annotation</label>
-                                <textarea id="book-annotation" name="annotation" class="form-control" rows="3"></textarea>
+                                <label for="book-description" class="form-label">Description</label>
+                                <textarea id="book-description" name="description" class="form-control" rows="3"></textarea>
                             </div>
                         </div>
                     </div>
@@ -154,11 +106,11 @@
                         <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-2">
                             <span class="fw-semibold">Included works</span>
                             <button type="button" class="btn btn-sm btn-outline theme-success" data-add-book-row="works">
-                                <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add work
+                                <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Add another work
                             </button>
                         </div>
                         <div class="vstack gap-2" data-book-rows="works">
-                            {{ _self.lookup('work', 'Work', 'works') }}
+                            <div>{{ fields.lookup('work', 'Work', 'works', 'work') }}</div>
                         </div>
                         <div class="form-check mt-3">
                             <input class="form-check-input" type="checkbox" name="copyAuthor" id="book-copy-author" checked>
@@ -169,7 +121,7 @@
                                 <input class="form-check-input" type="checkbox" name="addSeries" id="book-add-series">
                                 <label class="form-check-label" for="book-add-series">Add the works to a series</label>
                             </div>
-                            <div class="mt-3" data-book-series-field hidden>{{ _self.lookup('series', 'Series name', 'series') }}</div>
+                            <div class="mt-3" data-book-series-field hidden>{{ fields.lookup('series', 'Series name', 'series', 'series') }}</div>
                         </div>
                     </div>
                 </section>
@@ -182,7 +134,7 @@
                                 title: 'Book title', author: 'Author credit', publisher: 'Publisher',
                                 isbn: 'ISBN and identifiers', group: 'Edition group', release: 'Release date',
                                 edition: 'Edition details', size: 'Dimensions and weight', works: 'Included works',
-                                series: 'Series', workCredit: 'Work author credit', annotation: 'Annotation'
+                                series: 'Series', workCredit: 'Work author credit', description: 'Description'
                             } %}
                                 <div class="col-12 sm:col-6">
                                     <dt class="text-sm fg-2 fw-normal">{{ label }}</dt>
@@ -191,15 +143,15 @@
                             {% endfor %}
                         </dl>
                         <div class="row g-3 border-top pt-3">
-                            <div class="col-12 sm:col-6">{{ _self.choices('condition', 'Copy condition', draftChoices.conditions, true) }}</div>
-                            <div class="col-12 sm:col-6">{{ _self.field('shelfLocation', 'Shelf location') }}</div>
+                            <div class="col-12 sm:col-6">{{ fields.choices('condition', 'Copy condition', draftChoices.conditions, true) }}</div>
+                            <div class="col-12 sm:col-6">{{ fields.field('shelfLocation', 'Shelf location') }}</div>
                             <div class="col-12">
                                 <label for="book-comment" class="form-label">Copy notes</label>
                                 <textarea id="book-comment" name="comment" class="form-control" rows="2" maxlength="255"></textarea>
                             </div>
                         </div>
                         <p class="alert theme-success mt-3 mb-0" data-book-complete role="status" tabindex="-1" hidden>
-                            Draft preview complete. No catalogue record was saved.
+                            Preview complete. The edition and library copy have not been saved.
                         </p>
                     </div>
                 </section>
@@ -217,7 +169,7 @@
 
         <aside class="col-12 lg:col-4" aria-labelledby="book-preview-title">
             <div class="facility-admin-panel border rounded-4 bg-white">
-                {{ heading.section('book-preview-title', 'Draft preview', 'fa-eye', 'slate', 'Changes stay on this page.') }}
+                {{ heading.section('book-preview-title', 'Draft preview', 'fa-eye', 'slate', 'The edition stays on this page. New catalogue entries are saved separately.') }}
                 <div class="p-3 lg:p-4">
                     <div class="position-relative ratio-4x3 rounded-3 overflow-hidden border bg-1 mb-3">
                         <div class="position-absolute top-0 bottom-0 start-0 end-0" data-cover-placeholder>
@@ -236,6 +188,8 @@
         </aside>
     </div>
 
+    {{ fields.entryDialog(entryForm) }}
+
     <template data-book-row-template="identifiers">
         <div class="input-group" data-added-book-row>
             <select name="identifierTypes" class="form-control" aria-label="Identifier type">
@@ -249,13 +203,8 @@
         </div>
     </template>
     <template data-book-row-template="works">
-        <div class="input-group" data-added-book-row>
-            <div class="position-relative flex-fill">
-                <select name="works" class="form-control" aria-label="Additional work" data-book-picker data-placeholder="Select work"
-                        data-book-lookup="{{ path('app_admin_book_draft_options', {type: 'works'}) }}">
-                    <option value=""></option>
-                </select>
-            </div>
+        <div class="d-flex gap-2 align-items-end" data-added-book-row>
+            <div class="flex-fill">{{ fields.lookup('work', 'Work', 'works', 'work') }}</div>
             <button type="button" class="btn btn-outline theme-danger" data-remove-book-row aria-label="Remove work">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
