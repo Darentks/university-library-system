@@ -49,8 +49,8 @@ final readonly class EditionGroupTableType implements DataTableTypeInterface
             ->add('authors', TextColumn::class, ['label' => 'Authors', 'field' => 'credit.name', 'render' => function ($_, EditionGroup $context) {
                 return $context->authorCreditSet->getCreditString();
             }])
-            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Last updated at', 'format' => 'Y-m-d H:i:s', 'globalSearchable' => false])
-            ->add('createdAt', DateTimeColumn::class, ['label' => 'Initial entry at', 'format' => 'Y-m-d H:i:s', 'globalSearchable' => false])
+            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Updated', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
+            ->add('createdAt', DateTimeColumn::class, ['label' => 'Added', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
             ->createAdapter(FetchJoinORMAdapter::class, [
                 'entity' => EditionGroup::class,
                 'query' => [

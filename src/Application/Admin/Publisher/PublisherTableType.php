@@ -47,8 +47,8 @@ final readonly class PublisherTableType implements DataTableTypeInterface
             }])
             ->add('type', TextColumn::class, ['propertyPath' => '[0].type.label', 'label' => 'Type', 'field' => 'type.label', 'globalSearchable' => false])
             ->add('editionsPublished', NumberColumn::class, ['propertyPath' => '[editionsPublished]', 'label' => 'Published Count', 'field' => 'editionsPublished', 'globalSearchable' => false])
-            ->add('updatedAt', DateTimeColumn::class, ['propertyPath' => '[0].updatedAt', 'label' => 'Last updated at', 'format' => 'Y-m-d H:i:s', 'globalSearchable' => false])
-            ->add('createdAt', DateTimeColumn::class, ['propertyPath' => '[0].createdAt', 'label' => 'Initial entry at', 'format' => 'Y-m-d H:i:s', 'globalSearchable' => false])
+            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Updated', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
+            ->add('createdAt', DateTimeColumn::class, ['label' => 'Added', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
             ->createAdapter(GroupedByORMAdapter::class, [
                 'entity' => Publisher::class,
                 'query' => [

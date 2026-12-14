@@ -46,8 +46,8 @@ final readonly class AuthorTableType implements DataTableTypeInterface
             }])
             ->add('type', TextColumn::class, ['label' => 'Type', 'field' => 'type.label', 'globalSearchable' => false])
             ->add('gender', TextColumn::class, ['label' => 'Gender', 'field' => 'gender.label', 'globalSearchable' => false])
-            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Last updated at', 'format' => 'Y-m-d H:i:s', 'globalSearchable' => false])
-            ->add('createdAt', DateTimeColumn::class, ['label' => 'Initial entry at', 'format' => 'Y-m-d H:i:s', 'globalSearchable' => false])
+            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Updated', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
+            ->add('createdAt', DateTimeColumn::class, ['label' => 'Added', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
             ->createAdapter(ORMAdapter::class, [
                 'entity' => Author::class,
                 'query' => [

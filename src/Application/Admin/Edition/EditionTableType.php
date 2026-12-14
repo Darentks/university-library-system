@@ -59,8 +59,8 @@ final readonly class EditionTableType implements DataTableTypeInterface
             ->add('format', TextColumn::class, ['label' => 'Format', 'field' => 'format.label', 'globalSearchable' => false])
             ->add('pages', NumberColumn::class, ['label' => 'Pages', 'globalSearchable' => false])
             ->add('status', TextColumn::class, ['label' => 'Status', 'field' => 'status.label', 'globalSearchable' => false])
-            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Updated', 'format' => 'd M Y', 'globalSearchable' => false])
-            ->add('createdAt', DateTimeColumn::class, ['label' => 'Added', 'format' => 'd M Y', 'globalSearchable' => false])
+            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Updated', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
+            ->add('createdAt', DateTimeColumn::class, ['label' => 'Added', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
             ->createAdapter(FetchJoinORMAdapter::class, [
                 'entity' => Edition::class,
                 'simple_total_query' => false,

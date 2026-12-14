@@ -55,8 +55,8 @@ final readonly class BookTableType implements DataTableTypeInterface
             ->add('condition', TextColumn::class, ['label' => 'Condition', 'field' => 'condition.label', 'globalSearchable' => false, 'render' => $this->renderCondition(...)])
             ->add('shelfLocation', TextColumn::class, ['label' => 'Location', 'globalSearchable' => false])
             ->add('comment', TextColumn::class, ['label' => 'Notes', 'globalSearchable' => false])
-            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Updated', 'format' => 'd M Y, H:i', 'globalSearchable' => false])
-            ->add('createdAt', DateTimeColumn::class, ['label' => 'Added', 'format' => 'd M Y, H:i', 'globalSearchable' => false])
+            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Updated', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
+            ->add('createdAt', DateTimeColumn::class, ['label' => 'Added', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
             ->createAdapter(ORMAdapter::class, [
                 'entity' => Book::class,
                 'query' => [
