@@ -49,9 +49,10 @@ final readonly class SeriesTableType implements DataTableTypeInterface
                 'query' => [
                     function (QueryBuilder $builder) {
                         $builder
-                            ->select('series', 'aliasSet', 'primary', 'alias', 'count(works.id) AS worksWritten')
+                            ->select('series', 'aliasSet', 'primary', 'alias',
+                                '(select count(work) from App\\Entity\\Book\\Work work where identity(work.partOfSeries) = series) as worksWritten'
+                            )
                             ->from(Series::class, 'series')
-                            ->join('series.works', 'works')
                             ->join('series.aliasSet', 'aliasSet')
                             ->join('aliasSet.primary', 'primary')
                             ->join('primary.alias', 'alias')
