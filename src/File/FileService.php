@@ -33,16 +33,15 @@ final readonly class FileService
             throw new NoSupportedFileStore();
         }
 
-        $identifier = $fileStore->Save($upload);
-        if ($identifier == null) {
-            throw new NoSupportedFileStore();
-        }
-
         $file = new File();
         $file->filename = mb_substr($upload->getClientOriginalName(), 0, 255);
         $file->bytesSize = $upload->getSize() ?: -1;
         $file->mimetype = $upload->getMimeType() ?? $upload->getClientMimeType();
-        $file->path = $identifier;
+        $file->path = $fileStore->Save($upload);
+
+        if ($file->path == null) {
+            throw new NoSupportedFileStore();
+        }
 
         return $file;
     }
