@@ -40,6 +40,7 @@ final class PeopleAlsoBorrowed
 
     /**
 //     * @return array{id: int, title: string, format: ?string, pages: ?int, authors: string, availableCopies: int, coverUrl: ?string, saved: bool}
+     * @return list<array<string, mixed>>
      * @throws \Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface
      * @throws \Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface
      * @throws \Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface
