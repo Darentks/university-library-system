@@ -1,0 +1,39 @@
+<div {{ attributes }}>
+    <button type="button" class="btn-outline btn-sm theme-success" data-bs-toggle="dialog" data-bs-target="#my-loans-dialog"
+            aria-haspopup="dialog" aria-controls="my-loans-dialog">My loans</button>
+
+    <dialog class="dialog dialog-lg dialog-scrollable" id="my-loans-dialog" aria-labelledby="my-loans-title">
+        <div class="dialog-header">
+            <h2 class="dialog-title fs-2xl" id="my-loans-title">My Borrowing History</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+        </div>
+        <div class="dialog-body" tabindex="0">
+            {% if borrows is empty %}
+                <p class="fg-2 mb-0">No borrowing history yet.</p>
+            {% else %}
+                <ul class="list-unstyled mb-0">
+                    {% for borrow in borrows %}
+                        {% set edition = borrow.book.edition %}
+                        {% set status = borrow.status.value %}
+                        <li class="d-flex align-items-start gap-3 border-top py-3">
+                            <div class="flex-shrink-0" style="width: 3.5rem">
+                                <twig:User:BookCover image="{{ covers[edition.id] ?? null }}" />
+                            </div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <h3 class="fs-md fw-semibold text-break mb-0">{{ edition.aliasSet.primaryAlias.name }}</h3>
+                                    <span class="badge-subtle rounded-pill {{ status == 'overdue' ? 'theme-danger' : (status == 'returned' ? 'theme-inverse' : 'theme-success') }}">{{ borrow.status.label }}</span>
+                                </div>
+                                <p class="small fg-2 d-flex flex-wrap gap-3 mb-0">
+                                    <span>Borrowed {{ borrow.borrowedAt|date('d M Y') }}</span>
+                                    <span>Due {{ borrow.dueAt|date('d M Y') }}</span>
+                                    <span>{{ borrow.returnedAt ? 'Returned ' ~ borrow.returnedAt|date('d M Y') : 'Not returned yet' }}</span>
+                                </p>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </dialog>
+</div>
