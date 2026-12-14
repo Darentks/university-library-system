@@ -10,7 +10,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 #[AsTwigComponent]
 final class CatalogueCard
 {
-    /** @var array{id: int, title: string, format: ?string, pages: ?int} */
+    /** @var array{id: int, title: string, format: ?string, pages: ?int, authors: string, availableCopies: int} */
     public array $edition;
     /** @var array{q: ?string, category: ?int} */
     public array $filters;

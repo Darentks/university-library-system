@@ -9,16 +9,13 @@ use App\Application\User\Catalogue;
 use App\Application\User\CatalogueCovers;
 use App\Application\User\SavedBooks;
 use App\Entity\Book;
-use App\Entity\Book\Edition;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
-use function Aws\filter;
 
 #[AsTwigComponent]
 final class PeopleAlsoBorrowed
@@ -32,6 +29,7 @@ final class PeopleAlsoBorrowed
         private readonly UrlGeneratorInterface  $urlGenerator,
         private readonly EntityManagerInterface $entityManager,
         private readonly CatalogueCovers        $coverProvider,
+        private readonly Catalogue              $catalogue,
         private readonly SavedBooks             $savedBooks,
         #[CurrentUser] private readonly ?User   $user,
         #[Autowire(env: 'API_KEY')]
@@ -48,7 +46,8 @@ final class PeopleAlsoBorrowed
      * @throws \Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface
      * @throws \Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface
      */
-    public function getEditions(): array  {
+    public function getEditions(): array
+    {
         $bookIds = $this->entityManager->createQueryBuilder()
             ->select('book.id')
             ->from(Book::class, 'book')
@@ -116,7 +115,9 @@ final class PeopleAlsoBorrowed
             ->getQuery()
             ->getArrayResult();
 
-        $covers = $this->coverProvider->forEditions(array_map(fn ($e) => $e['id'], $editions));
+        $editions = $this->catalogue->withCatalogueMetadata($editions);
+
+        $covers = $this->coverProvider->forEditions(array_map(fn($e) => $e['id'], $editions));
         foreach ($editions as $i => $edition) {
             $editions[$i]['coverUrl'] = $covers[$edition['id']] ?? null;
         }

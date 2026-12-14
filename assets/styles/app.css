@@ -123,6 +123,73 @@ details[open] > .catalogue-category-toggle > .catalogue-category-arrow {
     transform: rotate(90deg);
 }
 
+.borrow-dashboard .borrow-hero {
+    border: 1px solid #b9e2c8;
+    border-radius: 1rem;
+    background: linear-gradient(112deg, #fff9dc 0%, #f4f9ee 48%, #e6f6ec 100%);
+}
+
+.borrow-dashboard .borrow-summary-card {
+    height: 100%;
+    padding: 1.15rem;
+    border: 1px solid #dce4dc;
+    border-top: 3px solid #16834a;
+    border-radius: 0.9rem;
+    background: #fff;
+}
+
+.borrow-dashboard .borrow-summary-card[data-tone="warning"] {
+    border-top-color: #c58b23;
+}
+
+.borrow-dashboard .borrow-summary-card[data-tone="danger"] {
+    border-top-color: #bf4b42;
+}
+
+.borrow-dashboard .borrow-summary-value {
+    font-family: "Lora", Georgia, serif;
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    line-height: 1.15;
+}
+
+.borrow-dashboard .borrow-history-table thead th {
+    padding: 0.85rem 1rem;
+    border-bottom-color: #dce4dc;
+    background: #f4f8f4;
+    color: #55645a;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.borrow-dashboard .borrow-history-table tbody td {
+    padding: 1rem;
+    border-bottom-color: #e8ede8;
+}
+
+.borrow-dashboard .borrow-book-cover {
+    width: 3rem;
+    flex: 0 0 3rem;
+}
+
+.borrow-dashboard .borrow-member-card {
+    border: 1px solid #cde5d5;
+    border-radius: 1rem;
+    background: linear-gradient(145deg, #f1f8f2, #fff);
+}
+
+@media (max-width: 575.98px) {
+    .borrow-dashboard .borrow-summary-card {
+        padding: 0.9rem;
+    }
+
+    .borrow-dashboard .borrow-history-table tbody td {
+        padding: 0.8rem;
+    }
+}
+
 .facility-booking-header {
     background: #f0f5ee;
 }
@@ -347,6 +414,32 @@ main:has(> .admin-facilities) {
     min-width: 0;
 }
 
+#book-draft-form .select2-container--default .select2-selection--single {
+    min-height: 2.4rem;
+    border-color: var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+}
+
+#book-draft-form .select2-selection--single :is(.select2-selection__rendered, .select2-selection__arrow) {
+    line-height: 2.3rem;
+    height: 2.3rem;
+}
+
+#book-draft-form .select2-container--focus .select2-selection--single {
+    outline: 2px solid #26704f;
+    outline-offset: 2px;
+}
+
+#book-draft-form .select2-dropdown {
+    border-color: var(--bs-border-color);
+    box-shadow: 0 .4rem 1rem #203b2e19;
+}
+
+#book-draft-form .select2-results__option--highlighted.select2-results__option--selectable {
+    background: #e5f3e9;
+    color: #18583d;
+}
+
 .admin-facilities {
     --facility-admin-accent: #18583d;
     --facility-admin-border: #e0e7e3;
@@ -429,17 +522,17 @@ main:has(> .admin-facilities) {
     border-color: var(--facility-admin-border) !important;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table) {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #users-table) {
     padding: 0 1rem;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table) > .dt-container > .dt-layout-row:not(.dt-layout-table) {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #users-table) > .dt-container > .dt-layout-row:not(.dt-layout-table) {
     flex-wrap: wrap;
     gap: .65rem 1rem;
     margin-block: .9rem;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table) .dt-layout-end {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #users-table) .dt-layout-end {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -447,33 +540,76 @@ main:has(> .admin-facilities) {
     gap: .6rem;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table) .dt-layout-table > .dt-layout-cell {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #users-table) .dt-layout-table > .dt-layout-cell {
     width: 100%;
     min-width: 0;
     overflow-x: auto;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table) :is(.dt-search input, .dt-length select) {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #users-table) :is(.dt-search input, .dt-length select) {
     border: 1px solid #c8d4ce;
     border-radius: .45rem;
     padding: .36rem .58rem;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table) thead {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #users-table) thead {
     background: #f0f5f2;
     color: #294439;
 }
 
-.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table) :is(th, td) {
+.admin-facilities :is(#facilities-table, #facility-types-table, #bookings-table, #books-table, #users-table) :is(th, td) {
     padding: .67rem .75rem;
 }
 
-.admin-facilities :is(#facilities-table, #bookings-table) tbody tr {
+.admin-facilities :is(#facilities-table, #bookings-table, #books-table, #users-table) tbody tr {
     cursor: pointer;
 }
 
-.admin-facilities :is(#facilities-table, #bookings-table) tbody tr:is(:hover, :focus-within) > * {
+.admin-facilities :is(#facilities-table, #bookings-table, #books-table, #users-table) tbody tr:is(:hover, :focus-within) > * {
     box-shadow: inset 0 0 0 9999px #30734a0e;
+}
+
+#books-table table {
+    font-size: .875rem;
+}
+
+#books-table :is(th, td) {
+    vertical-align: middle;
+}
+
+#books-table tbody td:nth-child(2) {
+    min-width: 15rem;
+    max-width: 30rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+#books-table tbody td:nth-child(6) {
+    max-width: 12rem;
+    overflow-wrap: anywhere;
+}
+
+#books-table tbody td:is(:nth-child(1), :nth-child(5), :nth-child(7), :nth-child(8)) {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#books-table tbody td:nth-child(n+7) {
+    color: var(--facility-admin-muted);
+}
+
+#books-table .facility-admin-status {
+    white-space: nowrap;
+}
+
+#books-table .book-condition-fair {
+    background: #fff1d5;
+    color: #734608;
+}
+
+#books-table .book-condition-poor {
+    background: #fbeaed;
+    color: #962d3e;
 }
 
 .facility-admin-name {
