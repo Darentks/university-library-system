@@ -153,7 +153,9 @@ final class BookController extends AbstractController
     #[Route('/{id}', name: 'app_admin_book', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function details(Book $book, BorrowRepository $borrows): Response
     {
-        $this->checkNotDeleted($book);
+        if ($book->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
 
         return $this->render('admin/book/book.html.twig', [
             'book' => $book,
@@ -164,7 +166,9 @@ final class BookController extends AbstractController
     #[Route('/{id}/edit', name: 'app_admin_book_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Book $book, Request $request, EntityManagerInterface $em): Response
     {
-        $this->checkNotDeleted($book);
+        if ($book->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
 
         return $this->saveCopy($request, $em, $book);
     }
@@ -172,7 +176,10 @@ final class BookController extends AbstractController
     #[Route('/{id}/delete', name: 'app_admin_book_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function delete(Book $book, Request $request, EntityManagerInterface $em, BorrowRepository $borrows): Response
     {
-        $this->checkNotDeleted($book);
+        if ($book->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
         $form = $this->createFormBuilder(null, ['csrf_token_id' => 'delete_book_'.$book->id])
             ->getForm()
             ->handleRequest($request);
@@ -180,7 +187,7 @@ final class BookController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $deleted = $em->wrapInTransaction(function () use ($em, $book, $borrows): bool {
                 $em->refresh($book, LockMode::PESSIMISTIC_WRITE);
-                $this->checkNotDeleted($book);
+
                 if ($borrows->findActiveByBook($book) !== null) {
                     return false;
                 }
@@ -228,7 +235,10 @@ final class BookController extends AbstractController
                         $em->persist($book);
                     } else {
                         $em->refresh($book, LockMode::PESSIMISTIC_WRITE);
-                        $this->checkNotDeleted($book);
+
+                        if ($book->isDeleted()) {
+                            throw $this->createNotFoundException();
+                        }
                     }
                     assert($dto->condition !== null);
                     $book->edition = $edition;
@@ -245,13 +255,6 @@ final class BookController extends AbstractController
         }
 
         return $this->render('admin/book/book_copy_form.html.twig', ['book' => $book, 'form' => $form]);
-    }
-
-    private function checkNotDeleted(Book $book): void
-    {
-        if ($book->isDeleted()) {
-            throw $this->createNotFoundException('Book copy not found.');
-        }
     }
 
     #[Route('/search', name: 'app_admin_book_search', methods: ['GET'], priority: 10)]
