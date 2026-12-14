@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -62,6 +63,20 @@ final class BookEditDto extends AbstractType
                 'required' => false,
                 'attr' => ['rows' => 3, 'maxlength' => 255],
                 'constraints' => [new Assert\Length(max: 255)],
+            ])
+            ->add('images', FileType::class, [
+                'label' => 'Copy images',
+                'mapped' => false,
+                'required' => false,
+                'multiple' => true,
+                'attr' => ['accept' => 'image/png,image/jpeg,image/webp,image/avif'],
+                'help' => 'Choose multiple PNG, JPEG, WebP or AVIF images (up to 8 MB each). Existing images are kept.',
+                'constraints' => [new Assert\All([new Assert\Image(
+                    maxSize: '8M',
+                    mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/avif'],
+                    maxWidth: 8000,
+                    maxHeight: 8000,
+                )])],
             ]);
     }
 

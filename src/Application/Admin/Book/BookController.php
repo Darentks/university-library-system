@@ -8,14 +8,21 @@ use App\Entity\Book;
 use App\Entity\Book\Alias;
 use App\Entity\Book\Edition;
 use App\Entity\Borrow;
+use App\Entity\File;
+use App\File\FileService;
+use App\File\NoSupportedFileStore;
+use App\File\Store\LocalFileStore;
 use App\Repository\BorrowRepository;
 use App\Security\Voter\UserManagementVoter;
+use Closure;
 use DateTime;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Omines\DataTablesBundle\DataTableFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,6 +33,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(UserManagementVoter::ADMIN_AREA_ACCESS)]
 final class BookController extends AbstractController
 {
+    public function __construct(private readonly FileService $fileService)
+    {
+    }
+
     #[Route('', name: 'app_admin_books', methods: ['GET'])]
     public function index(Request $request, DataTableFactory $dataTableFactory): Response
     {
@@ -46,7 +57,6 @@ final class BookController extends AbstractController
     public function create(Request $request, EntityManagerInterface $em): Response
     {
         $book = new Book();
-        $book->imageSet = null;
         $book->shelfLocation = null;
         $book->comment = null;
 
@@ -61,9 +71,13 @@ final class BookController extends AbstractController
         }
 
         $form = $this->createForm(BookEditDto::class, $book)->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($form->isSubmitted() && $form->isValid() && $this->saveWithImages($form, static function (array $images) use ($em, $book): void {
+            foreach ($images as $image) {
+                $book->addImage($image);
+            }
             $em->persist($book);
             $em->flush();
+        })) {
             $this->addFlash('book_success', 'Book copy added.');
 
             return $this->redirectToRoute('app_admin_book', ['id' => $book->id], Response::HTTP_SEE_OTHER);
@@ -73,7 +87,7 @@ final class BookController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_book', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function details(Book $book, BorrowRepository $borrows): Response
+    public function details(Book $book, BorrowRepository $borrows, LocalFileStore $files): Response
     {
         if ($book->isDeleted()) {
             throw $this->createNotFoundException();
@@ -82,11 +96,12 @@ final class BookController extends AbstractController
         return $this->render('admin/book/book.html.twig', [
             'book' => $book,
             'onLoan' => $borrows->findActiveByBook($book) !== null,
+            'images' => $this->imagePreviews($book, $files),
         ]);
     }
 
     #[Route('/{id}/edit', name: 'app_admin_book_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function edit(Book $book, Request $request, EntityManagerInterface $em): Response
+    public function edit(Book $book, Request $request, EntityManagerInterface $em, LocalFileStore $files): Response
     {
         if ($book->isDeleted()) {
             throw $this->createNotFoundException();
@@ -94,8 +109,8 @@ final class BookController extends AbstractController
 
         // Keep form changes separate from the managed copy until its row is locked.
         $form = $this->createForm(BookEditDto::class, clone $book)->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->wrapInTransaction(function () use ($em, $book, $form): void {
+        if ($form->isSubmitted() && $form->isValid() && $this->saveWithImages($form, function (array $images) use ($em, $book, $form): void {
+            $em->wrapInTransaction(function () use ($em, $book, $form, $images): void {
                 $em->refresh($book, LockMode::PESSIMISTIC_WRITE);
 
                 if ($book->isDeleted()) {
@@ -105,13 +120,22 @@ final class BookController extends AbstractController
                 $mapper = $form->getConfig()->getDataMapper();
                 assert(null !== $mapper);
                 $mapper->mapFormsToData($form, $book);
+
+                foreach ($images as $image) {
+                    $book->addImage($image);
+                }
             });
+        })) {
             $this->addFlash('book_success', 'Book copy updated.');
 
             return $this->redirectToRoute('app_admin_book', ['id' => $book->id], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('admin/book/book_new.html.twig', ['book' => $book, 'form' => $form]);
+        return $this->render('admin/book/book_new.html.twig', [
+            'book' => $book,
+            'form' => $form,
+            'images' => $this->imagePreviews($book, $files),
+        ]);
     }
 
     #[Route('/{id}/delete', name: 'app_admin_book_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
@@ -147,6 +171,52 @@ final class BookController extends AbstractController
         }
 
         return $this->render('admin/book/book_copy_delete.html.twig', ['book' => $book, 'form' => $form]);
+    }
+
+    /** @param Closure(list<File>): void $save */
+    private function saveWithImages(FormInterface $form, Closure $save): bool
+    {
+        $images = [];
+        $saved = false;
+        try {
+            try {
+                foreach ($form->get('images')->getData() as $upload) {
+                    $images[] = $this->fileService->Upload($upload);
+                }
+            } catch (FileException|NoSupportedFileStore) {
+                $form->get('images')->addError(new FormError('Could not store the copy images. Select the files and try again.'));
+
+                return false;
+            }
+
+            $save($images);
+            $saved = true;
+
+            return true;
+        } finally {
+            if (!$saved) {
+                foreach ($images as $image) {
+                    $this->fileService->Delete($image);
+                }
+            }
+        }
+    }
+
+    /** @return list<array{url: string, filename: string}> */
+    private function imagePreviews(Book $book, LocalFileStore $files): array
+    {
+        $images = [];
+        foreach ($book->imageSet->files ?? [] as $image) {
+            if (!preg_match('~^local:(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$~D', $image->path)) {
+                continue;
+            }
+            $url = $files->Resolve($image->path);
+            if (null !== $url) {
+                $images[] = ['url' => $url, 'filename' => $image->filename];
+            }
+        }
+
+        return $images;
     }
 
     #[Route('/search', name: 'app_admin_book_search', methods: ['GET'], priority: 10)]
