@@ -26,7 +26,7 @@ final readonly class AttendeeEmailLookup
         foreach (array_chunk($addresses, 100) as $batch) {
             $requestId = bin2hex(random_bytes(16));
             try {
-                $response = $this->client->request('POST', $this->urlGenerator->generate('api_user_management_guest_emails_check'), [
+                $response = $this->client->request('POST', $this->urlGenerator->generate('api_user_management_guest_emails_check', [], UrlGeneratorInterface::ABSOLUTE_URL), [
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $this->apiKey,
