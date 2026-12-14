@@ -50,7 +50,8 @@ final class UserRegistrationDto extends AbstractType
             'attr' => ['autocomplete' => 'new-password'],
         ],
         'first_options' => [
-            'label' => 'New password',
+            'label' => 'Password',
+            'help' => AuthAssert\Password::HINT,
         ],
         'second_options' => [
             'label' => 'Repeat Password',

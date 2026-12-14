@@ -25,6 +25,7 @@ class ChangePasswordDto extends AbstractType
         ],
         'first_options' => [
             'label' => 'New password',
+            'help' => AuthAssert\Password::HINT,
         ],
         'second_options' => [
             'label' => 'Repeat Password',
