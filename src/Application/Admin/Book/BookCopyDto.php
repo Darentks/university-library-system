@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Application\Admin\Book;
 
 use App\Entity\Book\BookCondition;
+use App\Entity\Book\Edition;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Attribute\AsFormType;
 use Symfony\Component\Form\Attribute\FormField;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -18,10 +18,16 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[AsFormType]
 final class BookCopyDto extends AbstractType
 {
-    #[FormField(IntegerType::class, ['label' => 'Edition ID', 'attr' => ['min' => 1]])]
+    #[FormField(EntityType::class, [
+        'class' => Edition::class,
+        'label' => 'Edition',
+        'choice_label' => 'aliasSet.primaryAlias.name',
+        'choice_lazy' => true,
+        'placeholder' => 'Select an edition',
+        'invalid_message' => 'Choose an existing edition from the catalogue.',
+    ], name: 'editionId')]
     #[Assert\NotNull]
-    #[Assert\Positive]
-    public ?int $editionId = null;
+    public ?Edition $edition = null;
 
     #[FormField(EntityType::class, [
         'class' => BookCondition::class,

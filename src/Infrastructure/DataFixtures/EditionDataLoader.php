@@ -17,6 +17,7 @@ final class EditionDataLoader extends Fixture
     #[Override]
     public function load(ObjectManager $manager): void
     {
+        return;
         assert(is_a($manager, EntityManager::class));
         $connection = $manager->getConnection();
 
