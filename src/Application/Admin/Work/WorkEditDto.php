@@ -10,6 +10,7 @@ use App\Entity\Book\Work;
 use App\Entity\Book\Work\WorkType;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
+use Override;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -25,6 +26,7 @@ final class WorkEditDto extends AbstractType
     {
     }
 
+    #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $languageOptions = [
@@ -83,6 +85,7 @@ final class WorkEditDto extends AbstractType
             ]);
     }
 
+    #[Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

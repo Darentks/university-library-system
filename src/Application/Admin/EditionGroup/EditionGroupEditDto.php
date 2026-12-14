@@ -12,6 +12,7 @@ use App\Entity\Book\Edition\EditionGroupType;
 use App\Entity\Book\Language;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
+use Override;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
@@ -23,6 +24,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 /** @extends AbstractType<EditionGroup> */
 final class EditionGroupEditDto extends AbstractType
 {
+    #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('name', TextType::class, [
@@ -89,6 +91,7 @@ final class EditionGroupEditDto extends AbstractType
             ]);
     }
 
+    #[Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

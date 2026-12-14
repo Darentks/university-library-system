@@ -9,6 +9,7 @@ use App\Entity\Book\Series;
 use App\Entity\Book\Work;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
+use Override;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
@@ -20,6 +21,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 /** @extends AbstractType<Series> */
 final class SeriesEditDto extends AbstractType
 {
+    #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $seriesId = ($options['data'] ?? null)?->id;
@@ -66,6 +68,7 @@ final class SeriesEditDto extends AbstractType
             ]);
     }
 
+    #[Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

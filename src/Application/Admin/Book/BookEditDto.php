@@ -9,6 +9,7 @@ use App\Entity\Book\BookCondition;
 use App\Entity\Book\Edition;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
+use Override;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -21,6 +22,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 /** @extends AbstractType<Book> */
 final class BookEditDto extends AbstractType
 {
+    #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -80,6 +82,7 @@ final class BookEditDto extends AbstractType
             ]);
     }
 
+    #[Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefault('data_class', Book::class);

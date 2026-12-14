@@ -11,6 +11,7 @@ use App\Entity\Book\Identifier;
 use App\Entity\Book\IdentifierSet;
 use App\Entity\Book\Language;
 use Doctrine\ORM\EntityManagerInterface;
+use Override;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
@@ -30,6 +31,7 @@ final class AuthorEditDto extends AbstractType
     {
     }
 
+    #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('name', TextType::class, [
@@ -54,7 +56,7 @@ final class AuthorEditDto extends AbstractType
                 'required' => false, 'allow_add' => true, 'allow_delete' => true, 'error_bubbling' => false,
                 'getter' => static fn (Author $author): array => ($author->identifierSet?->identifiers
                     ->map(static fn (Identifier $identifier): array => ['type' => $identifier->type, 'value' => $identifier->value])->getValues()) ?? [],
-                'setter' => static function (Author $author, array $rows): void {},
+                'setter' => static function (Author $_1, array $_2): void {},
             ])
             ->add('type', EntityType::class, [
                 'label' => 'Author type', 'class' => AuthorType::class, 'choice_label' => 'label', 'required' => false,
@@ -117,6 +119,7 @@ final class AuthorEditDto extends AbstractType
         }
     }
 
+    #[Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
