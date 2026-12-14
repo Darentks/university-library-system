@@ -9,6 +9,15 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class GetBorrowUsersBookStatsQuery
 {
+    public const string RECENT_BORROW_COUNT = 'recent_borrow_count';
+    public const string ALL_TIME_BORROW_COUNT = 'all_time_borrow_count';
+    public const string PERCENTAGE_BORROWER = 'percentage_borrower';
+    public const string RECENT_FAVOURITE_BOOK_COUNT = 'recent_favourite_book_count';
+    public const string ALL_TIME_FAVOURITE_BOOK_COUNT = 'all_time_favourite_book_count';
+
+    public const string ASC = 'asc';
+    public const string DESC = 'desc';
+
     /**
      * @param DateTimeImmutable|null $startRange
      * @param DateTimeImmutable|null $endRange
@@ -61,10 +70,9 @@ final readonly class GetBorrowUsersBookStatsQuery
             return null;
         }
 
-        return join(', ', array_map(
-            self::GetOrderColumn(...) |> (fn($a) => $a['column'] . ' ' . $a['direction']),
-            $this->orderBys
-        ));
+        $orders = array_map(self::GetOrderColumn(...), $this->orderBys);
+        $orders = array_map(fn ($a) => $a['column'] . ' ' . $a['direction'], $orders);
+        return join(', ', $orders);
     }
 
     /**
@@ -79,11 +87,11 @@ final readonly class GetBorrowUsersBookStatsQuery
         }
 
         $column = match ($orderBy[0]) {
-            'recent_borrow_count' => 'recent_borrow_count',
-            'all_time_borrow_count' => 'all_time_borrow_count',
-            'percentage_borrower' => 'percentage_borrower',
-            'recent_favourite_book_count' => 'json_value(recent_favourite_book, \'$.count\')',
-            'all_time_favourite_book_count' => 'json_value(all_time_favourite_book, \'$.count\')',
+            self::RECENT_BORROW_COUNT => 'recent_borrow_count',
+            self::ALL_TIME_BORROW_COUNT => 'all_time_borrow_count',
+            self::PERCENTAGE_BORROWER => 'percentage_borrower',
+            self::RECENT_FAVOURITE_BOOK_COUNT => 'json_value(recent_favourite_book, \'$.count\')',
+            self::ALL_TIME_FAVOURITE_BOOK_COUNT => 'json_value(all_time_favourite_book, \'$.count\')',
             default => null
         };
         if ($column == null) {
@@ -91,8 +99,8 @@ final readonly class GetBorrowUsersBookStatsQuery
         }
 
         $direction = match ($orderBy[1]) {
-            'asc' => 'ASC',
-            'desc' => 'DESC',
+            self::ASC => 'ASC',
+            self::DESC => 'DESC',
             default => null
         };
         if ($direction == null) {
