@@ -95,9 +95,12 @@ function initializeEdition() {
                 }
                 rows.append(fragment);
                 initializePickers(row);
-                row.querySelector('input, .select2-selection, select')?.focus();
+                if (event.isTrusted) row.querySelector('input, .select2-selection, select')?.focus();
             }
         }, options);
+        if (collection.hasAttribute('data-start-with-row') && !rows.children.length) {
+            collection.querySelector('[data-add-row]').click();
+        }
     }
     form.addEventListener('input', refresh, options);
     $(form).on('change.edition', 'select, [type="radio"]', refresh);

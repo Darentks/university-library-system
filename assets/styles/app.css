@@ -480,12 +480,17 @@ main:has(> .admin-facilities) {
     white-space: pre-wrap;
 }
 
-[data-edition-form] [data-row] > .row {
+[data-edition-form] .facility-admin-panel:has(.select2-container--open) {
+    position: relative;
+    z-index: 2;
+}
+
+.edition-row-control {
     min-width: 0;
 }
 
-[data-edition-form] [data-rows]:empty {
-    display: none;
+[data-edition-row] [data-remove-row] {
+    flex-shrink: 0;
 }
 
 @media (min-width: 992px) {

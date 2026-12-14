@@ -33,7 +33,7 @@
                         'Edition group': edition.group.aliasSet.primaryAlias.name,
                         'Publisher': edition.publisher.aliasSet.primaryAlias.name ?? null,
                         'Release date': edition.releaseDate ? edition.releaseDate|date('d M Y') : null,
-                        'Title language': edition.aliasSet.primaryAlias.language.label ?? null,
+                        'Edition language': edition.language.label ?? null,
                         'Format': edition.format.label ?? null,
                         'Publication status': edition.status.label ?? null,
                         'Pages': edition.pages,
