@@ -1,11 +1,11 @@
-{% extends '@User/layout.html.twig' %}
+{% extends is_granted('ADMIN_AREA_ACCESS') ? '@Admin/layout.html.twig' : '@User/layout.html.twig' %}
 
 {% block title %}Account settings · ULibrary{% endblock %}
 
 {% block content %}
     {% set twoFactorEnabled = app.user.emailAuthEnabled %}
     {% set reopenTwoFactorDialog = twoFactorEnabled and emailTwoFactorForm.vars.submitted and not emailTwoFactorForm.vars.valid %}
-    <div class="account-page container py-4 lg:py-5">
+    <div class="library-ui account-page container py-4 lg:py-5">
         <div class="row justify-content-center">
             <div class="col-12 xl:col-10">
                 <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom border-subtle-success">
