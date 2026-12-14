@@ -121,7 +121,7 @@ final class EditionController extends AbstractController
     public function new(Request $request, FormFactoryInterface $forms, EditionSave $save): Response
     {
         $edition = EditionEditDto::newEdition();
-        $form = $this->createForm(EditionEditDto::class, $edition)->handleRequest($request);
+        $form = $this->createForm(EditionEditDto::class, $edition, ['require_author' => true])->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid() && $save->save($edition, $form)) {
             return $this->redirectToRoute('app_admin_edition', ['id' => $edition->id], Response::HTTP_SEE_OTHER);
         }

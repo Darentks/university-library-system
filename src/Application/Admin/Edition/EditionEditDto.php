@@ -115,7 +115,7 @@ final class EditionEditDto extends AbstractType
             ])
             ->add('releaseDate', DateType::class, ['widget' => 'single_text', 'input' => 'datetime_immutable', 'required' => false])
             ->add('language', EntityType::class, [
-                'label' => 'Language', 'property_path' => 'aliasSet.primaryAlias.language',
+                'label' => 'Edition language',
                 'class' => Language::class, 'choice_label' => 'label',
                 'required' => false, 'choice_lazy' => true, 'placeholder' => '',
                 'attr' => [
@@ -125,12 +125,14 @@ final class EditionEditDto extends AbstractType
             ])
             ->add('format', EntityType::class, [
                 'class' => EditionFormat::class, 'choice_label' => 'label', 'required' => false, 'placeholder' => '',
+                'attr' => ['data-book-picker' => '', 'data-placeholder' => 'Select a format'],
                 'query_builder' => static fn (EntityRepository $repository): QueryBuilder => $repository
                     ->createQueryBuilder('entry')->orderBy('entry.label', 'ASC'),
             ])
             ->add('status', EntityType::class, [
                 'label' => 'Publication status', 'class' => EditionStatus::class,
                 'choice_label' => 'label', 'required' => false, 'placeholder' => '',
+                'attr' => ['data-book-picker' => '', 'data-placeholder' => 'Select a publication status'],
                 'query_builder' => static fn (EntityRepository $repository): QueryBuilder => $repository
                     ->createQueryBuilder('entry')->orderBy('entry.label', 'ASC'),
             ])
@@ -228,6 +230,9 @@ final class EditionEditDto extends AbstractType
             ])
             ->add('credits', CollectionType::class, [
                 'entry_type' => EditionRowType::class,
+                'empty_data' => [],
+                'error_bubbling' => false,
+                'constraints' => $options['require_author'] ? [new Assert\Count(min: 1, minMessage: 'Add at least one author credit.')] : [],
                 'entry_options' => [
                     'label' => false,
                     'fields' => [
@@ -316,8 +321,10 @@ final class EditionEditDto extends AbstractType
         $resolver->setDefaults([
             'data_class' => Edition::class,
             'csrf_token_id' => 'catalogue_edition',
+            'require_author' => false,
             'empty_data' => static fn (): Edition => self::newEdition(),
         ]);
+        $resolver->setAllowedTypes('require_author', 'bool');
     }
 
     public static function newEdition(): Edition
@@ -415,7 +422,7 @@ final class EditionEditDto extends AbstractType
             $field = $row->get('value');
             $value = $field->getData();
             $type = $row->get('type')->getData();
-            if (!$type->acceptsValue($value)) {
+            if (!$type->validate($value)) {
                 $field->addError(new FormError('Enter a valid '.$type->label.'.'));
                 continue;
             }

@@ -64,8 +64,8 @@ class Edition
     public ?EditionStatus $status = null;
 
     #[ORM\ManyToOne(targetEntity: Language::class, inversedBy: 'editions')]
-    #[ORM\JoinColumn(name: 'status_id', referencedColumnName: 'id', nullable: true)]
-    public ?Language $language;
+    #[ORM\JoinColumn(name: 'language_id', referencedColumnName: 'id', nullable: true)]
+    public ?Language $language = null;
 
     #[ORM\ManyToOne(targetEntity: EditionGroup::class, inversedBy: 'editions')]
     #[ORM\JoinColumn(name: 'group_id', referencedColumnName: 'id', nullable: false)]
