@@ -51,7 +51,14 @@ export function initializePickers(scope) {
             placeholder: select.dataset.placeholder,
             allowClear: true,
             templateSelection: label,
-            templateResult: label,
+            templateResult: (item) => {
+                if (!item.subtitle) return label(item);
+
+                return $('<span>').append(
+                    $('<span>').text(label(item)),
+                    $('<small>').addClass('d-block').text(item.subtitle),
+                );
+            },
             ...(url && { ajax: { url }, dataAdapter: CatalogueOptions }),
         });
     });

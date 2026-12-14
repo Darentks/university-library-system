@@ -44,11 +44,22 @@ final class EditionController extends AbstractController
         $term = trim($query->q);
 
         $choices = $em->createQueryBuilder()
-            ->select('entry.id AS id', 'alias.name AS text')
+            ->select(
+                'entry.id AS id',
+                'alias.name AS text',
+                'entry.disambiguation AS disambiguation',
+                'publisherAlias.name AS publisher',
+                'editionFormat.label AS format',
+            )
             ->from(Edition::class, 'entry')
             ->join('entry.aliasSet', 'aliases')
             ->join('aliases.primary', 'primaryAlias')
             ->join('primaryAlias.alias', 'alias')
+            ->leftJoin('entry.publisher', 'editionPublisher')
+            ->leftJoin('editionPublisher.aliasSet', 'publisherAliases')
+            ->leftJoin('publisherAliases.primary', 'publisherPrimary')
+            ->leftJoin('publisherPrimary.alias', 'publisherAlias')
+            ->leftJoin('entry.format', 'editionFormat')
             ->where('entry.deletedAt IS NULL');
 
         $filter = "alias.name LIKE :term ESCAPE '!'";
@@ -67,7 +78,20 @@ final class EditionController extends AbstractController
             ->getQuery()
             ->getArrayResult();
 
-        return Select2Choice::fromPage($matches);
+        $rows = array_map(static function (array $match): array {
+            $details = array_map(
+                static fn (?string $value): string => trim($value ?? ''),
+                [$match['disambiguation'], $match['publisher'], $match['format']],
+            );
+
+            return [
+                'id' => $match['id'],
+                'text' => $match['text'],
+                'subtitle' => implode(' · ', array_filter($details, static fn (string $value): bool => '' !== $value)),
+            ];
+        }, $matches);
+
+        return Select2Choice::fromPage($rows);
     }
 
     #[Route('/create', name: 'app_admin_edition_create', methods: ['POST'], format: 'json')]
