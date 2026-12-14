@@ -17,6 +17,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -70,7 +71,8 @@ final class ImageController extends AbstractController
         $this->imageLoader->Save($image, $tmpPath, $query->format ?? $format);
 
         $response = new BinaryFileResponse($tmpPath, 200);
-        $response->headers->set('Content-Disposition', "inline; filename=\"$file->filename\"");
+        $response->headers->set('Content-Type', $file->mimetype ?: 'application/octet-stream');
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, $file->filename);
         return $response;
     }
 }
