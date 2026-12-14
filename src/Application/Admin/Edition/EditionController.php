@@ -10,19 +10,14 @@ use App\Application\Select2\Select2Query;
 use App\Application\Admin\Publisher\PublisherEditDto;
 use App\Application\Admin\Work\WorkEditDto;
 use App\Application\User\CatalogueCovers;
-use App\Entity\Book\Alias\AliasSet;
-use App\Entity\Book\Author\AuthorCreditSet;
 use App\Entity\Book\Edition;
-use App\Entity\Book\Edition\EditionAuthorType;
-use App\Entity\Book\Edition\EditionFormat;
-use App\Entity\Book\Edition\EditionStatus;
-use App\Entity\Book\Identifier\EditionIdentifierType;
 use App\Security\Voter\UserManagementVoter;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Omines\DataTablesBundle\DataTableFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -95,21 +90,16 @@ final class EditionController extends AbstractController
     }
 
     #[Route('/create', name: 'app_admin_edition_create', methods: ['POST'], format: 'json')]
-    public function create(Request $request, FormFactoryInterface $forms, EntityManagerInterface $em): JsonResponse
+    public function create(Request $request, FormFactoryInterface $forms, EditionSave $save): JsonResponse
     {
-        $entry = new Edition();
-        $entry->aliasSet = AliasSet::withPrimaryName('');
+        $entry = EditionEditDto::newEdition();
         $form = $forms->createNamed('form', EditionEditDto::class, $entry)->handleRequest($request);
-        if (!$form->isSubmitted() || !$form->isValid()) {
+        if (!$form->isSubmitted() || !$form->isValid() || !$save->save($entry, $form)) {
             return $this->json([
                 'error' => 'Check the submitted fields and try again. If the problem persists, reload the page.',
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $entry->authorCreditSet = new AuthorCreditSet();
-        $entry->authorCreditSet->beginPhrase = '';
-        $em->persist($entry);
-        $em->flush();
 
         return $this->json(['id' => $entry->id, 'label' => $entry->aliasSet->getPrimaryAlias()->name], Response::HTTP_CREATED);
     }
@@ -127,22 +117,53 @@ final class EditionController extends AbstractController
         return $this->render('admin/book/edition/editions.html.twig', ['datatable' => $table]);
     }
 
-    #[Route('/new', name: 'app_admin_edition_new', methods: ['GET'])]
-    public function new(EntityManagerInterface $em, FormFactoryInterface $forms): Response
+    #[Route('/new', name: 'app_admin_edition_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, FormFactoryInterface $forms, EditionSave $save): Response
     {
+        $edition = EditionEditDto::newEdition();
+        $form = $this->createForm(EditionEditDto::class, $edition)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid() && $save->save($edition, $form)) {
+            return $this->redirectToRoute('app_admin_edition', ['id' => $edition->id], Response::HTTP_SEE_OTHER);
+        }
+
         return $this->render('admin/book/edition/edition_new.html.twig', [
-            'entryForms' => [
-                'author' => $forms->createNamed('form', AuthorEditDto::class)->createView(),
-                'publisher' => $forms->createNamed('form', PublisherEditDto::class)->createView(),
-                'work' => $forms->createNamed('form', WorkEditDto::class)->createView(),
-            ],
-            'choices' => [
-                'formats' => $em->getRepository(EditionFormat::class)->findBy([], ['label' => 'ASC']),
-                'statuses' => $em->getRepository(EditionStatus::class)->findBy([], ['label' => 'ASC']),
-                'identifierTypes' => $em->getRepository(EditionIdentifierType::class)->findBy([], ['label' => 'ASC']),
-            ],
-            'roles' => $em->getRepository(EditionAuthorType::class)->findBy([], ['label' => 'ASC']),
+            'form' => $form,
+            'entryForms' => $this->entryForms($forms),
+            'editing' => false,
+            'cover' => null,
         ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_admin_edition_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Edition $edition, Request $request, FormFactoryInterface $forms, EditionSave $save, CatalogueCovers $covers): Response
+    {
+        if ($edition->isDeleted() || null === $edition->id) {
+            throw $this->createNotFoundException();
+        }
+
+        $cover = $covers->forEditions([$edition->id])[$edition->id] ?? null;
+        $form = $this->createForm(EditionEditDto::class, $edition)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid() && $save->save($edition, $form)) {
+            return $this->redirectToRoute('app_admin_edition', ['id' => $edition->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/edition/edition_new.html.twig', [
+            'form' => $form,
+            'entryForms' => $this->entryForms($forms),
+            'editing' => true,
+            'editionId' => $edition->id,
+            'cover' => $cover,
+        ]);
+    }
+
+    /** @return array<string, FormView> */
+    private function entryForms(FormFactoryInterface $forms): array
+    {
+        return [
+            'author' => $forms->createNamed('form', AuthorEditDto::class)->createView(),
+            'publisher' => $forms->createNamed('form', PublisherEditDto::class)->createView(),
+            'work' => $forms->createNamed('form', WorkEditDto::class)->createView(),
+        ];
     }
 
     #[Route('/{id}', name: 'app_admin_edition', requirements: ['id' => '\d+'], methods: ['GET'])]

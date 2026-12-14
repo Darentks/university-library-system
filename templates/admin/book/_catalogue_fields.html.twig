@@ -50,7 +50,7 @@
         <template data-entry-form="{{ entity }}">
             {{ form_start(entryForm, {action: path('app_admin_' ~ entity ~ '_create'), attr: {class: 'p-4', 'data-turbo': 'false'}}) }}
                 <h2 class="h5 fw-semibold mb-2" id="entry-title">Create catalogue entry</h2>
-                <p class="small fg-2">This entry will stay in the catalogue even if you cancel the edition draft.</p>
+                <p class="small fg-2">This entry is saved separately and will stay in the catalogue even if you cancel the edition form.</p>
                 {{ form_widget(entryForm) }}
                 <p class="small text-danger" role="alert" data-entry-error hidden></p>
                 <div class="d-flex justify-content-end flex-wrap gap-2">

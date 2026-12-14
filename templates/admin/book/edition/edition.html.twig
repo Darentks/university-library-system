@@ -14,9 +14,12 @@
                 {% if edition.disambiguation %}<p class="mb-1">{{ edition.disambiguation }}</p>{% endif %}
                 <p class="mb-0">{{ edition.authorCreditSet.creditString ?: 'No author listed' }}</p>
             </div>
-            <a class="btn btn-solid theme-success" href="{{ path('app_admin_book_create', {edition: edition.id}) }}">
-                <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add copy
-            </a>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-outline theme-inverse" href="{{ path('app_admin_edition_edit', {id: edition.id}) }}">Edit edition</a>
+                <a class="btn btn-solid theme-success" href="{{ path('app_admin_book_create', {edition: edition.id}) }}">
+                    <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add copy
+                </a>
+            </div>
         </header>
         <div class="row g-4 align-items-start">
             <div class="col-12 lg:col-8">

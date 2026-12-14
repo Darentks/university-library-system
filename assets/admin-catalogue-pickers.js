@@ -76,9 +76,11 @@ export function initializeEntryDialog(draft, options) {
         if (!template) return;
         select = document.getElementById(button.parentElement.querySelector('label').htmlFor);
         $(select).select2('close');
+        $(content).find('.select2-hidden-accessible').select2('destroy');
         content.replaceChildren(template.content.cloneNode(true));
         dialog.querySelector('h2').textContent = 'Create ' + button.dataset.createEntry;
         dialog.showModal();
+        initializePickers(content);
     }, options);
     dialog.addEventListener('click', (event) => {
         if (event.target.closest('[data-close-entry]')) dialog.close();
