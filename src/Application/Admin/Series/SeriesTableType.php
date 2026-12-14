@@ -53,6 +53,7 @@ final readonly class SeriesTableType implements DataTableTypeInterface
                                 '(select count(work) from App\\Entity\\Book\\Work work where identity(work.partOfSeries) = series) as worksWritten'
                             )
                             ->from(Series::class, 'series')
+                            ->andWhere('series.deletedAt IS NULL')
                             ->join('series.aliasSet', 'aliasSet')
                             ->join('aliasSet.primary', 'primary')
                             ->join('primary.alias', 'alias')

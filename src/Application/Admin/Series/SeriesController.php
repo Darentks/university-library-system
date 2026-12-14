@@ -85,8 +85,76 @@ final class SeriesController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_series', requirements: ['id' => '\d+'])]
-    public function details(): Response
+    public function details(Series $series): Response
     {
-        return $this->render('admin/book/series/series.html.twig');
+        if ($series->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('admin/book/series/series.html.twig', ['record' => $series]);
+    }
+
+    #[Route('/new', name: 'app_admin_series_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $em): Response
+    {
+        $series = new Series();
+        $series->aliasSet = AliasSet::withPrimaryName('');
+        $form = $this->createForm(SeriesEditDto::class, $series)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($series);
+            $em->flush();
+
+            return $this->redirectToRoute('app_admin_series', ['id' => $series->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_form.html.twig', [
+            'pageTitle' => 'Add series',
+            'backUrl' => $this->generateUrl('app_admin_seriess'),
+            'editing' => false, 'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_admin_series_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Series $series, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($series->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createForm(SeriesEditDto::class, $series)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            return $this->redirectToRoute('app_admin_series', ['id' => $series->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_form.html.twig', [
+            'pageTitle' => 'Edit series',
+            'backUrl' => $this->generateUrl('app_admin_series', ['id' => $series->id]),
+            'editing' => true, 'form' => $form, 'record' => $series,
+        ]);
+    }
+
+    #[Route('/{id}/delete', name: 'app_admin_series_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function delete(Series $series, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($series->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createFormBuilder(null, ['csrf_token_id' => 'delete_series_'.$series->id])
+            ->getForm()->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $series->setDeletedAt(new \DateTime());
+            $em->flush();
+            $this->addFlash('catalogue_success', 'Series removed.');
+
+            return $this->redirectToRoute('app_admin_seriess', status: Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_delete.html.twig', [
+            'record' => $series, 'recordLabel' => 'series',
+            'detailsRoute' => 'app_admin_series', 'form' => $form,
+        ]);
     }
 }

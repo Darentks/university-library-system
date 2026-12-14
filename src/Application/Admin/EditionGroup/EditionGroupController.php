@@ -59,6 +59,8 @@ final class EditionGroupController extends AbstractController
     {
         $entry = new EditionGroup();
         $entry->aliasSet = AliasSet::withPrimaryName('');
+        $entry->authorCreditSet = new AuthorCreditSet();
+        $entry->authorCreditSet->beginPhrase = '';
         $form = $forms->createNamed('form', EditionGroupEditDto::class, $entry)->handleRequest($request);
         if (!$form->isSubmitted() || !$form->isValid()) {
             return $this->json([
@@ -66,8 +68,6 @@ final class EditionGroupController extends AbstractController
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $entry->authorCreditSet = new AuthorCreditSet();
-        $entry->authorCreditSet->beginPhrase = '';
         $em->persist($entry);
         $em->flush();
 
@@ -88,8 +88,78 @@ final class EditionGroupController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_edition_group', requirements: ['id' => '\d+'])]
-    public function details(): Response
+    public function details(EditionGroup $editionGroup): Response
     {
-        return $this->render('admin/book/edition_group/edition_group.html.twig');
+        if ($editionGroup->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('admin/book/edition_group/edition_group.html.twig', ['record' => $editionGroup]);
+    }
+
+    #[Route('/new', name: 'app_admin_edition_group_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $em): Response
+    {
+        $group = new EditionGroup();
+        $group->aliasSet = AliasSet::withPrimaryName('');
+        $group->authorCreditSet = new AuthorCreditSet();
+        $group->authorCreditSet->beginPhrase = '';
+        $form = $this->createForm(EditionGroupEditDto::class, $group)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($group);
+            $em->flush();
+
+            return $this->redirectToRoute('app_admin_edition_group', ['id' => $group->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_form.html.twig', [
+            'pageTitle' => 'Add edition group',
+            'backUrl' => $this->generateUrl('app_admin_edition_groups'),
+            'editing' => false, 'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_admin_edition_group_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(EditionGroup $editionGroup, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($editionGroup->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createForm(EditionGroupEditDto::class, $editionGroup)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            return $this->redirectToRoute('app_admin_edition_group', ['id' => $editionGroup->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_form.html.twig', [
+            'pageTitle' => 'Edit edition group',
+            'backUrl' => $this->generateUrl('app_admin_edition_group', ['id' => $editionGroup->id]),
+            'editing' => true, 'form' => $form, 'record' => $editionGroup,
+        ]);
+    }
+
+    #[Route('/{id}/delete', name: 'app_admin_edition_group_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function delete(EditionGroup $editionGroup, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($editionGroup->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createFormBuilder(null, ['csrf_token_id' => 'delete_edition_group_'.$editionGroup->id])
+            ->getForm()->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $editionGroup->setDeletedAt(new \DateTime());
+            $em->flush();
+            $this->addFlash('catalogue_success', 'Edition group removed.');
+
+            return $this->redirectToRoute('app_admin_edition_groups', status: Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_delete.html.twig', [
+            'record' => $editionGroup, 'recordLabel' => 'edition group',
+            'detailsRoute' => 'app_admin_edition_group', 'form' => $form,
+        ]);
     }
 }

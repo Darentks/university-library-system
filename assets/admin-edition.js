@@ -1,5 +1,5 @@
 import $ from 'jquery';
-import { initializePickers, initializeEntryDialog } from './admin-catalogue-pickers.js';
+import { initializePickers, initializeEntryDialog, initializeCatalogueForms, disposeCatalogueForms } from './admin-catalogue-pickers.js';
 
 let current;
 
@@ -108,5 +108,8 @@ function initializeEdition() {
 }
 
 document.addEventListener('turbo:load', initializeEdition);
+document.addEventListener('turbo:load', initializeCatalogueForms);
 document.addEventListener('turbo:before-cache', () => current?.dispose());
+document.addEventListener('turbo:before-cache', disposeCatalogueForms);
 initializeEdition();
+initializeCatalogueForms();

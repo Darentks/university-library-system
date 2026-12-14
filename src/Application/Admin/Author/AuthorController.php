@@ -85,8 +85,76 @@ final class AuthorController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_author', requirements: ['id' => '\d+'])]
-    public function details(): Response
+    public function details(Author $author): Response
     {
-        return $this->render('admin/book/author/author.html.twig');
+        if ($author->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('admin/book/author/author.html.twig', ['record' => $author]);
+    }
+
+    #[Route('/new', name: 'app_admin_author_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $em): Response
+    {
+        $author = new Author();
+        $author->aliasSet = AliasSet::withPrimaryName('');
+        $form = $this->createForm(AuthorEditDto::class, $author)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($author);
+            $em->flush();
+
+            return $this->redirectToRoute('app_admin_author', ['id' => $author->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_form.html.twig', [
+            'pageTitle' => 'Add author',
+            'backUrl' => $this->generateUrl('app_admin_authors'),
+            'editing' => false, 'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_admin_author_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Author $author, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($author->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createForm(AuthorEditDto::class, $author)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            return $this->redirectToRoute('app_admin_author', ['id' => $author->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_form.html.twig', [
+            'pageTitle' => 'Edit author',
+            'backUrl' => $this->generateUrl('app_admin_author', ['id' => $author->id]),
+            'editing' => true, 'form' => $form, 'record' => $author,
+        ]);
+    }
+
+    #[Route('/{id}/delete', name: 'app_admin_author_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function delete(Author $author, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($author->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createFormBuilder(null, ['csrf_token_id' => 'delete_author_'.$author->id])
+            ->getForm()->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $author->setDeletedAt(new \DateTime());
+            $em->flush();
+            $this->addFlash('catalogue_success', 'Author removed.');
+
+            return $this->redirectToRoute('app_admin_authors', status: Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_delete.html.twig', [
+            'record' => $author, 'recordLabel' => 'author',
+            'detailsRoute' => 'app_admin_author', 'form' => $form,
+        ]);
     }
 }

@@ -56,6 +56,7 @@ final readonly class WorkTableType implements DataTableTypeInterface
                         $builder
                             ->select('work', 'type', 'language', 'aliasSet', 'primary', 'alias', 'series', 'seriesAliasSet', 'seriesPrimary', 'seriesAlias')
                             ->from(Work::class, 'work')
+                            ->andWhere('work.deletedAt IS NULL')
                             ->leftJoin('work.type', 'type')
                             ->leftJoin('work.language', 'language')
                             ->join('work.aliasSet', 'aliasSet')

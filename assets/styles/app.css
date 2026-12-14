@@ -462,9 +462,15 @@ main:has(> .admin-facilities) {
 
 .admin-facilities [data-entry-dialog] {
     width: min(27rem, 94vw);
+    overflow: visible;
     background: white;
     color: inherit;
     box-shadow: 0 1rem 3rem #102d2233;
+}
+
+.admin-facilities [data-entry-content] {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
 }
 
 .admin-facilities [data-edition-review] {

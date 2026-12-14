@@ -85,8 +85,76 @@ final class PublisherController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_publisher', requirements: ['id' => '\d+'])]
-    public function details(): Response
+    public function details(Publisher $publisher): Response
     {
-        return $this->render('admin/book/publisher/publisher.html.twig');
+        if ($publisher->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('admin/book/publisher/publisher.html.twig', ['record' => $publisher]);
+    }
+
+    #[Route('/new', name: 'app_admin_publisher_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $em): Response
+    {
+        $publisher = new Publisher();
+        $publisher->aliasSet = AliasSet::withPrimaryName('');
+        $form = $this->createForm(PublisherEditDto::class, $publisher)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($publisher);
+            $em->flush();
+
+            return $this->redirectToRoute('app_admin_publisher', ['id' => $publisher->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_form.html.twig', [
+            'pageTitle' => 'Add publisher',
+            'backUrl' => $this->generateUrl('app_admin_publishers'),
+            'editing' => false, 'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_admin_publisher_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Publisher $publisher, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($publisher->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createForm(PublisherEditDto::class, $publisher)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            return $this->redirectToRoute('app_admin_publisher', ['id' => $publisher->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_form.html.twig', [
+            'pageTitle' => 'Edit publisher',
+            'backUrl' => $this->generateUrl('app_admin_publisher', ['id' => $publisher->id]),
+            'editing' => true, 'form' => $form, 'record' => $publisher,
+        ]);
+    }
+
+    #[Route('/{id}/delete', name: 'app_admin_publisher_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function delete(Publisher $publisher, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($publisher->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createFormBuilder(null, ['csrf_token_id' => 'delete_publisher_'.$publisher->id])
+            ->getForm()->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $publisher->setDeletedAt(new \DateTime());
+            $em->flush();
+            $this->addFlash('catalogue_success', 'Publisher removed.');
+
+            return $this->redirectToRoute('app_admin_publishers', status: Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_delete.html.twig', [
+            'record' => $publisher, 'recordLabel' => 'publisher',
+            'detailsRoute' => 'app_admin_publisher', 'form' => $form,
+        ]);
     }
 }

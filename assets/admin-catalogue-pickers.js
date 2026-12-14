@@ -46,7 +46,7 @@ export function initializePickers(scope) {
         const label = (item) => item.id && select.hasAttribute('data-show-id')
             ? item.text + ' (#' + item.id + ')' : item.text;
         $(select).select2({
-            dropdownParent: $(select.parentElement),
+            dropdownParent: $(select.closest('[data-entry-dialog]') ?? select.parentElement),
             width: '100%',
             placeholder: select.dataset.placeholder,
             allowClear: true,
@@ -62,6 +62,53 @@ export function initializePickers(scope) {
             ...(url && { ajax: { url }, dataAdapter: CatalogueOptions }),
         });
     });
+}
+
+function initializeCatalogueRows(form, options) {
+    for (const collection of form.querySelectorAll('[data-catalogue-collection]')) {
+        const rows = collection.querySelector('[data-catalogue-rows]');
+        const template = collection.querySelector('template');
+        let next = Math.max(-1, ...Array.from(rows.children, (row) => Number(row.dataset.catalogueRow))) + 1;
+        collection.addEventListener('click', (event) => {
+            if (event.target.closest('[data-catalogue-remove]')) {
+                const row = event.target.closest('[data-catalogue-row]');
+                $(row).find('.select2-hidden-accessible').select2('destroy');
+                row.remove();
+            } else if (event.target.closest('[data-catalogue-add]')) {
+                const fragment = template.content.cloneNode(true);
+                const row = fragment.firstElementChild;
+                const index = String(next++);
+                for (const element of [row, ...row.querySelectorAll('*')]) {
+                    for (const {name, value} of [...element.attributes]) {
+                        if (value.includes('__name__')) element.setAttribute(name, value.replaceAll('__name__', index));
+                    }
+                }
+                rows.append(fragment);
+                initializePickers(row);
+                row.querySelector('input, .select2-selection, select:not(.select2-hidden-accessible)')?.focus();
+            }
+        }, options);
+    }
+}
+
+const catalogueForms = new Map();
+
+export function initializeCatalogueForms() {
+    document.querySelectorAll('[data-catalogue-form]').forEach((form) => {
+        if (catalogueForms.has(form)) return;
+        const controller = new AbortController();
+        catalogueForms.set(form, controller);
+        initializePickers(form);
+        initializeCatalogueRows(form, {signal: controller.signal});
+    });
+}
+
+export function disposeCatalogueForms() {
+    for (const [form, controller] of catalogueForms) {
+        controller.abort();
+        $(form).find('.select2-hidden-accessible').select2('destroy');
+    }
+    catalogueForms.clear();
 }
 
 export function initializeEntryDialog(draft, options) {
@@ -81,6 +128,7 @@ export function initializeEntryDialog(draft, options) {
         dialog.querySelector('h2').textContent = 'Create ' + button.dataset.createEntry;
         dialog.showModal();
         initializePickers(content);
+        initializeCatalogueRows(content, options);
     }, options);
     dialog.addEventListener('click', (event) => {
         if (event.target.closest('[data-close-entry]')) dialog.close();

@@ -85,8 +85,79 @@ final class WorkController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_work', requirements: ['id' => '\d+'])]
-    public function details(): Response
+    public function details(Work $work): Response
     {
-        return $this->render('admin/book/works/work.html.twig');
+        if ($work->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('admin/book/works/work.html.twig', ['record' => $work]);
+    }
+
+    #[Route('/new', name: 'app_admin_work_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $em): Response
+    {
+        $work = new Work();
+        $work->aliasSet = AliasSet::withPrimaryName('');
+        $form = $this->createForm(WorkEditDto::class, $work)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($work);
+            $em->flush();
+
+            return $this->redirectToRoute('app_admin_work', ['id' => $work->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_form.html.twig', [
+            'pageTitle' => 'Add work',
+            'backUrl' => $this->generateUrl('app_admin_works'),
+            'editing' => false,
+            'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'app_admin_work_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Work $work, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($work->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createForm(WorkEditDto::class, $work)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            return $this->redirectToRoute('app_admin_work', ['id' => $work->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_form.html.twig', [
+            'pageTitle' => 'Edit work',
+            'backUrl' => $this->generateUrl('app_admin_work', ['id' => $work->id]),
+            'editing' => true,
+            'form' => $form,
+            'record' => $work,
+        ]);
+    }
+
+    #[Route('/{id}/delete', name: 'app_admin_work_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function delete(Work $work, Request $request, EntityManagerInterface $em): Response
+    {
+        if ($work->isDeleted()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createFormBuilder(null, ['csrf_token_id' => 'delete_work_'.$work->id])
+            ->getForm()->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $work->setDeletedAt(new \DateTime());
+            $em->flush();
+            $this->addFlash('catalogue_success', 'Work removed.');
+
+            return $this->redirectToRoute('app_admin_works', status: Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/_catalogue_delete.html.twig', [
+            'record' => $work, 'recordLabel' => 'work',
+            'detailsRoute' => 'app_admin_work', 'form' => $form,
+        ]);
     }
 }

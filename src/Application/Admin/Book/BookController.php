@@ -53,8 +53,8 @@ final class BookController extends AbstractController
         ]);
     }
 
-    #[Route('/new', name: 'app_admin_book_create', methods: ['GET', 'POST'])]
-    public function create(Request $request, EntityManagerInterface $em): Response
+    #[Route('/new', name: 'app_admin_book_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $em): Response
     {
         $book = new Book();
         $book->shelfLocation = null;

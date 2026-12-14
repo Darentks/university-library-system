@@ -43,15 +43,16 @@
 {% endmacro %}
 
 {% macro entryDialog(entryForms) %}
+    {% import '@Admin/book/_catalogue_edit_fields.html.twig' as editFields %}
     <dialog data-entry-dialog class="border rounded-4 p-0" aria-labelledby="entry-title">
         <div data-entry-content></div>
     </dialog>
     {% for entity, entryForm in entryForms %}
         <template data-entry-form="{{ entity }}">
-            {{ form_start(entryForm, {action: path('app_admin_' ~ entity ~ '_create'), attr: {class: 'p-4', 'data-turbo': 'false'}}) }}
+            {{ form_start(entryForm, {action: path('app_admin_' ~ entity ~ '_create'), attr: {class: 'book-picker-form p-4', 'data-turbo': 'false'}}) }}
                 <h2 class="h5 fw-semibold mb-2" id="entry-title">Create catalogue entry</h2>
                 <p class="small fg-2">This entry is saved separately and will stay in the catalogue even if you cancel the edition form.</p>
-                {{ form_widget(entryForm) }}
+                {{ editFields.render(entryForm) }}
                 <p class="small text-danger" role="alert" data-entry-error hidden></p>
                 <div class="d-flex justify-content-end flex-wrap gap-2">
                     <button type="button" class="btn btn-outline theme-inverse" data-close-entry>Cancel</button>

@@ -5,6 +5,9 @@
 
 {% block content %}
     <div class="admin-facilities">
+        {% for message in app.flashes('catalogue_success') %}
+            <p class="alert theme-success" role="status">{{ message }}</p>
+        {% endfor %}
         <nav class="d-flex align-items-center gap-2 fg-2 small mb-3" aria-label="Breadcrumb">
             <a href="{{ path('app_admin_home') }}" class="fg-2">Administration</a>
             <span aria-hidden="true">›</span>
