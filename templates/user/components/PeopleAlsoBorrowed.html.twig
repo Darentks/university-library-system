@@ -1,8 +1,8 @@
 {% set editions = this.editions %}
 
 {% if editions %}
-    <section aria-labelledby="similar-books">
-        <twig:User:PanelHeading id="similar-books">People like you also like</twig:User:PanelHeading>
+    <section aria-labelledby="people-also-liked">
+        <twig:User:PanelHeading id="people-also-liked">People like you also like</twig:User:PanelHeading>
 
         <div class="catalogue-grid">
             {% for edition in editions %}
