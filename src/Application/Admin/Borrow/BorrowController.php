@@ -219,7 +219,7 @@ final class BorrowController extends AbstractController
             $results[$i]['all_time_favourite_book'] = json_decode($result['all_time_favourite_book'], associative: true);
         }
 
-        return new JsonResponse($results);
+        return $this->json($results);
     }
 
     #[Route(
