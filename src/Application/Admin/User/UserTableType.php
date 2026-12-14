@@ -44,8 +44,10 @@ final readonly class UserTableType implements DataTableTypeInterface
             ->add('email', TextColumn::class, ['label' => 'Email'])
             ->add('emailVerified', BoolColumn::class, [
                 'label' => 'Email verified',
-                'trueValue' => 'Verified',
-                'falseValue' => 'Unverified',
+                // Search compares these with lowercase text, so capitalize them only for display.
+                'trueValue' => UserTableFilters::EMAIL_VERIFIED,
+                'falseValue' => UserTableFilters::EMAIL_UNVERIFIED,
+                'render' => static fn (string $value): string => ucfirst($value),
             ])
             ->add('roles', TextColumn::class, [
                 'label' => 'Roles',
@@ -98,6 +100,10 @@ final readonly class UserTableType implements DataTableTypeInterface
                             UserTableFilters::STATUS_ACTIVE => $builder->andWhere('user.deletedAt IS NULL'),
                             default => null,
                         };
+                        if ($filters->email !== '') {
+                            $builder->andWhere('user.emailVerified = :emailVerified')
+                                ->setParameter('emailVerified', $filters->email === UserTableFilters::EMAIL_VERIFIED);
+                        }
                     },
                     new SearchCriteriaProvider(),
                 ],

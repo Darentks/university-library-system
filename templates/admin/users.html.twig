@@ -63,6 +63,15 @@
                         {% endfor %}
                     </select>
                 </div>
+                <div>
+                    <label class="form-label" for="filter-email">Email</label>
+                    <select class="form-control" id="filter-email" name="email">
+                        <option value="">All emails</option>
+                        {% for value, label in {verified: 'Verified', unverified: 'Unverified'} %}
+                            <option value="{{ value }}"{% if filters.email == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
                 <button type="submit" class="btn btn-solid theme-success">Filter</button>
                 <a class="btn btn-outline theme-secondary" href="{{ path('app_admin_users') }}">Clear</a>
             </form>
