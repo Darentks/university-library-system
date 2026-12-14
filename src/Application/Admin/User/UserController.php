@@ -79,7 +79,12 @@ final class UserController extends AbstractController
             ->add('email', EmailType::class, [
                 'mapped' => false,
                 'data' => $previousEmail,
-                'constraints' => [new Assert\NotBlank(), new Assert\Email(), new Assert\Length(max: 254)],
+                'constraints' => [
+                    new Assert\NotBlank(),
+                    // The mailer refuses some addresses the default check allows, such as "a..b@example.com".
+                    new Assert\Sequentially([new Assert\Email(), new Assert\Email(mode: Assert\Email::VALIDATION_MODE_STRICT)]),
+                    new Assert\Length(max: 254),
+                ],
                 'help' => 'Changing the email marks it as unverified. The account holder can request a verification link after signing in.',
             ]);
         $form->handleRequest($request);
