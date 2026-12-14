@@ -3,9 +3,9 @@
 {% import '@Admin/book/_catalogue_fields.html.twig' as fields %}
 
 {% block title %}Add edition · ULibrary{% endblock %}
-{% block javascripts %}
-    {{ parent() }}
-    <script type="module" src="{{ asset('admin-edition.js') }}"></script>
+
+{% block importmap %}
+    {{ importmap(['app', 'admin_edition']) }}
 {% endblock %}
 
 {% macro add(kind, label) %}
@@ -31,8 +31,7 @@
                 <section class="facility-admin-panel bg-white border rounded-4 mb-4" aria-labelledby="edition-identity">
                     {{ heading.section('edition-identity', 'Title and identifiers', 'fa-book-open', 'green') }}
                     <div class="row g-3 p-3 lg:p-4">
-                        <div class="col-12">{{ fields.field('title', 'Edition title', 'text', true) }}</div>
-                        <div class="col-12 sm:col-6">{{ fields.lookup('titleLanguage', 'Title language', 'languages') }}</div>
+                        <div class="col-12 sm:col-6">{{ fields.field('title', 'Edition title', 'text', true) }}</div>
                         <div class="col-12 sm:col-6">{{ fields.field('disambiguation', 'Disambiguation') }}</div>
                         <div class="col-12 sm:col-6">{{ fields.field('isbn', 'ISBN') }}</div>
                         <div class="col-12 sm:col-6">
@@ -50,8 +49,8 @@
                     {{ heading.section('edition-credits', 'Credits and edition group', 'fa-layer-group', 'blue') }}
                     <div class="p-3 lg:p-4">
                         <div class="row g-3">
-                            <div class="col-12 sm:col-6">{{ fields.lookup('author', 'Author credit', 'authors', 'author') }}</div>
-                            <div class="col-12 sm:col-6">{{ fields.lookup('publisher', 'Publisher', 'publishers', 'publisher') }}</div>
+                            <div class="col-12 sm:col-6">{{ fields.lookup('author', 'Author credit', 'author', 'author') }}</div>
+                            <div class="col-12 sm:col-6">{{ fields.lookup('publisher', 'Publisher', 'publisher', 'publisher') }}</div>
                         </div>
                         <div data-rows="credits"></div>
                         <div class="mt-3">{{ _self.add('credit', 'Add author credit') }}</div>
@@ -65,7 +64,7 @@
                                 {{ fields.field('newGroup', 'New group name') }}
                                 <div class="form-text">Leave blank to use the edition title.</div>
                             </div>
-                            <div class="mt-3" data-group="existing" hidden>{{ fields.lookup('existingGroup', 'Existing group', 'groups') }}</div>
+                            <div class="mt-3" data-group="existing" hidden>{{ fields.lookup('existingGroup', 'Existing group', 'edition_group') }}</div>
                         </fieldset>
                     </div>
                 </section>
@@ -73,7 +72,7 @@
                     {{ heading.section('edition-publication', 'Publication and dimensions', 'fa-ruler-combined', 'green') }}
                     <div class="row g-3 p-3 lg:p-4">
                         <div class="col-12 sm:col-6">{{ fields.field('releaseDate', 'Release date', 'date') }}</div>
-                        <div class="col-12 sm:col-6">{{ fields.lookup('language', 'Edition language', 'languages') }}</div>
+                        <div class="col-12 sm:col-6">{{ fields.lookup('language', 'Edition language', 'language') }}</div>
                         <div class="col-12 sm:col-6">{{ fields.choices('format', 'Format', choices.formats) }}</div>
                         <div class="col-12 sm:col-6">{{ fields.choices('status', 'Publication status', choices.statuses) }}</div>
                         <div class="col-6">{{ fields.number('pages', 'Page count', 'pages') }}</div>
@@ -117,7 +116,7 @@
                 </section>
             </aside>
         </div>
-        {{ fields.entryDialog(entryForm) }}
+        {{ fields.entryDialog(entryForms) }}
         <dialog class="border rounded-4 p-4" data-edition-review aria-labelledby="review-heading">
             <h2 class="h4" id="review-heading">Review edition</h2>
             <p class="fg-2 small">Preview only. This edition has not been saved.</p>
@@ -130,16 +129,16 @@
                     <div class="row g-2 flex-fill">
                         {% if kind == 'alias' %}
                             <div class="col-12 sm:col-6">{{ fields.field('alias', 'Alternative title', 'text', true) }}</div>
-                            <div class="col-12 sm:col-6">{{ fields.lookup('aliasLanguage', 'Alias language', 'languages') }}</div>
+                            <div class="col-12 sm:col-6">{{ fields.lookup('aliasLanguage', 'Alias language', 'language') }}</div>
                         {% elseif kind == 'identifier' %}
                             <div class="col-12 sm:col-6">{{ fields.choices('identifierType', 'Identifier type', choices.identifierTypes, true) }}</div>
                             <div class="col-12 sm:col-6">{{ fields.field('identifier', 'Identifier value', 'text', true) }}</div>
                         {% elseif kind == 'credit' %}
-                            <div class="col-12">{{ fields.lookup('credit', 'Additional author', 'authors', 'author') }}</div>
+                            <div class="col-12">{{ fields.lookup('credit', 'Additional author', 'author', 'author') }}</div>
                         {% elseif kind == 'work' %}
-                            <div class="col-12">{{ fields.lookup('work', 'Work', 'works', 'work') }}</div>
+                            <div class="col-12">{{ fields.lookup('work', 'Work', 'work', 'work') }}</div>
                         {% else %}
-                            <div class="col-12 sm:col-6">{{ fields.lookup('contributor', 'Contributor', 'authors', 'author') }}</div>
+                            <div class="col-12 sm:col-6">{{ fields.lookup('contributor', 'Contributor', 'author', 'author') }}</div>
                             <div class="col-12 sm:col-6">{{ fields.choices('role', 'Role', roles, true) }}</div>
                         {% endif %}
                     </div>

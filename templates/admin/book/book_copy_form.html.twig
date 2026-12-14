@@ -11,9 +11,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 {% endblock %}
 
-{% block javascripts %}
-    {{ parent() }}
-    <script type="module" src="{{ asset('admin-book-creation.js') }}"></script>
+
+{% block importmap %}
+    {{ importmap(['app', 'admin_book_creation']) }}
 {% endblock %}
 
 {% block content %}
@@ -37,7 +37,7 @@
                             {{ form_row(form.editionId, {
                                 row_attr: {class: 'position-relative mb-3'},
                                 attr: {'data-book-picker': '', 'data-placeholder': 'Select an edition',
-                                    'data-book-lookup': path('app_admin_book_draft_options', {type: 'editions'}),
+                                    'data-book-lookup': path('app_admin_edition_select2_choices'),
                                     'data-show-id': ''}
                             }) }}
                         </div>

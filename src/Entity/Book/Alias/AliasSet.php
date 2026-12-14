@@ -30,6 +30,20 @@ class AliasSet
         $this->aliases = new ArrayCollection();
     }
 
+    public static function withPrimaryName(string $name): self
+    {
+        $set = new self();
+        $alias = new Alias();
+        $alias->name = $name;
+        $alias->set = $set;
+        $set->aliases->add($alias);
+        $set->primary = new AliasSetPrimary();
+        $set->primary->set = $set;
+        $set->primary->alias = $alias;
+
+        return $set;
+    }
+
     public function getPrimaryAlias(): Alias
     {
         return $this->primary->alias;
