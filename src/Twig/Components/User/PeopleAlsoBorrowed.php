@@ -13,6 +13,7 @@ use App\Entity\Book\Edition;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -56,9 +57,9 @@ final class PeopleAlsoBorrowed
             ->getQuery()
             ->getSingleColumnResult();
 
-        $response = $this->client->request('GET', 'http://localhost' . $this->urlGenerator->generate('api_borrow_user_books_stats', [
+        $response = $this->client->request('GET', $this->urlGenerator->generate('api_borrow_user_books_stats', [
             'orderBys' => [GetBorrowUsersBookStatsQuery::ALL_TIME_FAVOURITE_BOOK_COUNT . '-' . GetBorrowUsersBookStatsQuery::DESC]
-        ]), [
+        ], UrlGeneratorInterface::ABSOLUTE_URL), [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer ' . $this->apiKey,
@@ -81,10 +82,10 @@ final class PeopleAlsoBorrowed
             return [];
         }
 
-        $response = $this->client->request('GET', 'http://localhost' . $this->urlGenerator->generate('api_borrow_user_books_stats', [
+        $response = $this->client->request('GET', $this->urlGenerator->generate('api_borrow_user_books_stats', [
             'userIds' => $likeminded_users,
             'limit' => 5,
-        ]), [
+        ], UrlGeneratorInterface::ABSOLUTE_URL), [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer ' . $this->apiKey,
