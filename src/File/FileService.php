@@ -39,12 +39,18 @@ final readonly class FileService
         }
 
         $file = new File();
-        $file->filename = $upload->getClientOriginalName();
-        $file->bytesSize = $upload->getSize();
-        $file->mimetype = $upload->guessClientExtension() ?? $upload->getClientMimeType();
+        $file->filename = mb_substr($upload->getClientOriginalName(), 0, 255);
+        $file->bytesSize = $upload->getSize() ?: -1;
+        $file->mimetype = $upload->getMimeType() ?? $upload->getClientMimeType();
         $file->path = $identifier;
 
         return $file;
+    }
+
+    public function Delete(File $file): bool
+    {
+        return $this->fileStores->getSupported($file->path)
+            ?->Delete($file->path) ?? false;
     }
 
     /**

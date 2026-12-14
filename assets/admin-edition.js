@@ -1,125 +1,115 @@
 import $ from 'jquery';
-import { initializePickers, initializeEntryDialog } from './admin-catalogue-pickers.js';
+import { initializePickers, initializeEntryDialog, initializeCatalogueForms, disposeCatalogueForms } from './admin-catalogue-pickers.js';
 
 let current;
 
 function initializeEdition() {
-    const page = document.querySelector('[data-edition-draft]');
+    const page = document.querySelector('[data-edition-page]');
     if (current?.page === page) return;
     current?.dispose();
     if (!page) return;
 
     const form = page.querySelector('[data-edition-form]');
-    const review = page.querySelector('[data-edition-review]');
-    const field = (name) => form.elements.namedItem(name);
-    const display = (input) => input.matches('select') && input.value
-        ? input.selectedOptions[0].textContent : input.value.trim();
+    const field = (name) => form.querySelector(`[name$="[${name}]"]`);
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    let rowId = 0;
-    let imageUrl;
     const cover = page.querySelector('.catalogue-cover');
-    function clearCover() {
+    const original = cover.querySelector('.catalogue-cover-image');
+    const originalState = cover.classList.contains('has-image');
+    let preview;
+    let imageUrl;
+
+    function resetCover() {
         if (imageUrl) URL.revokeObjectURL(imageUrl);
-        cover.querySelector('img')?.remove();
-        cover.classList.remove('has-image');
+        preview?.remove();
+        if (original) original.hidden = false;
+        cover.classList.toggle('has-image', originalState);
     }
+
     current = { page, dispose() {
         controller.abort();
-        clearCover();
-        review.close();
+        resetCover();
         page.querySelector('[data-entry-dialog]').close();
-        $(form).off('.edition').find('.select2-hidden-accessible').select2('destroy');
+        $(page).find('.select2-hidden-accessible').select2('destroy');
+        $(form).off('.edition');
         current = null;
     } };
 
     initializePickers(form);
     initializeEntryDialog(page, options);
-    const groupName = () => field('groupMode').value === 'existing'
-        ? display(field('existingGroup')) : display(field('newGroup')) || display(field('title'));
+
+    const value = (input) => input.matches('select')
+        ? (input.value ? input.selectedOptions[0]?.textContent : '') : input.value.trim();
 
     function refresh() {
-        const existing = field('groupMode').value === 'existing';
-        field('existingGroup').disabled = !existing;
-        field('existingGroup').required = existing;
-        field('newGroup').disabled = existing;
-        form.querySelector('[data-group="new"]').hidden = existing;
-        form.querySelector('[data-group="existing"]').hidden = !existing;
-        page.querySelector('[data-preview-title]').textContent = display(field('title')) || 'Untitled edition';
-        const credits = [...form.querySelectorAll('[name="author"], [name="credit"]')].map(display).filter(Boolean);
-        page.querySelector('[data-preview-author]').textContent = credits.join(', ') || 'Author credit';
-        page.querySelectorAll('[data-preview]').forEach((node) => {
-            const key = node.dataset.preview;
-            node.textContent = (key === 'group' ? groupName() : display(field(key))) || '—';
-        });
+        const mode = form.querySelector('[name$="[groupMode]"]:checked')?.value;
+        for (const section of form.querySelectorAll('[data-edition-group]')) {
+            section.hidden = mode !== section.dataset.editionGroup;
+            section.querySelector('input, select').disabled = section.hidden;
+        }
+        page.querySelector('[data-preview-title]').textContent = field('name').value.trim() || 'Untitled edition';
+        page.querySelector('[data-preview-author]').textContent = [...form.querySelectorAll('[name*="[credits]"][name$="[author]"]')]
+            .map(value).filter(Boolean).join(', ');
+        for (const detail of page.querySelectorAll('[data-edition-preview]')) {
+            const key = detail.dataset.editionPreview;
+            detail.textContent = (key === 'group' && mode === 'new'
+                ? value(field('newGroup')) || value(field('name')) : value(field(key))) || '—';
+        }
     }
 
     field('cover').addEventListener('change', () => {
-        clearCover();
+        resetCover();
         const file = field('cover').files[0];
         if (!file) return;
-        const image = new Image();
-        image.className = 'catalogue-cover-image';
-        image.alt = 'Selected cover';
-        image.onload = () => { if (image.isConnected) cover.classList.add('has-image'); };
-        image.src = imageUrl = URL.createObjectURL(file);
-        cover.append(image);
+        preview = new Image();
+        preview.className = 'catalogue-cover-image';
+        preview.alt = 'Selected cover';
+        preview.onload = (event) => {
+            if (!event.currentTarget.isConnected) return;
+            if (original) original.hidden = true;
+            cover.classList.add('has-image');
+        };
+        preview.src = imageUrl = URL.createObjectURL(file);
+        cover.append(preview);
     }, options);
 
-    form.addEventListener('click', (event) => {
-        const remove = event.target.closest('[data-remove]');
-        if (remove) {
-            const row = remove.closest('[data-row]');
-            $(row).find('.select2-hidden-accessible').select2('destroy');
-            row.remove();
-            refresh();
-            return;
-        }
-        const add = event.target.closest('[data-add]');
-        if (!add) return;
-        const template = page.querySelector('[data-kind="' + add.dataset.add + '"]');
-        const row = template.content.firstElementChild.cloneNode(true);
-        const suffix = '-' + ++rowId;
-        row.querySelectorAll('label').forEach((label) => { label.htmlFor += suffix; });
-        row.querySelectorAll('input, select').forEach((input) => {
-            input.id += suffix;
-            input.required = input.name !== 'aliasLanguage';
-        });
-        form.querySelector('[data-rows="' + template.dataset.target + '"]').append(row);
-        initializePickers(row);
-        row.querySelector('input, .select2-selection')?.focus();
-    }, options);
-    form.addEventListener('input', refresh, options);
-    form.addEventListener('change', refresh, options);
-    $(form).on('change.edition', 'select', refresh);
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const summary = review.querySelector('dl');
-        summary.replaceChildren();
-        for (const input of form.querySelectorAll('input:not([type="radio"]), select, textarea')) {
-            if (input.disabled) continue;
-            const value = display(input);
-            input.setCustomValidity(input.required && !value ? 'Please complete this field.' : '');
-            if (!input.checkValidity()) {
-                if (input.matches('select')) $(input).select2('open');
-                else input.reportValidity();
-                return;
+    for (const collection of form.querySelectorAll('[data-edition-collection]')) {
+        const rows = collection.querySelector('[data-edition-rows]');
+        const template = collection.querySelector('template');
+        let next = Math.max(-1, ...[...rows.children].map((row) => Number(row.dataset.editionRow))) + 1;
+        collection.addEventListener('click', (event) => {
+            const remove = event.target.closest('[data-remove-row]');
+            if (remove) {
+                const row = remove.closest('[data-edition-row]');
+                $(row).find('.select2-hidden-accessible').select2('destroy');
+                row.remove();
+                refresh();
+            } else if (event.target.closest('[data-add-row]')) {
+                const fragment = template.content.cloneNode(true);
+                const row = fragment.firstElementChild;
+                const index = String(next++);
+                for (const element of [row, ...row.querySelectorAll('*')]) {
+                    for (const { name, value } of [...element.attributes]) {
+                        if (value.includes('__edition_row__')) element.setAttribute(name, value.replaceAll('__edition_row__', index));
+                    }
+                }
+                rows.append(fragment);
+                initializePickers(row);
+                if (event.isTrusted) row.querySelector('input, .select2-selection, select')?.focus();
             }
-            const name = input.name;
-            const content = name === 'newGroup' ? groupName() : name === 'cover' ? input.files[0]?.name : value;
-            if (!content) continue;
-            const label = document.createElement('dt');
-            label.textContent = input.labels[0].textContent.replace(' (required)', '');
-            const detail = document.createElement('dd');
-            const unit = input.parentElement.querySelector('.input-group-text');
-            detail.textContent = content + (unit ? ' ' + unit.textContent : '');
-            summary.append(label, detail);
+        }, options);
+        if (collection.hasAttribute('data-start-with-row') && !rows.children.length) {
+            collection.querySelector('[data-add-row]').click();
         }
-        review.showModal();
-    }, options);
+    }
+    form.addEventListener('input', refresh, options);
+    $(form).on('change.edition', 'select, [type="radio"]', refresh);
     refresh();
 }
 
 document.addEventListener('turbo:load', initializeEdition);
+document.addEventListener('turbo:load', initializeCatalogueForms);
 document.addEventListener('turbo:before-cache', () => current?.dispose());
+document.addEventListener('turbo:before-cache', disposeCatalogueForms);
 initializeEdition();
+initializeCatalogueForms();

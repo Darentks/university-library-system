@@ -58,6 +58,7 @@ final readonly class PublisherTableType implements DataTableTypeInterface
                                 '(select count(edition) from App\\Entity\\Book\\Edition edition where identity(edition.publisher) = publisher) as editionsPublished'
                             )
                             ->from(Publisher::class, 'publisher')
+                            ->andWhere('publisher.deletedAt IS NULL')
                             ->leftJoin('publisher.type', 'type')
                             ->join('publisher.aliasSet', 'aliasSet')
                             ->join('aliasSet.primary', 'primary')

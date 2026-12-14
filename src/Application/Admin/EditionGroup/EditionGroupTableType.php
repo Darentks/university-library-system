@@ -58,6 +58,7 @@ final readonly class EditionGroupTableType implements DataTableTypeInterface
                         $builder
                             ->select('editionGroup', 'type', 'aliasSet', 'primary', 'alias', 'authorCreditSet', 'credit')
                             ->from(EditionGroup::class, 'editionGroup')
+                            ->andWhere('editionGroup.deletedAt IS NULL')
                             ->join('editionGroup.type', 'type')
                             ->join('editionGroup.aliasSet', 'aliasSet')
                             ->join('aliasSet.primary', 'primary')

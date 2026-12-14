@@ -44,5 +44,15 @@
                 </div>
             </dl>
         </section>
+        <section class="facility-admin-panel bg-white border rounded-4 mt-4" aria-labelledby="book-copy-images">
+            {{ heading.section('book-copy-images', 'Copy images', 'fa-images', 'blue') }}
+            <div class="p-3 lg:p-4">
+                {% if images is empty %}
+                    <p class="mb-0 fg-2">No images have been uploaded for this copy.</p>
+                {% else %}
+                    <twig:Admin:BookImages :images="images" />
+                {% endif %}
+            </div>
+        </section>
     </div>
 {% endblock %}

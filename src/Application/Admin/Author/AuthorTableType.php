@@ -55,6 +55,7 @@ final readonly class AuthorTableType implements DataTableTypeInterface
                         $builder
                             ->select('author', 'type', 'gender', 'aliasSet', 'primary', 'alias')
                             ->from(Author::class, 'author')
+                            ->andWhere('author.deletedAt IS NULL')
                             ->leftJoin('author.type', 'type')
                             ->leftJoin('author.gender', 'gender')
                             ->join('author.aliasSet', 'aliasSet')
