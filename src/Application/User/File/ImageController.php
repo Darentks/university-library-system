@@ -32,7 +32,7 @@ final class ImageController extends AbstractController
     {
     }
 
-    #[Route('/{id}')]
+    #[Route('/{id}', name: 'app_image')]
     public function processImage(File $file, #[MapQueryString] ImageProcessQuery $query): Response
     {
         $filestore = $this->filestores->getSupported($file->path);

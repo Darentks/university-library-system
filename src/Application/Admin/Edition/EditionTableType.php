@@ -46,6 +46,25 @@ final readonly class EditionTableType implements DataTableTypeInterface
                 }
                 return $value;
             }])
+            ->add('image', TextColumn::class, ['label' => 'Image', 'globalSearchable' => false, 'render' => function ($_, Edition $context) {
+                $href = null;
+                if ($context->imageSet == null) {
+                    $isbns = $context->identifierSet?->identifiers
+                        ->filter(static fn (Identifier $id): bool => 'ISBN-13' === $id->type->label)
+                        ->map(static fn (Identifier $id): string => $id->value)->toArray() ?? [];
+                    if ($isbns)
+                        $href = 'https://covers.openlibrary.org/b/isbn/' . $isbns[0] . '-M.jpg?default=false';
+                } else {
+                    foreach ($context->imageSet->files as $file) {
+                        $href = $this->urlGenerator->generate('app_image', [
+                            'id' => $file->id,
+                            'dimensions' => '100',
+                        ]);
+                    }
+                }
+
+                return $href != null ? "<img src='$href' alt='{$context->aliasSet->getPrimaryAlias()->name}' width='100'>" : '';
+            }])
             ->add('authors', TextColumn::class, ['label' => 'Authors', 'field' => 'credit.name', 'render' => static function (string $_, Edition $context): string {
                 return htmlspecialchars($context->authorCreditSet->getCreditString()) ?: '—';
             }])
@@ -59,8 +78,8 @@ final readonly class EditionTableType implements DataTableTypeInterface
             ->add('format', TextColumn::class, ['label' => 'Format', 'field' => 'format.label', 'globalSearchable' => false])
             ->add('pages', NumberColumn::class, ['label' => 'Pages', 'globalSearchable' => false])
             ->add('status', TextColumn::class, ['label' => 'Status', 'field' => 'status.label', 'globalSearchable' => false])
-            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Updated', 'format' => 'd M Y', 'globalSearchable' => false])
-            ->add('createdAt', DateTimeColumn::class, ['label' => 'Added', 'format' => 'd M Y', 'globalSearchable' => false])
+            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Updated', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
+            ->add('createdAt', DateTimeColumn::class, ['label' => 'Added', 'format' => 'd M Y, H:i:s', 'globalSearchable' => false])
             ->createAdapter(FetchJoinORMAdapter::class, [
                 'entity' => Edition::class,
                 'simple_total_query' => false,
@@ -79,6 +98,8 @@ final readonly class EditionTableType implements DataTableTypeInterface
                             ->leftJoin('edition.identifierSet', 'identifierSet')
                             ->leftJoin('identifierSet.identifiers', 'identifier')
                             ->leftJoin('identifier.type', 'identifierType')
+                            ->leftJoin('edition.imageSet', 'imageSet')
+                            ->leftJoin('imageSet.files', 'files')
                             ->where('edition.deletedAt IS NULL');
                     },
                 ],
