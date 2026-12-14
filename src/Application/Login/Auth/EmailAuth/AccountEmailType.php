@@ -24,11 +24,12 @@ final class AccountEmailType extends AbstractType
         $builder
             ->add('email', EmailType::class, [
                 'label' => 'New email address',
-                'attr' => ['autocomplete' => 'email'],
+                'attr' => ['autocomplete' => 'off'],
                 'constraints' => [new Assert\NotBlank(), new Assert\Email(), new Assert\Length(max: 254)],
             ])
             ->add('currentPassword', PasswordType::class, [
-                'attr' => ['autocomplete' => 'current-password'],
+                // Browsers fill in the saved sign-in for "current-password", and ignore "off" on passwords.
+                'attr' => ['autocomplete' => 'new-password'],
                 'constraints' => [new Assert\NotBlank(), new UserPassword()],
             ]);
     }
