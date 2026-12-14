@@ -1,58 +1,31 @@
 import $ from 'jquery';
-import installSelect2 from 'select2';
-
-if (!$.fn.select2) {
-    installSelect2(window, $);
-}
-
-const ArrayAdapter = $.fn.select2.amd.require('select2/data/array');
-
-class CatalogueOptions extends ArrayAdapter {
-    query(params, displayResults) {
-        clearTimeout(this.searchTimer);
-        this.searchRequest?.abort();
-
-        const term = params.term || '';
-        const load = () => {
-            this.searchRequest = $.getJSON(this.$element[0].dataset.bookLookup, { q: term })
-                .done((matches) => displayResults({
-                    results: matches.map(({ id, label }) => this._normalizeItem({ id: String(id), text: label })),
-                }))
-                .fail((_, status) => {
-                    if (status !== 'abort') {
-                        this.trigger('results:message', { message: 'errorLoading' });
-                    }
-                });
-        };
-
-        if (term) {
-            this.searchTimer = setTimeout(load, 250);
-        } else {
-            load();
-        }
-    }
-
-    destroy() {
-        clearTimeout(this.searchTimer);
-        this.searchRequest?.abort();
-        super.destroy();
-    }
-}
+import { initializePickers, initializeEntryDialog } from './admin-catalogue-pickers.js';
 
 let activeDraft;
 
 function initializeBookDraft() {
     const draft = document.querySelector('[data-book-draft]');
-    if (draft === activeDraft?.element) {
+    const form = document.querySelector('#book-draft-form, [data-copy-form]');
+    if (form === activeDraft?.element) {
         return;
     }
     activeDraft?.dispose();
-    if (!draft) {
-        return;
-    }
+    if (!form) return;
+
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    let coverUrl;
+    activeDraft = { element: form, dispose() {
+        controller.abort();
+        $(form).off('.bookDraft').find('.select2-hidden-accessible').select2('destroy');
+        activeDraft = undefined;
+        if (coverUrl) URL.revokeObjectURL(coverUrl);
+    } };
+    initializePickers(form);
+    if (!draft) return;
+    initializeEntryDialog(draft, options);
 
     const list = document.querySelector('[data-books-list]');
-    const form = draft.querySelector('form');
     const steps = [...draft.querySelectorAll('[data-book-step]')];
     const panels = [...draft.querySelectorAll('[data-book-panel]')];
     const back = draft.querySelector('[data-book-back]');
@@ -61,10 +34,8 @@ function initializeBookDraft() {
     const complete = draft.querySelector('[data-book-complete]');
     const cover = draft.querySelector('[data-cover-preview]');
     const placeholder = draft.querySelector('[data-cover-placeholder]');
-    const controller = new AbortController();
-    const options = { signal: controller.signal };
     let currentStep = 0;
-    let coverUrl;
+    let workIndex = 0;
 
     const field = (name) => form.elements.namedItem(name);
     const value = (name) => field(name).value.trim();
@@ -73,16 +44,14 @@ function initializeBookDraft() {
     function updateDraft() {
         const existingGroup = value('groupMode') === 'existing';
         const addSeries = field('addSeries').checked;
-        const noAuthor = field('noAuthor').checked;
         const works = [...form.querySelectorAll('select[name="works"]')]
             .map(selectedLabel)
             .filter(Boolean);
         const title = value('title');
-        const author = noAuthor ? 'No credited author' : selectedLabel(field('author'));
+        const author = selectedLabel(field('author'));
         const group = existingGroup ? selectedLabel(field('existingGroup')) : value('newGroup') || title;
 
-        field('author').disabled = noAuthor;
-        field('copyAuthor').disabled = noAuthor;
+        field('copyAuthor').disabled = !author;
         field('newGroup').disabled = existingGroup;
         field('existingGroup').disabled = !existingGroup;
         field('existingGroup').required = existingGroup;
@@ -109,8 +78,8 @@ function initializeBookDraft() {
             title, author, publisher: selectedLabel(field('publisher')), isbn: [value('isbn'), ...identifiers].filter(Boolean).join(' · '),
             group, release: value('releaseDate'), edition: [edition, selectedLabel(field('status'))].filter(Boolean).join(' · '),
             size, works: works.join(', '), series: addSeries ? selectedLabel(field('series')) : '',
-            workCredit: works.length && !noAuthor && field('copyAuthor').checked ? 'Use edition credit' : '',
-            annotation: value('annotation'),
+            workCredit: works.length && author && field('copyAuthor').checked ? 'Use edition credit' : '',
+            description: value('description'),
         };
         for (const node of draft.querySelectorAll('[data-book-preview]')) {
             node.textContent = preview[node.dataset.bookPreview];
@@ -194,19 +163,6 @@ function initializeBookDraft() {
         }
     }
 
-    function initializePickers(scope) {
-        scope.querySelectorAll('[data-book-picker]').forEach((select) => {
-            const url = select.dataset.bookLookup;
-            $(select).select2({
-                dropdownParent: $(select.parentElement),
-                width: '100%',
-                placeholder: select.dataset.placeholder,
-                allowClear: true,
-                ...(url && { dataAdapter: CatalogueOptions }),
-            });
-        });
-    }
-
     form.addEventListener('submit', (event) => event.preventDefault(), options);
     form.addEventListener('input', updateDraft, options);
     form.addEventListener('change', updateDraft, options);
@@ -226,18 +182,15 @@ function initializeBookDraft() {
         }
     }, options);
 
-    draft.querySelectorAll('[data-sort-title]').forEach((button) => button.addEventListener('click', () => {
-        const title = value('title');
-        field('sortTitle').value = button.dataset.sortTitle === 'suggest'
-            ? title.replace(/^(The|An|A)\s+(.+)$/i, '$2, $1')
-            : title;
-        field('sortTitle').focus();
-    }, options));
-
     draft.querySelectorAll('[data-add-book-row]').forEach((button) => button.addEventListener('click', () => {
         const name = button.dataset.addBookRow;
         const template = draft.querySelector('[data-book-row-template="' + name + '"]');
         const row = template.content.firstElementChild.cloneNode(true);
+        if (name === 'works') {
+            const id = 'book-work-' + ++workIndex;
+            row.querySelector('select').id = id;
+            row.querySelector('label').htmlFor = id;
+        }
         row.querySelector('[data-remove-book-row]').addEventListener('click', () => {
             $(row).find('.select2-hidden-accessible').select2('destroy');
             row.remove();
@@ -260,15 +213,6 @@ function initializeBookDraft() {
     }, options);
 
     window.addEventListener('hashchange', syncPage, options);
-    activeDraft = { element: draft, dispose() {
-        controller.abort();
-        $(form).off('.bookDraft').find('.select2-hidden-accessible').select2('destroy');
-        activeDraft = undefined;
-        if (coverUrl) {
-            URL.revokeObjectURL(coverUrl);
-        }
-    } };
-    initializePickers(form);
     updateDraft();
     updateCover();
     showStep(0, false);

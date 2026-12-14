@@ -6,13 +6,12 @@ namespace App\Application\Admin\Book;
 
 use App\Entity\Book;
 use App\Entity\Book\Alias;
+use App\Entity\Book\Alias\AliasSet;
+use App\Entity\Book\Alias\AliasSetPrimary;
 use App\Entity\Book\Author;
 use App\Entity\Book\BookCondition;
 use App\Entity\Book\Edition;
-use App\Entity\Book\Edition\EditionFormat;
 use App\Entity\Book\Edition\EditionGroup;
-use App\Entity\Book\Edition\EditionStatus;
-use App\Entity\Book\Identifier\EditionIdentifierType;
 use App\Entity\Book\Language;
 use App\Entity\Book\Publisher;
 use App\Entity\Book\Series;
@@ -37,11 +36,19 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(UserManagementVoter::ADMIN_AREA_ACCESS)]
 final class BookController extends AbstractController
 {
+    private const array CATALOGUE_TYPES = [
+        'authors' => Author::class,
+        'publishers' => Publisher::class,
+        'works' => Work::class,
+        'series' => Series::class,
+    ];
+
     #[Route('', name: 'app_admin_books', methods: ['GET'])]
     public function index(
         Request $request,
         DataTableFactory $dataTableFactory,
         EntityManagerInterface $em,
+        CatalogueDraft $draft,
     ): Response {
         $table = $dataTableFactory
             ->createFromType(BookTableType::class)
@@ -53,28 +60,23 @@ final class BookController extends AbstractController
 
         return $this->render('admin/books.html.twig', [
             'datatable' => $table,
-            'draftChoices' => [
-                'formats' => $em->getRepository(EditionFormat::class)->findBy([], ['label' => 'ASC']),
-                'statuses' => $em->getRepository(EditionStatus::class)->findBy([], ['label' => 'ASC']),
+            'entryForm' => $draft->entryForm(),
+            'draftChoices' => $draft->choices() + [
                 'conditions' => $em->getRepository(BookCondition::class)->findBy([], ['label' => 'ASC']),
-                'identifierTypes' => $em->getRepository(EditionIdentifierType::class)->findBy([], ['label' => 'ASC']),
             ],
         ]);
     }
 
     #[Route('/draft-options/{type}', name: 'app_admin_book_draft_options', requirements: [
-        'type' => 'languages|authors|publishers|groups|works|series',
+        'type' => 'languages|authors|publishers|groups|works|series|editions',
     ], methods: ['GET'])]
     public function draftOptions(string $type, Request $request, EntityManagerInterface $em): JsonResponse
     {
         $entity = match ($type) {
             'languages' => Language::class,
-            'authors' => Author::class,
-            'publishers' => Publisher::class,
+            'editions' => Edition::class,
             'groups' => EditionGroup::class,
-            'works' => Work::class,
-            'series' => Series::class,
-            default => throw $this->createNotFoundException(),
+            default => self::CATALOGUE_TYPES[$type] ?? throw $this->createNotFoundException(),
         };
         $term = trim($request->query->getString('q'));
         if (mb_strlen($term) > 255) {
@@ -83,7 +85,9 @@ final class BookController extends AbstractController
 
         $query = $em->createQueryBuilder()->from($entity, 'entry');
         $label = 'entry.label';
-        if ($entity !== Language::class) {
+        if ($entity === Language::class) {
+            $query->where("entry.isoCode1 IS NOT NULL AND TRIM(entry.isoCode1) <> ''");
+        } else {
             $label = 'alias.name';
             $query
                 ->join('entry.aliasSet', 'aliases')
@@ -92,17 +96,52 @@ final class BookController extends AbstractController
                 ->where('entry.deletedAt IS NULL');
         }
 
+        $filter = "LOWER($label) LIKE :term ESCAPE '!'";
+        if ($entity === Edition::class && preg_match('/^#?([0-9]{1,10})$/', $term, $id)) {
+            $filter = '('.$filter.' OR entry.id = :id)';
+            $query->setParameter('id', (int) $id[1], Types::INTEGER);
+        }
+
+        $page = max(1, min(1000000, $request->query->getInt('page', 1)));
         $matches = $query
             ->select('entry.id AS id', $label.' AS label')
-            ->andWhere("LOWER($label) LIKE :term ESCAPE '!'")
+            ->andWhere($filter)
             ->setParameter('term', '%'.strtr(mb_strtolower($term), ['!' => '!!', '%' => '!%', '_' => '!_']).'%', Types::STRING)
             ->orderBy($label, 'ASC')
             ->addOrderBy('entry.id', 'ASC')
+            ->setFirstResult(($page - 1) * 15)
             ->setMaxResults(15)
             ->getQuery()
             ->getArrayResult();
 
         return $this->json($matches);
+    }
+
+    #[Route('/draft-options/{type}', name: 'app_admin_book_create_option', requirements: [
+        'type' => 'authors|publishers|works|series',
+    ], methods: ['POST'])]
+    public function createOption(string $type, Request $request, EntityManagerInterface $em, CatalogueDraft $draft): JsonResponse
+    {
+        $class = self::CATALOGUE_TYPES[$type] ?? throw $this->createNotFoundException();
+        $form = $draft->entryForm()->handleRequest($request);
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            return $this->json(['error' => 'Check the name and try again. If the problem persists, reload the page.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $entry = new $class();
+        $set = new AliasSet();
+        $alias = new Alias();
+        $alias->name = $form->get('name')->getData();
+        $alias->set = $set;
+        $set->aliases->add($alias);
+        $set->primary = new AliasSetPrimary();
+        $set->primary->set = $set;
+        $set->primary->alias = $alias;
+        $entry->aliasSet = $set;
+        $em->persist($entry);
+        $em->flush();
+
+        return $this->json(['id' => $entry->id, 'label' => $alias->name], Response::HTTP_CREATED);
     }
 
     #[Route('/new', name: 'app_admin_book_create', methods: ['GET', 'POST'])]
@@ -165,15 +204,21 @@ final class BookController extends AbstractController
     private function saveCopy(Request $request, EntityManagerInterface $em, ?Book $book = null): Response
     {
         $dto = new BookCopyDto();
-        $dto->editionId = $book?->edition->id;
+        $dto->edition = $book?->edition;
+        if (null === $book && $request->isMethod('GET') && $request->query->has('edition')) {
+            $dto->edition = $em->getRepository(Edition::class)->findOneBy([
+                'id' => $request->query->getInt('edition'),
+                'deletedAt' => null,
+            ]);
+        }
         $dto->condition = $book?->condition;
         $dto->shelfLocation = $book?->shelfLocation;
         $dto->comment = $book?->comment;
         $form = $this->createForm(BookCopyDto::class, $dto)->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $edition = $em->getRepository(Edition::class)->findOneBy(['id' => $dto->editionId, 'deletedAt' => null]);
-            if ($edition === null) {
+            $edition = $dto->edition;
+            if ($edition === null || $edition->isDeleted()) {
                 $form->get('editionId')->addError(new FormError('Choose an existing edition from the catalogue.'));
             } else {
                 $copy = $em->wrapInTransaction(function () use ($book, $em, $dto, $edition): Book {

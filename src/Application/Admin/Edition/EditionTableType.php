@@ -6,7 +6,6 @@ namespace App\Application\Admin\Edition;
 
 use App\Entity\Book\Edition;
 use App\Entity\Book\Identifier;
-use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\QueryBuilder;
 use Omines\DataTablesBundle\Adapter\Doctrine\FetchJoinORMAdapter;
 use Omines\DataTablesBundle\Adapter\Doctrine\ORM\SearchCriteriaProvider;
@@ -33,7 +32,7 @@ final readonly class EditionTableType implements DataTableTypeInterface
     {
         $href = $this->urlGenerator->generate('app_admin_edition', ['id' => $value]);
 
-        return "<a class='stretched-link theme-inverse underline-opacity-20 hover:underline-opacity-100' href='$href'>#$value</a>";
+        return "<a class='stretched-link facility-admin-id' href='$href'>#$value</a>";
     }
 
     #[Override]
@@ -41,31 +40,27 @@ final readonly class EditionTableType implements DataTableTypeInterface
     {
         $dataTable
             ->add('id', TextColumn::class, ['label' => 'ID', 'render' => [$this, 'GenerateLink']])
-            ->add('name', TextColumn::class, ['label' => 'Edition', 'field' => 'alias.name', 'render' => function (string $value, Edition $context) {
-                if ($context->disambiguation) {
-                    return $value . ' (' . $context->disambiguation . ')';
+            ->add('name', TextColumn::class, ['label' => 'Edition', 'field' => 'alias.name', 'render' => static function (string $value, Edition $context): string {
+                if (null !== $context->disambiguation && '' !== $context->disambiguation) {
+                    return $value.' <span class="fw-normal fg-2">('.htmlspecialchars($context->disambiguation).')</span>';
                 }
                 return $value;
             }])
-            ->add('authors', TextColumn::class, ['label' => 'Authors', 'field' => 'credit.name', 'render' => function ($_, Edition $context) {
-                return $context->authorCreditSet->getCreditString();
+            ->add('authors', TextColumn::class, ['label' => 'Authors', 'field' => 'credit.name', 'render' => static function (string $_, Edition $context): string {
+                return htmlspecialchars($context->authorCreditSet->getCreditString()) ?: '—';
             }])
-            ->add('isbn', TextColumn::class, ['label' => 'ISBN-13', 'field' => 'identifier.value', 'render' => function ($_, Edition $context) {
-                if ($context->identifierSet != null) {
-                    return join(', ', $context->identifierSet->identifiers
-                        ->matching(Criteria::create()
-                            ->where(Criteria::expr()->eq('type.label', 'ISBN-13')))
-                        ->map(function (Identifier $identifier): string {
-                            return $identifier->value;
-                        })->toArray());
-                }
-                return '';
+            ->add('isbn', TextColumn::class, ['label' => 'ISBN-13', 'field' => 'identifier.value', 'render' => static function (string $_, Edition $context): string {
+                $isbns = $context->identifierSet?->identifiers
+                    ->filter(static fn (Identifier $id): bool => 'ISBN-13' === $id->type->label)
+                    ->map(static fn (Identifier $id): string => $id->value)->toArray() ?? [];
+
+                return htmlspecialchars(implode(', ', $isbns)) ?: '—';
             }])
             ->add('format', TextColumn::class, ['label' => 'Format', 'field' => 'format.label', 'globalSearchable' => false])
             ->add('pages', NumberColumn::class, ['label' => 'Pages', 'globalSearchable' => false])
             ->add('status', TextColumn::class, ['label' => 'Status', 'field' => 'status.label', 'globalSearchable' => false])
-            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Last updated at', 'format' => 'Y-m-d H:i:s', 'globalSearchable' => false])
-            ->add('createdAt', DateTimeColumn::class, ['label' => 'Initial entry at', 'format' => 'Y-m-d H:i:s', 'globalSearchable' => false])
+            ->add('updatedAt', DateTimeColumn::class, ['label' => 'Updated', 'format' => 'd M Y', 'globalSearchable' => false])
+            ->add('createdAt', DateTimeColumn::class, ['label' => 'Added', 'format' => 'd M Y', 'globalSearchable' => false])
             ->createAdapter(FetchJoinORMAdapter::class, [
                 'entity' => Edition::class,
                 'simple_total_query' => false,
@@ -80,13 +75,14 @@ final readonly class EditionTableType implements DataTableTypeInterface
                             ->join('aliasSet.primary', 'primary')
                             ->join('primary.alias', 'alias')
                             ->join('edition.authorCreditSet', 'authorCreditSet')
-                            ->join('authorCreditSet.credits', 'credit')
+                            ->leftJoin('authorCreditSet.credits', 'credit')
                             ->leftJoin('edition.identifierSet', 'identifierSet')
                             ->leftJoin('identifierSet.identifiers', 'identifier')
-                            ->leftJoin('identifier.type', 'identifierType');
+                            ->leftJoin('identifier.type', 'identifierType')
+                            ->where('edition.deletedAt IS NULL');
                     },
-                    new SearchCriteriaProvider()
-                ]
+                ],
+                'criteria' => [new SearchCriteriaProvider()],
             ]);
     }
 }
