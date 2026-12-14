@@ -45,7 +45,31 @@ final class BookController extends AbstractController
     #[Route('/new', name: 'app_admin_book_create', methods: ['GET', 'POST'])]
     public function create(Request $request, EntityManagerInterface $em): Response
     {
-        return $this->saveCopy($request, $em);
+        $book = new Book();
+        $book->imageSet = null;
+        $book->shelfLocation = null;
+        $book->comment = null;
+
+        if ($request->isMethod('GET') && $request->query->has('edition')) {
+            $edition = $em->getRepository(Edition::class)->findOneBy([
+                'id' => $request->query->getInt('edition'),
+                'deletedAt' => null,
+            ]);
+            if (null !== $edition) {
+                $book->edition = $edition;
+            }
+        }
+
+        $form = $this->createForm(BookEditDto::class, $book)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($book);
+            $em->flush();
+            $this->addFlash('book_success', 'Book copy added.');
+
+            return $this->redirectToRoute('app_admin_book', ['id' => $book->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/book_new.html.twig', ['book' => null, 'form' => $form]);
     }
 
     #[Route('/{id}', name: 'app_admin_book', requirements: ['id' => '\d+'], methods: ['GET'])]
@@ -68,7 +92,26 @@ final class BookController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        return $this->saveCopy($request, $em, $book);
+        // Keep form changes separate from the managed copy until its row is locked.
+        $form = $this->createForm(BookEditDto::class, clone $book)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->wrapInTransaction(function () use ($em, $book, $form): void {
+                $em->refresh($book, LockMode::PESSIMISTIC_WRITE);
+
+                if ($book->isDeleted()) {
+                    throw $this->createNotFoundException();
+                }
+
+                $mapper = $form->getConfig()->getDataMapper();
+                assert(null !== $mapper);
+                $mapper->mapFormsToData($form, $book);
+            });
+            $this->addFlash('book_success', 'Book copy updated.');
+
+            return $this->redirectToRoute('app_admin_book', ['id' => $book->id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('admin/book/book_new.html.twig', ['book' => $book, 'form' => $form]);
     }
 
     #[Route('/{id}/delete', name: 'app_admin_book_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
@@ -104,55 +147,6 @@ final class BookController extends AbstractController
         }
 
         return $this->render('admin/book/book_copy_delete.html.twig', ['book' => $book, 'form' => $form]);
-    }
-
-    private function saveCopy(Request $request, EntityManagerInterface $em, ?Book $book = null): Response
-    {
-        $dto = new BookCopyDto();
-        $dto->edition = $book?->edition;
-        if (null === $book && $request->isMethod('GET') && $request->query->has('edition')) {
-            $dto->edition = $em->getRepository(Edition::class)->findOneBy([
-                'id' => $request->query->getInt('edition'),
-                'deletedAt' => null,
-            ]);
-        }
-        $dto->condition = $book?->condition;
-        $dto->shelfLocation = $book?->shelfLocation;
-        $dto->comment = $book?->comment;
-        $form = $this->createForm(BookCopyDto::class, $dto)->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $edition = $dto->edition;
-            if ($edition === null || $edition->isDeleted()) {
-                $form->get('editionId')->addError(new FormError('Choose an existing edition from the catalogue.'));
-            } else {
-                $copy = $em->wrapInTransaction(function () use ($book, $em, $dto, $edition): Book {
-                    if ($book === null) {
-                        $book = new Book();
-                        $book->imageSet = null;
-                        $em->persist($book);
-                    } else {
-                        $em->refresh($book, LockMode::PESSIMISTIC_WRITE);
-
-                        if ($book->isDeleted()) {
-                            throw $this->createNotFoundException();
-                        }
-                    }
-                    assert($dto->condition !== null);
-                    $book->edition = $edition;
-                    $book->condition = $dto->condition;
-                    $book->shelfLocation = $dto->shelfLocation;
-                    $book->comment = $dto->comment;
-
-                    return $book;
-                });
-                $this->addFlash('book_success', $book === null ? 'Book copy added.' : 'Book copy updated.');
-
-                return $this->redirectToRoute('app_admin_book', ['id' => $copy->id], Response::HTTP_SEE_OTHER);
-            }
-        }
-
-        return $this->render('admin/book/book_copy_form.html.twig', ['book' => $book, 'form' => $form]);
     }
 
     #[Route('/search', name: 'app_admin_book_search', methods: ['GET'], priority: 10)]
